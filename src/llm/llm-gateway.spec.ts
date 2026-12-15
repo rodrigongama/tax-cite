@@ -1,0 +1,341 @@
+import { APICallError } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
+import { z } from 'zod';
+import { StructuredOutputError, UnknownModelError } from './errors.js';
+import { LlmGateway, type CallRecord } from './llm-gateway.js';
+
+function fakeModel(
+  options: { text?: string; raw?: Record<string, unknown> } = {},
+) {
+  return new MockLanguageModelV4({
+    doGenerate: {
+      content: [{ type: 'text', text: options.text ?? 'answer' }],
+      finishReason: { unified: 'stop', raw: 'stop' },
+      usage: {
+        inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+        outputTokens: { total: 30, text: 20, reasoning: 10 },
+        raw: options.raw as never,
+      },
+      warnings: [],
+    },
+  });
+}
+
+function failingModel(message: string) {
+  return new MockLanguageModelV4({
+    doGenerate: async () => {
+      throw new Error(message);
+    },
+  });
+}
+
+describe('LlmGateway', () => {
+  let records: CallRecord[];
+  const recordCall = async (record: CallRecord) => {
+    records.push(record);
+  };
+
+  beforeEach(() => {
+    records = [];
+  });
+
+  it('returns the text and records tokens, time and prompt length', async () => {
+    const gateway = new LlmGateway({ fake: fakeModel() }, { recordCall });
+
+    const { text, record } = await gateway.generate('fake', 'hello');
+
+    expect(text).toBe('answer');
+    expect(record).toMatchObject({
+      model: 'fake',
+      status: 'ok',
+      promptChars: 5,
+      inputTokens: 10,
+      outputTokens: 30,
+      reasoningTokens: 10,
+      cost: 0,
+    });
+    expect(record.ms).toBeGreaterThanOrEqual(0);
+    expect(records).toHaveLength(1);
+  });
+
+  it('does not record the prompt text', async () => {
+    const gateway = new LlmGateway({ fake: fakeModel() }, { recordCall });
+    await gateway.generate('fake', 'client secret');
+    expect(JSON.stringify(records)).not.toContain('client secret');
+  });
+
+  it('uses the cost reported by the provider', async () => {
+    const gateway = new LlmGateway(
+      { fake: fakeModel({ raw: { cost: 0.0042 } }) },
+      { recordCall },
+    );
+    const { record } = await gateway.generate('fake', 'hi');
+    expect(record.cost).toBe(0.0042);
+  });
+
+  it('falls back to the price table when the provider reports no cost', async () => {
+    const gateway = new LlmGateway(
+      { fake: fakeModel() },
+      { recordCall, prices: { fake: { input: 1, output: 2 } } },
+    );
+    const { record } = await gateway.generate('fake', 'hi');
+    // (10 * 1 + 30 * 2) / 1,000,000
+    expect(record.cost).toBeCloseTo(0.00007, 10);
+  });
+
+  it('records the error and rethrows when the model fails', async () => {
+    const gateway = new LlmGateway(
+      { broken: failingModel('rate limit') },
+      { recordCall },
+    );
+
+    await expect(gateway.generate('broken', 'hi')).rejects.toThrow(
+      'rate limit',
+    );
+    expect(records[0]).toMatchObject({ status: 'error', model: 'broken' });
+    expect(records[0].error).toContain('rate limit');
+  });
+
+  it('still returns the answer when recording fails', async () => {
+    const gateway = new LlmGateway(
+      { fake: fakeModel() },
+      {
+        recordCall: async () => {
+          throw new Error('disk full');
+        },
+      },
+    );
+
+    const { text } = await gateway.generate('fake', 'hi');
+    expect(text).toBe('answer');
+  });
+
+  it('aborts a call that exceeds the timeout', async () => {
+    const hanging = new MockLanguageModelV4({
+      doGenerate: (options) =>
+        new Promise((_resolve, reject) => {
+          options.abortSignal?.addEventListener('abort', () =>
+            reject(options.abortSignal?.reason),
+          );
+        }),
+    });
+    const gateway = new LlmGateway({ hanging }, { recordCall, timeoutMs: 30 });
+
+    await expect(gateway.generate('hanging', 'hi')).rejects.toThrow();
+    expect(records[0]).toMatchObject({ status: 'error', model: 'hanging' });
+  });
+
+  it('rejects an unknown model and lists the available ones', async () => {
+    const gateway = new LlmGateway({ fake: fakeModel() }, { recordCall });
+    await expect(gateway.generate('missing', 'hi')).rejects.toThrow(
+      UnknownModelError,
+    );
+    await expect(gateway.generate('missing', 'hi')).rejects.toThrow('fake');
+  });
+
+  it('compares models and one failure does not stop the others', async () => {
+    const gateway = new LlmGateway(
+      { good: fakeModel(), broken: failingModel('offline') },
+      { recordCall },
+    );
+
+    const results = await gateway.compare('hi');
+
+    expect(results).toHaveLength(2);
+    expect(results.find((r) => r.model === 'good')?.ok).toBe(true);
+    expect(results.find((r) => r.model === 'broken')?.ok).toBe(false);
+  });
+});
+
+describe('LlmGateway.generateStructured', () => {
+  const schema = z.object({ name: z.string(), age: z.number().nullable() });
+  let records: CallRecord[];
+  const recordCall = async (record: CallRecord) => {
+    records.push(record);
+  };
+
+  beforeEach(() => {
+    records = [];
+  });
+
+  function sequenceModel(
+    steps: Array<{
+      text: string;
+      finish?: 'stop' | 'length' | 'content-filter';
+    }>,
+  ) {
+    let call = 0;
+    const prompts: unknown[] = [];
+    const model = new MockLanguageModelV4({
+      doGenerate: async (options) => {
+        prompts.push(options.prompt);
+        const step = steps[Math.min(call++, steps.length - 1)];
+        const finish = step.finish ?? 'stop';
+        return {
+          content: [{ type: 'text', text: step.text }],
+          finishReason: { unified: finish, raw: finish },
+          usage: {
+            inputTokens: {
+              total: 10,
+              noCache: 10,
+              cacheRead: 0,
+              cacheWrite: 0,
+            },
+            outputTokens: { total: 5, text: 5, reasoning: 0 },
+          },
+          warnings: [],
+        };
+      },
+    });
+    return { model, prompts, calls: () => call };
+  }
+
+  it('returns the object on the first valid answer', async () => {
+    const { model } = sequenceModel([{ text: '{"name":"Ana","age":null}' }]);
+    const gateway = new LlmGateway({ m: model }, { recordCall });
+
+    const result = await gateway.generateStructured('m', 'who?', schema);
+
+    expect(result.data).toEqual({ name: 'Ana', age: null });
+    expect(result.attempts).toBe(1);
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ status: 'ok', attempt: 1 });
+  });
+
+  it('retries with the error and succeeds on the second attempt', async () => {
+    const { model, prompts, calls } = sequenceModel([
+      { text: '{"name":"Ana","age":"thirty"}' },
+      { text: '{"name":"Ana","age":30}' },
+    ]);
+    const gateway = new LlmGateway({ m: model }, { recordCall });
+
+    const result = await gateway.generateStructured('m', 'who?', schema);
+
+    expect(result.data).toEqual({ name: 'Ana', age: 30 });
+    expect(result.attempts).toBe(2);
+    expect(calls()).toBe(2);
+    expect(records.map((r) => [r.attempt, r.status])).toEqual([
+      [1, 'error'],
+      [2, 'ok'],
+    ]);
+    // The second call carries the first answer and a correction request.
+    expect(JSON.stringify(prompts[1])).toContain('not valid');
+    expect(JSON.stringify(prompts[1])).toContain('thirty');
+  });
+
+  it('gives up after maxAttempts and reports "invalid"', async () => {
+    const { model, calls } = sequenceModel([{ text: 'not json' }]);
+    const gateway = new LlmGateway({ m: model }, { recordCall });
+
+    const error = await gateway
+      .generateStructured('m', 'who?', schema, { maxAttempts: 2 })
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(StructuredOutputError);
+    expect(error).toMatchObject({ reason: 'invalid', attempts: 2 });
+    expect(calls()).toBe(2);
+    expect(records).toHaveLength(2);
+  });
+
+  it('does not retry a truncated answer', async () => {
+    const { model, calls } = sequenceModel([
+      { text: '{"name":"An', finish: 'length' },
+    ]);
+    const gateway = new LlmGateway({ m: model }, { recordCall });
+
+    await expect(
+      gateway.generateStructured('m', 'who?', schema),
+    ).rejects.toMatchObject({ reason: 'truncated', attempts: 1 });
+    expect(calls()).toBe(1);
+  });
+
+  it('does not retry a blocked answer', async () => {
+    const { model, calls } = sequenceModel([
+      { text: '', finish: 'content-filter' },
+    ]);
+    const gateway = new LlmGateway({ m: model }, { recordCall });
+
+    await expect(
+      gateway.generateStructured('m', 'who?', schema),
+    ).rejects.toMatchObject({ reason: 'refused', attempts: 1 });
+    expect(calls()).toBe(1);
+  });
+
+  it('does not retry provider errors', async () => {
+    const gateway = new LlmGateway({ m: failingModel('boom') }, { recordCall });
+
+    await expect(
+      gateway.generateStructured('m', 'who?', schema),
+    ).rejects.toThrow('boom');
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ status: 'error', attempt: 1 });
+  });
+
+  it('rejects an unknown model', async () => {
+    const gateway = new LlmGateway({}, { recordCall });
+    await expect(
+      gateway.generateStructured('nope', 'x', schema),
+    ).rejects.toBeInstanceOf(UnknownModelError);
+  });
+});
+
+describe('provider error details', () => {
+  it('records the status code and body of a provider failure', async () => {
+    const records: CallRecord[] = [];
+    const error = new APICallError({
+      message: 'Provider returned error',
+      url: 'https://example.test/v1/chat/completions',
+      requestBodyValues: {},
+      statusCode: 400,
+      responseBody: '{"error":{"message":"response_format not supported"}}',
+      isRetryable: false,
+    });
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        throw error;
+      },
+    });
+    const gateway = new LlmGateway(
+      { m: model },
+      {
+        recordCall: async (r) => {
+          records.push(r);
+        },
+      },
+    );
+
+    await expect(gateway.generate('m', 'x')).rejects.toBeDefined();
+    expect(records[0].error).toContain('status 400');
+    expect(records[0].error).toContain('response_format not supported');
+  });
+});
+
+describe('provider in the call record', () => {
+  it('records the upstream provider reported in the response body', async () => {
+    const records: CallRecord[] = [];
+    const model = new MockLanguageModelV4({
+      doGenerate: {
+        content: [{ type: 'text', text: 'ok' }],
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 1, text: 1, reasoning: 0 },
+        },
+        warnings: [],
+        response: { body: { provider: 'DeepInfra' } },
+      },
+    });
+    const gateway = new LlmGateway(
+      { m: model },
+      {
+        recordCall: async (r) => {
+          records.push(r);
+        },
+      },
+    );
+
+    await gateway.generate('m', 'hi');
+
+    expect(records[0].provider).toBe('DeepInfra');
+  });
+});

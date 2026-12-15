@@ -1,0 +1,88 @@
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import {
+  defaultSettingsMiddleware,
+  wrapLanguageModel,
+  type JSONValue,
+  type LanguageModel,
+} from 'ai';
+import type { Price } from './llm-gateway.js';
+
+/** Fixed for now. The free list changes: openrouter.ai/models?variant=free */
+const OPENROUTER_MODELS = {
+  'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
+  'gemma-4-31b': 'google/gemma-4-31b-it:free',
+  'nemotron-3-ultra': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+} as const;
+
+/**
+ * OpenRouter routing for DeepSeek: only these two endpoints (provider/quantization
+ * tags from the model's providers page), tried in this order. DeepInfra is first. Wafer was
+ * left out on purpose: in the day-4 eval it did not receive the schema in the prompt and
+ * passed 2 of 20 cases (DeepInfra: 20 of 20). require_parameters skips
+ * any endpoint that would ignore the JSON schema or the tools. Check the tags and the
+ * supported parameters at openrouter.ai/api/v1/models/<model>/endpoints.
+ */
+export const DEEPSEEK_ROUTING = {
+  order: ['deepinfra/fp8', 'coreweave/fp8'],
+  only: ['deepinfra/fp8', 'coreweave/fp8'],
+  allow_fallbacks: true,
+  require_parameters: true,
+};
+
+/** Extra request settings per model alias (sent in the request body). */
+const OPENROUTER_ROUTING: Record<string, Record<string, JSONValue>> = {
+  'deepseek-v4-flash': DEEPSEEK_ROUTING,
+};
+
+const OLLAMA_MODELS = {
+  'qwen3-8b-local': 'qwen3:8b',
+} as const;
+
+/**
+ * One provider at a time: OpenRouter when OPENROUTER_API_KEY is set,
+ * otherwise the local Ollama with its own models.
+ */
+export function createModels(
+  env: NodeJS.ProcessEnv = process.env,
+): Record<string, LanguageModel> {
+  const useOpenRouter = Boolean(env.OPENROUTER_API_KEY);
+
+  // supportsStructuredOutputs sends the Zod schema as a JSON schema response_format.
+  // Without it the SDK drops the schema and only warns, so the model is not constrained.
+  const provider = createOpenAICompatible(
+    useOpenRouter
+      ? {
+          name: 'openrouter',
+          baseURL: 'https://openrouter.ai/api/v1',
+          apiKey: env.OPENROUTER_API_KEY,
+          supportsStructuredOutputs: true,
+        }
+      : {
+          name: 'ollama',
+          baseURL: 'http://localhost:11434/v1',
+          apiKey: 'ollama',
+          supportsStructuredOutputs: true,
+        },
+  );
+
+  const ids = useOpenRouter ? OPENROUTER_MODELS : OLLAMA_MODELS;
+
+  const models: Record<string, LanguageModel> = {};
+  for (const [alias, id] of Object.entries(ids)) {
+    const routing = useOpenRouter ? OPENROUTER_ROUTING[alias] : undefined;
+    models[alias] = routing
+      ? wrapLanguageModel({
+          model: provider(id),
+          middleware: defaultSettingsMiddleware({
+            settings: {
+              providerOptions: { openrouter: { provider: routing } },
+            },
+          }),
+        })
+      : provider(id);
+  }
+  return models;
+}
+
+/** Price per 1M tokens for models that do not report their cost. Local and free models: zero. */
+export const PRICES: Record<string, Price> = {};

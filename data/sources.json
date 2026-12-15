@@ -1,0 +1,39 @@
+{
+  "description": "Official sources for the TaxCite corpus. Public legislation only: safe to send to external LLM providers.",
+  "scope_initial": "CTN + LC 214/2025 (Livro I, Título I, to be delimited at ingestion). Whole LC 214 and LC 227 are downloaded for later phases.",
+  "files": [
+    {
+      "file": "raw/lc-214-2025.html",
+      "norm": "Lei Complementar nº 214, de 16 de janeiro de 2025",
+      "source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+      "downloaded_on": "2026-12-18",
+      "download_method": "manual, Chrome, Save as 'Web Page, HTML only'",
+      "sha256": "707d83b44166c05909f2e7423290b4233c32554a1a0033209c1966d37b400a00",
+      "bytes": 5403993,
+      "encoding": "windows-1252 (not UTF-8)",
+      "notes": "Texto compilado com notas inline das alterações da LC 227/2026 (texto antigo riscado + texto novo). Cobre IBS, CBS e IS. Artigos 1 a 544."
+    },
+    {
+      "file": "raw/lc-227-2026.html",
+      "norm": "Lei Complementar nº 227, de 13 de janeiro de 2026",
+      "source_url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm",
+      "downloaded_on": "2026-12-18",
+      "download_method": "manual, Chrome, Save as 'Web Page, HTML only'",
+      "sha256": "25cb77d5ef243b67c25c9e54d57791b9295ddf75c16877c46f06aa39d4937c77",
+      "bytes": 1332530,
+      "encoding": "windows-1252 (not UTF-8)",
+      "notes": "Lei que altera a LC 214/2025 (cria o Comitê Gestor do IBS, define o processo administrativo e altera a LC 214). Fonte de procedência das alterações."
+    },
+    {
+      "file": "raw/ctn-lei-5172-1966.html",
+      "norm": "Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional)",
+      "source_url": "https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm",
+      "downloaded_on": "2026-12-18",
+      "download_method": "manual, Chrome, Save as 'Web Page, HTML only'",
+      "sha256": "13f19680287ba1fd86428ef5daa45bf68be017d3260ab2d7bb38006e59964bea",
+      "bytes": 289910,
+      "encoding": "windows-1252 (not UTF-8)",
+      "notes": "Texto compilado. Artigos 1 a 218."
+    }
+  ]
+}
