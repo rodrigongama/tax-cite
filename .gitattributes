@@ -1,4 +1,4 @@
 * text=auto eol=lf
 
 # Keep the official legislation byte-for-byte so the SHA-256 in data/sources.json holds after clone
-data/raw/* -text
+data/raw/* -text linguist-vendored
