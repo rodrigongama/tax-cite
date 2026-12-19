@@ -1,0 +1,756 @@
+{
+  "version": 4,
+  "description": "Retrieval answer key. `expected` lists provisions as \"<norm short name>:<provision key>\"; a retrieved chunk counts when it is that provision or one of its descendants (or the whole article that contains it). Any one expected entry found is a hit. Styles: juridica (wording close to the law), leiga (plain language), termo_exato (article numbers, acronyms and rare terms, where keyword search should do well), citacao (questions that cite a provision and need another, or cite an article without its law). With `requireAll`, every expected provision must be found.",
+  "questions": [
+    {
+      "id": "q01",
+      "style": "juridica",
+      "question": "Qual é o prazo para a Fazenda Pública constituir o crédito tributário?",
+      "expected": ["CTN:art173"]
+    },
+    {
+      "id": "q02",
+      "style": "juridica",
+      "question": "O que é fato gerador da obrigação principal?",
+      "expected": ["CTN:art114"]
+    },
+    {
+      "id": "q03",
+      "style": "leiga",
+      "question": "Se eu vender um software para um cliente em outra cidade, em qual cidade a venda conta para o imposto?",
+      "expected": ["LC 214/2025:art11-X", "LC 214/2025:art11§3"],
+      "notes": "Inciso X (bem ou serviço não abrangido pelos demais incisos, redação da LC 227): domicílio do adquirente; § 3º define o domicílio. Não é o inciso II (imaterial relacionado a imóvel)."
+    },
+    {
+      "id": "q04",
+      "style": "juridica",
+      "question": "Como é definido o local da operação nas aquisições de energia elétrica?",
+      "expected": ["LC 214/2025:art11§9", "LC 214/2025:art11§7"],
+      "notes": "§ 9º trata da aquisição multilateral (CCEE); § 7º das operações com energia em geral. A pergunta não diz qual, então os dois contam."
+    },
+    {
+      "id": "q05",
+      "style": "juridica",
+      "question": "Em quanto tempo prescreve a ação para cobrança do crédito tributário?",
+      "expected": ["CTN:art174"]
+    },
+    {
+      "id": "q06",
+      "style": "leiga",
+      "question": "Quanto tempo o governo tem para me cobrar na Justiça um imposto que já foi lançado?",
+      "expected": ["CTN:art174"]
+    },
+    {
+      "id": "q07",
+      "style": "juridica",
+      "question": "Qual é o conceito legal de tributo?",
+      "expected": ["CTN:art3"]
+    },
+    {
+      "id": "q08",
+      "style": "leiga",
+      "question": "Multa de trânsito é considerada tributo?",
+      "expected": ["CTN:art3"],
+      "notes": "Art. 3º exclui sanção de ato ilícito do conceito de tributo."
+    },
+    {
+      "id": "q09",
+      "style": "juridica",
+      "question": "Qual a diferença entre contribuinte e responsável como sujeito passivo da obrigação principal?",
+      "expected": ["CTN:art121"]
+    },
+    {
+      "id": "q10",
+      "style": "leiga",
+      "question": "Meu contrato de aluguel diz que o inquilino paga o IPTU. A prefeitura ainda pode cobrar de mim, que sou o dono?",
+      "expected": ["CTN:art123", "CTN:art34"],
+      "notes": "Art. 123: convenção particular não se opõe à Fazenda. Art. 34: contribuinte do IPTU é o proprietário."
+    },
+    {
+      "id": "q11",
+      "style": "leiga",
+      "question": "O diretor de uma empresa pode ser cobrado pessoalmente pelos impostos que a empresa não pagou?",
+      "expected": ["CTN:art135"]
+    },
+    {
+      "id": "q12",
+      "style": "juridica",
+      "question": "A denúncia espontânea da infração exclui a multa de mora?",
+      "expected": ["CTN:art138"]
+    },
+    {
+      "id": "q13",
+      "style": "leiga",
+      "question": "Se eu perceber que paguei imposto a menos e corrigir antes de qualquer fiscalização, ainda pago multa?",
+      "expected": ["CTN:art138"]
+    },
+    {
+      "id": "q14",
+      "style": "juridica",
+      "question": "Quais são as hipóteses de suspensão da exigibilidade do crédito tributário?",
+      "expected": ["CTN:art151"]
+    },
+    {
+      "id": "q15",
+      "style": "juridica",
+      "question": "Sobre quais operações incidem o IBS e a CBS?",
+      "expected": ["LC 214/2025:art4"]
+    },
+    {
+      "id": "q16",
+      "style": "leiga",
+      "question": "Vou vender produtos para fora do Brasil. Tenho que pagar IBS e CBS sobre essa venda?",
+      "expected": ["LC 214/2025:art8", "LC 214/2025:art79"]
+    },
+    {
+      "id": "q17",
+      "style": "juridica",
+      "question": "O nanoempreendedor é contribuinte do IBS e da CBS?",
+      "expected": ["LC 214/2025:art26-IV", "LC 214/2025:art26§10"]
+    },
+    {
+      "id": "q18",
+      "style": "leiga",
+      "question": "Sou motorista de aplicativo e ganho pouco. Preciso pagar IBS e CBS?",
+      "expected": ["LC 214/2025:art26-IV", "LC 214/2025:art26§10"],
+      "notes": "§ 10 trata da receita bruta do motorista de transporte individual para enquadrar como nanoempreendedor."
+    },
+    {
+      "id": "q19",
+      "style": "juridica",
+      "question": "Qual é o prazo para utilização dos créditos de IBS e CBS apropriados?",
+      "expected": ["LC 214/2025:art54"]
+    },
+    {
+      "id": "q20",
+      "style": "juridica",
+      "question": "Como funciona o procedimento padrão do split payment?",
+      "expected": ["LC 214/2025:art32"]
+    },
+    {
+      "id": "q21",
+      "style": "leiga",
+      "question": "Família de baixa renda recebe de volta parte do imposto que paga nas compras?",
+      "expected": [
+        "LC 214/2025:art112",
+        "LC 214/2025:art113",
+        "LC 214/2025:art117",
+        "LC 214/2025:art118"
+      ],
+      "notes": "Devolução personalizada (cashback) do Capítulo dos arts. 112 a 124."
+    },
+    {
+      "id": "q22",
+      "style": "leiga",
+      "question": "Cerveja e refrigerante pagam algum imposto a mais por fazerem mal à saúde?",
+      "expected": ["LC 214/2025:art409"],
+      "notes": "Imposto Seletivo; § 1º, IV e V: bebidas alcoólicas e açucaradas."
+    },
+    {
+      "id": "q23",
+      "style": "juridica",
+      "question": "Qual é o prazo para impugnação do lançamento de ofício do IBS?",
+      "expected": ["LC 227/2026:art67"]
+    },
+    {
+      "id": "q24",
+      "style": "leiga",
+      "question": "Recebi uma autuação do IBS. Quantos dias tenho para contestar?",
+      "expected": ["LC 227/2026:art67"]
+    },
+    {
+      "id": "q25",
+      "style": "juridica",
+      "question": "Onde fica a sede do Comitê Gestor do IBS?",
+      "expected": ["LC 227/2026:art1"]
+    },
+    {
+      "id": "q26",
+      "style": "termo_exato",
+      "question": "O que diz o art. 173 do CTN?",
+      "expected": ["CTN:art173"],
+      "notes": "Número de artigo, sem o assunto."
+    },
+    {
+      "id": "q27",
+      "style": "termo_exato",
+      "question": "O que prevê o art. 135, inciso III, do CTN?",
+      "expected": ["CTN:art135"]
+    },
+    {
+      "id": "q28",
+      "style": "termo_exato",
+      "question": "Fantasy sport está sujeito ao Imposto Seletivo?",
+      "expected": ["LC 214/2025:art409"],
+      "notes": "Art. 409, § 1º, VII. O termo também aparece no art. 244, parágrafo único, que trata de outro assunto."
+    },
+    {
+      "id": "q29",
+      "style": "termo_exato",
+      "question": "Qual é o local da operação na liquidação apurada pela Câmara de Comercialização de Energia Elétrica?",
+      "expected": ["LC 214/2025:art11§9"],
+      "notes": "A CCEE também aparece no art. 12, § 9º (base de cálculo), que não responde sobre local."
+    },
+    {
+      "id": "q30",
+      "style": "termo_exato",
+      "question": "Quem é o destinatário da devolução cadastrado no CadÚnico?",
+      "expected": ["LC 214/2025:art113"]
+    },
+    {
+      "id": "q31",
+      "style": "termo_exato",
+      "question": "Qual é o percentual de devolução da CBS na compra de botijão de 13 kg de GLP?",
+      "expected": ["LC 214/2025:art118"],
+      "notes": "Art. 118, I."
+    },
+    {
+      "id": "q32",
+      "style": "termo_exato",
+      "question": "Quem paga o IBS e a CBS se a sociedade em conta de participação não optar pelo regime regular?",
+      "expected": ["LC 214/2025:art26§4", "LC 214/2025:art26-III"]
+    },
+    {
+      "id": "q33",
+      "style": "termo_exato",
+      "question": "O condomínio edilício é contribuinte do IBS e da CBS?",
+      "expected": ["LC 214/2025:art26-I", "LC 214/2025:art26§2"]
+    },
+    {
+      "id": "q34",
+      "style": "termo_exato",
+      "question": "O endereço de Protocolo de Internet (IP) pode ser usado para definir o domicílio do adquirente?",
+      "expected": ["LC 214/2025:art11§3"],
+      "notes": "Art. 11, § 3º, II, d."
+    },
+    {
+      "id": "q35",
+      "style": "termo_exato",
+      "question": "Qual é o prazo do recurso de uniformização dirigido à Câmara Superior do IBS?",
+      "expected": ["LC 227/2026:art79"]
+    },
+    {
+      "id": "q36",
+      "style": "citacao",
+      "question": "O prazo do art. 173 do CTN vale para tributo com lançamento por homologação?",
+      "expected": ["CTN:art173", "CTN:art150§4"],
+      "requireAll": true,
+      "notes": "Citado: art. 173. Não citado: art. 150, § 4º (homologação em cinco anos do fato gerador)."
+    },
+    {
+      "id": "q37",
+      "style": "citacao",
+      "question": "A exclusão de multa do art. 138 do CTN vale se o contribuinte parcelar o débito?",
+      "expected": ["CTN:art138", "CTN:art155-A§1"],
+      "requireAll": true,
+      "notes": "Citado: art. 138. Não citado: art. 155-A, § 1º (parcelamento não exclui juros e multas)."
+    },
+    {
+      "id": "q38",
+      "style": "citacao",
+      "question": "Pelo art. 173, em quanto tempo se extingue o direito de a Fazenda Pública constituir o crédito tributário?",
+      "expected": ["CTN:art173"],
+      "notes": "Artigo sem norma: o art. 173 existe no CTN, na LC 214 e na LC 227. O contexto indica o CTN."
+    },
+    {
+      "id": "q39",
+      "style": "juridica",
+      "question": "Quais são as espécies de tributos segundo o CTN?",
+      "expected": ["CTN:art5"]
+    },
+    {
+      "id": "q40",
+      "style": "juridica",
+      "question": "Qual é o fato gerador das taxas?",
+      "expected": ["CTN:art77"]
+    },
+    {
+      "id": "q41",
+      "style": "juridica",
+      "question": "Qual é a base de cálculo do imposto sobre a propriedade predial e territorial urbana?",
+      "expected": ["CTN:art33"]
+    },
+    {
+      "id": "q42",
+      "style": "juridica",
+      "question": "Qual é o fato gerador do imposto sobre a renda e proventos de qualquer natureza?",
+      "expected": ["CTN:art43"]
+    },
+    {
+      "id": "q43",
+      "style": "juridica",
+      "question": "Em que casos a lei tributária se aplica a ato ou fato pretérito?",
+      "expected": ["CTN:art106"]
+    },
+    {
+      "id": "q44",
+      "style": "juridica",
+      "question": "Que matérias da legislação tributária devem ser interpretadas literalmente?",
+      "expected": ["CTN:art111"]
+    },
+    {
+      "id": "q45",
+      "style": "juridica",
+      "question": "Quem são as pessoas solidariamente obrigadas pela obrigação tributária?",
+      "expected": ["CTN:art124"]
+    },
+    {
+      "id": "q46",
+      "style": "juridica",
+      "question": "A pessoa jurídica que resulta de fusão ou incorporação responde pelos tributos devidos pelas sociedades extintas?",
+      "expected": ["CTN:art132"]
+    },
+    {
+      "id": "q47",
+      "style": "juridica",
+      "question": "Em que casos o lançamento é efetuado e revisto de ofício pela autoridade administrativa?",
+      "expected": ["CTN:art149"]
+    },
+    {
+      "id": "q48",
+      "style": "juridica",
+      "question": "Qual é o prazo para pleitear a restituição de tributo pago indevidamente?",
+      "expected": ["CTN:art168"]
+    },
+    {
+      "id": "q49",
+      "style": "juridica",
+      "question": "Quais são as modalidades de exclusão do crédito tributário?",
+      "expected": ["CTN:art175"]
+    },
+    {
+      "id": "q50",
+      "style": "juridica",
+      "question": "A quais infrações a anistia se aplica?",
+      "expected": ["CTN:art180"]
+    },
+    {
+      "id": "q51",
+      "style": "juridica",
+      "question": "Quando se presume fraudulenta a alienação de bens por sujeito passivo em débito com a Fazenda Pública?",
+      "expected": ["CTN:art185"]
+    },
+    {
+      "id": "q52",
+      "style": "juridica",
+      "question": "Qual é o período de apuração do IBS e da CBS?",
+      "expected": ["LC 214/2025:art43"]
+    },
+    {
+      "id": "q53",
+      "style": "juridica",
+      "question": "A imunidade e a isenção do IBS e da CBS mantêm os créditos das operações anteriores?",
+      "expected": ["LC 214/2025:art51"]
+    },
+    {
+      "id": "q54",
+      "style": "juridica",
+      "question": "Qual é a redução das alíquotas do IBS e da CBS sobre os serviços de educação?",
+      "expected": ["LC 214/2025:art129"]
+    },
+    {
+      "id": "q55",
+      "style": "juridica",
+      "question": "Em quais hipóteses o ITCMD não incide?",
+      "expected": ["LC 227/2026:art150"]
+    },
+    {
+      "id": "q56",
+      "style": "juridica",
+      "question": "Qual é a base de cálculo do ITCMD?",
+      "expected": ["LC 227/2026:art152"]
+    },
+    {
+      "id": "q57",
+      "style": "juridica",
+      "question": "Quem são os contribuintes do ITCMD?",
+      "expected": ["LC 227/2026:art157"]
+    },
+    {
+      "id": "q58",
+      "style": "juridica",
+      "question": "Quais atos são nulos no processo administrativo tributário do IBS?",
+      "expected": ["LC 227/2026:art66"]
+    },
+    {
+      "id": "q59",
+      "style": "leiga",
+      "question": "Comprei um imóvel que tinha dívida de IPTU do antigo dono. Essa dívida passa para mim?",
+      "expected": ["CTN:art130"]
+    },
+    {
+      "id": "q60",
+      "style": "leiga",
+      "question": "Comprei a loja de outra empresa e continuei o negócio. Respondo pelos impostos que ela devia?",
+      "expected": ["CTN:art133"]
+    },
+    {
+      "id": "q61",
+      "style": "leiga",
+      "question": "Os pais respondem pelos impostos que o filho menor de idade deve?",
+      "expected": ["CTN:art134"]
+    },
+    {
+      "id": "q62",
+      "style": "leiga",
+      "question": "Paguei imposto a mais. Posso pedir o dinheiro de volta?",
+      "expected": ["CTN:art165"]
+    },
+    {
+      "id": "q63",
+      "style": "leiga",
+      "question": "Se eu atrasar o pagamento de um imposto, vão me cobrar juros?",
+      "expected": ["CTN:art161"]
+    },
+    {
+      "id": "q64",
+      "style": "leiga",
+      "question": "Tenho duas dívidas de imposto vencidas. Quando pago uma parte, qual delas é quitada primeiro?",
+      "expected": ["CTN:art163"]
+    },
+    {
+      "id": "q65",
+      "style": "leiga",
+      "question": "O governo pode perdoar uma dívida de imposto?",
+      "expected": ["CTN:art172", "CTN:art156"]
+    },
+    {
+      "id": "q66",
+      "style": "leiga",
+      "question": "Se a lei me dá isenção de um imposto, eu também deixo de pagar as taxas?",
+      "expected": ["CTN:art177"]
+    },
+    {
+      "id": "q67",
+      "style": "leiga",
+      "question": "Para fazer a partilha da herança no inventário é preciso provar que os impostos estão pagos?",
+      "expected": ["CTN:art192"]
+    },
+    {
+      "id": "q68",
+      "style": "leiga",
+      "question": "A Receita pode exigir do meu banco informações sobre os meus negócios?",
+      "expected": ["CTN:art197"]
+    },
+    {
+      "id": "q69",
+      "style": "leiga",
+      "question": "Um funcionário da Receita pode contar para outras pessoas o que sabe da minha situação fiscal?",
+      "expected": ["CTN:art198"]
+    },
+    {
+      "id": "q70",
+      "style": "leiga",
+      "question": "Quem anda de ônibus ou metrô na cidade vai pagar IBS e CBS na passagem?",
+      "expected": ["LC 214/2025:art157"]
+    },
+    {
+      "id": "q71",
+      "style": "leiga",
+      "question": "Pessoa com deficiência que compra carro novo tem desconto de imposto?",
+      "expected": ["LC 214/2025:art149"]
+    },
+    {
+      "id": "q72",
+      "style": "leiga",
+      "question": "Se uma empresa alugar um apartamento por temporada, ela paga IBS e CBS?",
+      "expected": ["LC 214/2025:art252", "LC 214/2025:art253"]
+    },
+    {
+      "id": "q73",
+      "style": "leiga",
+      "question": "Comprei um produto num site estrangeiro. Quem paga o IBS e a CBS da importação?",
+      "expected": ["LC 214/2025:art95", "LC 214/2025:art96"]
+    },
+    {
+      "id": "q74",
+      "style": "leiga",
+      "question": "Herdei um imóvel. Para qual estado eu pago o imposto sobre a herança?",
+      "expected": ["LC 227/2026:art158"]
+    },
+    {
+      "id": "q75",
+      "style": "leiga",
+      "question": "Ganhei dinheiro de presente dos meus pais. Tenho que pagar algum imposto?",
+      "expected": ["LC 227/2026:art148", "LC 227/2026:art157"]
+    },
+    {
+      "id": "q76",
+      "style": "leiga",
+      "question": "Sou pequeno produtor rural. Preciso pagar IBS e CBS?",
+      "expected": ["LC 214/2025:art164"]
+    },
+    {
+      "id": "q77",
+      "style": "leiga",
+      "question": "Quem paga o imposto sobre a gasolina, o posto ou a refinaria?",
+      "expected": ["LC 214/2025:art172", "LC 214/2025:art176"]
+    },
+    {
+      "id": "q78",
+      "style": "leiga",
+      "question": "Posso passar para outra empresa os créditos de IBS e CBS que acumulei?",
+      "expected": ["LC 214/2025:art55"]
+    },
+    {
+      "id": "q79",
+      "style": "termo_exato",
+      "question": "Em que casos a União pode instituir empréstimos compulsórios?",
+      "expected": ["CTN:art15"]
+    },
+    {
+      "id": "q80",
+      "style": "termo_exato",
+      "question": "Quais requisitos mínimos a lei da contribuição de melhoria deve observar?",
+      "expected": ["CTN:art82"]
+    },
+    {
+      "id": "q81",
+      "style": "termo_exato",
+      "question": "As intimações podem ser feitas por Domicílio Tributário Eletrônico (DTE)?",
+      "expected": ["CTN:art127-A"]
+    },
+    {
+      "id": "q82",
+      "style": "termo_exato",
+      "question": "Em que casos o crédito tributário pode ser consignado judicialmente?",
+      "expected": ["CTN:art164"]
+    },
+    {
+      "id": "q83",
+      "style": "termo_exato",
+      "question": "A recuperação judicial depende de prova de quitação de todos os tributos?",
+      "expected": ["CTN:art191-A"]
+    },
+    {
+      "id": "q84",
+      "style": "termo_exato",
+      "question": "Quando o juiz decreta a indisponibilidade de bens do devedor tributário que não paga nem apresenta bens à penhora?",
+      "expected": ["CTN:art185-A"]
+    },
+    {
+      "id": "q85",
+      "style": "termo_exato",
+      "question": "O que prevê o CTN sobre a arbitragem especial tributária e aduaneira?",
+      "expected": ["CTN:art171-A"]
+    },
+    {
+      "id": "q86",
+      "style": "termo_exato",
+      "question": "A certidão que mostra crédito com exigibilidade suspensa tem os mesmos efeitos da certidão negativa?",
+      "expected": ["CTN:art206"]
+    },
+    {
+      "id": "q87",
+      "style": "termo_exato",
+      "question": "O que é o Renaval?",
+      "expected": ["LC 214/2025:art107"]
+    },
+    {
+      "id": "q88",
+      "style": "termo_exato",
+      "question": "Como funciona o redutor de ajuste vinculado aos imóveis?",
+      "expected": ["LC 214/2025:art257", "LC 214/2025:art258"]
+    },
+    {
+      "id": "q89",
+      "style": "termo_exato",
+      "question": "Como são tributados os planos de assistência funerária?",
+      "expected": ["LC 214/2025:art236"]
+    },
+    {
+      "id": "q90",
+      "style": "termo_exato",
+      "question": "Como são tributados os planos de assistência à saúde de animais domésticos?",
+      "expected": ["LC 214/2025:art243"]
+    },
+    {
+      "id": "q91",
+      "style": "termo_exato",
+      "question": "Como é tributada a administração de programas de fidelização?",
+      "expected": ["LC 214/2025:art219-A"]
+    },
+    {
+      "id": "q92",
+      "style": "termo_exato",
+      "question": "Como incidem o IBS e a CBS sobre os serviços de ativos virtuais?",
+      "expected": ["LC 214/2025:art229"]
+    },
+    {
+      "id": "q93",
+      "style": "termo_exato",
+      "question": "O hidrogênio de baixa emissão de carbono tem tributação menor que a dos combustíveis fósseis?",
+      "expected": ["LC 214/2025:art175"]
+    },
+    {
+      "id": "q94",
+      "style": "termo_exato",
+      "question": "Há redução de IBS e CBS para a reabilitação urbana de zonas históricas?",
+      "expected": ["LC 214/2025:art158", "LC 214/2025:art159"]
+    },
+    {
+      "id": "q95",
+      "style": "termo_exato",
+      "question": "O que acontece com os saldos credores de ICMS existentes em 31 de dezembro de 2032?",
+      "expected": ["LC 227/2026:art132"]
+    },
+    {
+      "id": "q96",
+      "style": "termo_exato",
+      "question": "O que é a Receita-Base de cada Estado e Município?",
+      "expected": ["LC 227/2026:art111"]
+    },
+    {
+      "id": "q97",
+      "style": "termo_exato",
+      "question": "Qual é o mandato dos julgadores do contencioso administrativo do IBS?",
+      "expected": ["LC 227/2026:art90"]
+    },
+    {
+      "id": "q98",
+      "style": "termo_exato",
+      "question": "Como se calcula a base do ITCMD na doação de quotas ou ações de empresa?",
+      "expected": ["LC 227/2026:art154"]
+    },
+    {
+      "id": "q99",
+      "style": "citacao",
+      "question": "O art. 32 do CTN define o fato gerador do IPTU. Qual é a base de cálculo desse imposto?",
+      "expected": ["CTN:art32", "CTN:art33"],
+      "requireAll": true
+    },
+    {
+      "id": "q100",
+      "style": "citacao",
+      "question": "O art. 43 do CTN define o fato gerador do imposto de renda. Quem é o contribuinte?",
+      "expected": ["CTN:art43", "CTN:art45"],
+      "requireAll": true
+    },
+    {
+      "id": "q101",
+      "style": "citacao",
+      "question": "Além das hipóteses do art. 151 do CTN, como é concedido o parcelamento?",
+      "expected": ["CTN:art151", "CTN:art155-A"],
+      "requireAll": true
+    },
+    {
+      "id": "q102",
+      "style": "citacao",
+      "question": "O art. 156 do CTN inclui a compensação entre as formas de extinção. Em que condições a lei pode autorizar a compensação?",
+      "expected": ["CTN:art156", "CTN:art170"],
+      "requireAll": true
+    },
+    {
+      "id": "q103",
+      "style": "citacao",
+      "question": "O art. 165 do CTN garante a restituição do indébito. Em quanto tempo esse direito se extingue?",
+      "expected": ["CTN:art165", "CTN:art168"],
+      "requireAll": true
+    },
+    {
+      "id": "q104",
+      "style": "citacao",
+      "question": "Pelo art. 121 do CTN o responsável decorre de lei. A lei pode atribuir a responsabilidade a um terceiro vinculado ao fato gerador?",
+      "expected": ["CTN:art121", "CTN:art128"],
+      "requireAll": true
+    },
+    {
+      "id": "q105",
+      "style": "citacao",
+      "question": "O art. 175 do CTN trata a isenção como exclusão do crédito. Ela pode ser revogada a qualquer tempo?",
+      "expected": ["CTN:art175", "CTN:art178"],
+      "requireAll": true
+    },
+    {
+      "id": "q106",
+      "style": "citacao",
+      "question": "O art. 201 do CTN define a dívida ativa. O que o termo de inscrição deve indicar?",
+      "expected": ["CTN:art201", "CTN:art202"],
+      "requireAll": true
+    },
+    {
+      "id": "q107",
+      "style": "citacao",
+      "question": "O art. 12 da LC 214 define a base de cálculo. Quando o valor da operação pode ser arbitrado?",
+      "expected": ["LC 214/2025:art12", "LC 214/2025:art13"],
+      "requireAll": true
+    },
+    {
+      "id": "q108",
+      "style": "citacao",
+      "question": "O art. 47 da LC 214 permite apropriar créditos. O que conta como uso ou consumo pessoal?",
+      "expected": ["LC 214/2025:art47", "LC 214/2025:art57"],
+      "requireAll": true
+    },
+    {
+      "id": "q109",
+      "style": "citacao",
+      "question": "O art. 112 da LC 214 prevê a devolução de tributos. Qual é o percentual na compra de botijão de gás?",
+      "expected": ["LC 214/2025:art112", "LC 214/2025:art118"],
+      "requireAll": true
+    },
+    {
+      "id": "q110",
+      "style": "citacao",
+      "question": "O art. 148 da LC 227 define a incidência do ITCMD. O que é imune a esse imposto?",
+      "expected": ["LC 227/2026:art148", "LC 227/2026:art149"],
+      "requireAll": true
+    },
+    {
+      "id": "q111",
+      "style": "citacao",
+      "question": "O art. 67 da LC 227 trata da impugnação. Cabe recurso da decisão de primeira instância contrária ao contribuinte?",
+      "expected": ["LC 227/2026:art67", "LC 227/2026:art78"],
+      "requireAll": true
+    },
+    {
+      "id": "q112",
+      "style": "citacao",
+      "question": "Pelo art. 172 da LC 214 os combustíveis têm incidência única. Qual é a base de cálculo?",
+      "expected": ["LC 214/2025:art172", "LC 214/2025:art173"],
+      "requireAll": true
+    },
+    {
+      "id": "q113",
+      "style": "citacao",
+      "question": "Pelo art. 33, a base de cálculo do imposto predial urbano é o valor venal do imóvel?",
+      "expected": ["CTN:art33"],
+      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
+    },
+    {
+      "id": "q114",
+      "style": "citacao",
+      "question": "O art. 152 define a base de cálculo do imposto sobre herança e doação?",
+      "expected": ["LC 227/2026:art152"],
+      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
+    },
+    {
+      "id": "q115",
+      "style": "citacao",
+      "question": "Pelo art. 54, em quanto tempo se extingue o direito de usar os créditos de IBS e CBS?",
+      "expected": ["LC 214/2025:art54"],
+      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
+    },
+    {
+      "id": "q116",
+      "style": "citacao",
+      "question": "O art. 90 fixa o mandato dos julgadores do contencioso administrativo do IBS?",
+      "expected": ["LC 227/2026:art90"],
+      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
+    },
+    {
+      "id": "q117",
+      "style": "citacao",
+      "question": "Pelo art. 164, o produtor rural com receita abaixo do limite é contribuinte do IBS e da CBS?",
+      "expected": ["LC 214/2025:art164"],
+      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
+    },
+    {
+      "id": "q118",
+      "style": "citacao",
+      "question": "O art. 150, § 4º, do CTN conta o prazo de homologação a partir de quando?",
+      "expected": ["CTN:art150§4"],
+      "notes": "Citação com parágrafo."
+    }
+  ]
+}

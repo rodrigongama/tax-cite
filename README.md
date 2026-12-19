@@ -4,35 +4,45 @@ AI assistant for tax law. It is designed to answer questions **citing the legal 
 
 ## Status
 
-| Area                                                                                | State                             |
-| ----------------------------------------------------------------------------------- | --------------------------------- |
-| LLM gateway (multi-provider, validated structured output, cost and latency logging) | Done                              |
-| Extraction eval (30 labelled cases, promptfoo)                                      | Done                              |
-| Legislation corpus (CTN, LC 214/2025, LC 227/2026)                                  | Downloaded, ingestion in progress |
-| RAG with cited answers and refusal                                                  | Planned                           |
+| Area                                                                                   | State   |
+| -------------------------------------------------------------------------------------- | ------- |
+| LLM gateway (multi-provider, validated structured output, cost and latency logging)    | Done    |
+| Extraction eval (30 labelled cases, promptfoo)                                         | Done    |
+| Legislation corpus (CTN, LC 214/2025, LC 227/2026): download, parser and database load | Done    |
+| Chunking (4,365 chunks, no embeddings yet)                                             | Done    |
+| RAG with cited answers and refusal                                                     | Planned |
 
 ## Requirements
 
 - Node 24 (there is an `.nvmrc`; with nvm: `nvm use`)
 - npm
+- Docker (PostgreSQL with pgvector runs in a container)
 - Optional: [Ollama](https://ollama.com) with a downloaded model, to run without cost or API keys (`ollama pull qwen3:8b`)
 
 ## Getting started
 
 ```bash
 npm install
-npm run start:dev   # http://localhost:3000
+npm run db:up        # PostgreSQL + pgvector in Docker
+npm run db:migrate   # applies the migrations in drizzle/
+npm run ingest       # parses data/raw and loads the legislation into the database
+npm run embed        # fills the chunk embeddings (needs OPENROUTER_API_KEY in .env)
+npm run search -- "your question"   # top 5 chunks (cited + reranked semantic)
+npm run start:dev    # http://localhost:3000
 ```
 
-| Command                   | Description                                          |
-| ------------------------- | ---------------------------------------------------- |
-| `npm run start:dev`       | Starts the API in watch mode                         |
-| `npm run build`           | Compiles to `dist/`                                  |
-| `npm test`                | Unit tests (Vitest)                                  |
-| `npm run test:e2e`        | End-to-end test                                      |
-| `npm run lint`            | Lint (oxlint)                                        |
-| `npm run eval:structured` | Measures which models return valid structured output |
-| `npm run eval:extraction` | Contract extraction eval (30 cases, promptfoo)       |
+| Command                     | Description                                                          |
+| --------------------------- | -------------------------------------------------------------------- |
+| `npm run start:dev`         | Starts the API in watch mode                                         |
+| `npm run build`             | Compiles to `dist/`                                                  |
+| `npm test`                  | Unit tests (Vitest)                                                  |
+| `npm run test:e2e`          | End-to-end test                                                      |
+| `npm run lint`              | Lint (oxlint)                                                        |
+| `npm run eval:structured`   | Measures which models return valid structured output                 |
+| `npm run eval:extraction`   | Contract extraction eval (30 cases, promptfoo)                       |
+| `npm run ingest`            | Loads the legislation in `data/raw` into PostgreSQL                  |
+| `npm run embed`             | Embeds the chunks that have no vector yet (`--limit N` to try a few) |
+| `npm run search -- \"...\"` | Prints the closest chunks to a question (semantic search)            |
 
 The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed.
 
@@ -77,10 +87,46 @@ The `file://` paths in the YAML are relative to `evals/`. The provider (`evals/e
 
 `data/` holds the official legislation used as the corpus, as downloaded from planalto.gov.br: the National Tax Code (Lei 5.172/1966), LC 214/2025 (IBS, CBS and IS) and LC 227/2026. `data/sources.json` records the URL, download date and SHA-256 of each file, and `data/NOTES.md` describes the quirks of the raw HTML that ingestion has to handle. Verify integrity with `node scripts/verify-sources.mjs`.
 
+## Database
+
+PostgreSQL 17 with pgvector, run locally with `docker-compose.yml`. The default connection string matches the compose file; set `DATABASE_URL` in `.env` to use another database. Schema in `src/db/schema.ts` (Drizzle), migrations in `drizzle/`.
+
+| Table               | Holds                                                                                                                                                     |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `norm`              | A legal document: name, source URL, download date and SHA-256                                                                                             |
+| `provision`         | A unit of a norm (article, paragraph, item), with its parent, stable key and citation                                                                     |
+| `provision_version` | One wording of a provision, with status (`vigente`, `revogado`, `vetado`, `substituido`) and the amending norm. At most one current wording per provision |
+| `chunk_set`         | One indexing run: chunking strategy and embedding model, so strategies can be compared                                                                    |
+| `chunk`             | What retrieval searches: text with context header, `vector(1024)` embedding with an HNSW index, and a Portuguese `tsvector` with a GIN index              |
+
+The first migration creates the `vector` and `unaccent` extensions and a text search configuration, `pt_unaccent` (Portuguese stemming, accent-insensitive). `src/db/schema.spec.ts` applies the real migrations to an in-process PostgreSQL (PGlite) and checks the constraints, the text search and the vector ordering.
+
+## Ingestion
+
+`npm run ingest` reads the three files in `data/raw`, checks their SHA-256 against `data/sources.json`, parses them (`src/ingestion/`) and replaces the stored norms in one transaction. It is safe to run again; the chunks of a replaced norm are deleted with it.
+
+- The official HTML has no semantic structure, so the parser reads the label at the start of each paragraph (`Art. 5º`, `§ 2º`, `III -`, `a)`) to rebuild the hierarchy: article, paragraph, item, sub-item. `key` comes from that hierarchy (`art11§9-III-a`) and means the same in every norm.
+- Compiled texts keep the old wording struck through next to the new one. Only the text in force is stored. An article that was revoked whole keeps its row, with no text and status `revogado`.
+- The source's notes (`(Redação dada pela Lei Complementar nº 227, de 2026)`, `(Revogado ...)`, `(VETADO)`) become `marker` and `status`, and `amended_by_norm_id` when the note names a norm in the corpus.
+- Wording that an amending law quotes for another norm is skipped. Tables and annexes are not stored.
+- The same run builds the chunks (`src/ingestion/chunking.ts`, chunk set `provision-with-context-v1`): an article of up to 1,500 characters is one chunk with its paragraphs and items; a longer one is split by provision, each chunk starting with the text above it (caput, item). Every chunk begins with the norm and its divisions (`LC 214/2025 | LIVRO I - ... | CAPÍTULO II - ...`). Revoked and vetoed provisions have no chunk. The embeddings (`baai/bge-m3`) are filled in a later step, so `chunk.embedding` is empty after `npm run ingest`; the `tsvector` is generated by the database.
+- `npm run embed` (`src/embeddings/`) sends the chunk texts, which are public legislation, to OpenRouter in batches of 32 and stores the `baai/bge-m3` vectors. It only fills chunks that are still empty, so an interrupted run continues where it stopped, and it refuses a model other than the one the chunk set was built for. Rate limits and server errors are retried; a wrong vector size is an error. Tested against a fake embeddings server. Running `npm run ingest` again recreates the chunks, so the vectors have to be generated again.
+- Retrieval (`src/retrieval/`) has three methods: semantic (cosine distance on the HNSW index), keyword (PostgreSQL full-text search on `chunk.tsv`, Portuguese stemming, accents ignored, the question's words joined with OR and ranked by `ts_rank_cd`) and hybrid (both lists, 50 candidates each, fused with Reciprocal Rank Fusion, k = 60). The keyword search is not BM25: Postgres has no IDF, so common legal words weigh as much as rare ones. `npm run search -- "question"` prints the top chunks (`rerank` by default; `--method routed|semantic|keyword|hybrid`). In the first comparison (25 questions) hybrid scored below semantic alone: recall@5 0.52 (0.64 with the semantic list weighted 2:1) against 0.80, because the keyword list adds no question the semantic search misses and RRF pushes semantic-only top hits down. Semantic search is the base of the default method until a change beats it in the eval. The logic lives in `RetrievalService` (`src/retrieval/`), which the CLI, the retrieval eval and the future answer endpoint share; keyword search and reranking will go in there too.
+- Reranking (`reranker.ts`), the default method (`rerank`): cited provisions first, then the top 40 semantic candidates reordered by a cross-encoder through OpenRouter's `/rerank` endpoint (`RERANK_MODEL`, default `cohere/rerank-5-fast`). If the reranker fails, retrieval falls back to `routed` (cited + semantic). On 118 questions it reached recall@5 0.95 and MRR 0.82, against 0.87 / 0.76 for `routed`; adding 20 keyword candidates to the pool lowered recall (0.93), so keyword search stays out of the default.
+- `npm run eval:retrieval` runs the 118 questions in `evals/retrieval/questions.json` (legal wording, plain language, exact terms such as article numbers and acronyms, and questions that cite a provision) through `RetrievalService` and reports recall@5 and MRR for rerank (the default), rerank with keyword candidates (a control), routed, semantic, keyword, hybrid and hybrid with the semantic list weighted 2:1, overall and per style; details go to `logs/`. The answer key points to provisions (`"LC 214/2025:art11-X"`), not chunks: any part of the expected provision counts, so the same key works for any chunking strategy. A test checks that every key exists in force in the parsed texts.
+- Result, checked against the real files in `src/ingestion/ingest-norms.spec.ts`: CTN arts. 1 to 218, LC 214 arts. 1 to 544 and LC 227 arts. 1 to 182, with no gaps.
+
 ## Design decisions
 
 - **One gateway for all model calls**, so cost, latency and failures are recorded in one place and providers can be swapped without touching callers.
 - **Provider routing for `deepseek-v4-flash`:** only DeepInfra and CoreWeave, in that order, requiring support for the parameters sent (`DEEPSEEK_ROUTING`). Wafer is excluded: in the extraction eval it did not receive the schema in the prompt and passed 2 of 20 cases (DeepInfra: 20 of 20).
+- **Embedding model:** `baai/bge-m3` through OpenRouter (1024 dimensions, 8.2K-token context, US$ 0.01 per million tokens). It is multilingual, so it covers Portuguese legal text, and its weights are open, so it can also run locally. `qwen/qwen3-embedding-8b` and `openai/text-embedding-3-small` are the first candidates to compare in the retrieval eval; a model with a different native size needs its own column or an adjustable output size.
+- **Cited provisions are looked up, not searched.** When a question cites a provision ("art. 173 do CTN", "art. 11, § 9º, da LC 214"), a regex reads the citation and the provision is fetched by its key and put first; semantic search still runs and fills the rest (`routed`, the default method). Why a regex and not an LLM to classify the question:
+  - It is free, deterministic and testable: there is a unit test per citation format.
+  - It cannot make any question worse. A question that cites nothing gets no lookup and exactly the semantic result. That is the difference from RRF, which reordered everything and lowered the legal-wording questions; the lookup only adds.
+  - An LLM would only make sense if the regex failed often, for example "the article about decadência" with no number, and semantic search already handles that case.
+- **An article cited without its law** ("art. 173" exists in all three norms) is looked up in every norm, and the one whose text is closest to the question wins. An LLM is not asked to answer first: TaxCite answers from sources, and the law changed after many models were trained. When the question is only the citation, or two norms tie, retrieval returns the candidates marked `ambiguous` and the answer layer decides (asking the user is the plan). A revoked provision is returned with its status and note so the answer can say it was revoked; a citation that does not exist comes back `not_found`, a signal for refusal.
+- **Versioned wordings:** an amendment adds a `provision_version` instead of overwriting text, so revoked and superseded wordings stay out of retrieval by default but remain traceable.
 - **Privacy:** only public legislation and sample or anonymized contracts are sent to third-party providers. The OpenRouter key lives only in `.env`.
 
 ## Roadmap

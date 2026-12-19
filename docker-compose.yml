@@ -1,0 +1,22 @@
+# Local development database: PostgreSQL 17 with pgvector.
+# Start: docker compose up -d   Stop: docker compose down (add -v to wipe the data)
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: taxcite-postgres
+    environment:
+      POSTGRES_USER: taxcite
+      POSTGRES_PASSWORD: taxcite
+      POSTGRES_DB: taxcite
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - taxcite-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U taxcite -d taxcite']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  taxcite-pgdata:

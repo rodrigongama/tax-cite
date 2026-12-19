@@ -1,0 +1,1757 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3dafb6e2-1c58-40a1-a6d9-7086698b8fb5",
+  "prevIds": [
+    "8959878f-6b53-4b3a-ab08-d2eb72c5941c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "provision_kind"
+      ],
+      "writes": [
+        "s|enum|public.provision_kind",
+        "n|enum|public.provision_kind",
+        "e|enum|public.provision_kind",
+        "n|type|public.provision_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "provision_status"
+      ],
+      "writes": [
+        "s|enum|public.provision_status",
+        "n|enum|public.provision_status",
+        "e|enum|public.provision_status",
+        "n|type|public.provision_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chunk"
+      ],
+      "writes": [
+        "s|tbl|public.chunk",
+        "n|tbl|public.chunk",
+        "e|tbl|public.chunk",
+        "n|rel|public.chunk",
+        "n|type|public.chunk",
+        "n|rel|public.chunk_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chunk_set"
+      ],
+      "writes": [
+        "s|tbl|public.chunk_set",
+        "n|tbl|public.chunk_set",
+        "e|tbl|public.chunk_set",
+        "n|rel|public.chunk_set",
+        "n|type|public.chunk_set",
+        "n|rel|public.chunk_set_pkey",
+        "n|rel|public.chunk_set_name_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "norm"
+      ],
+      "writes": [
+        "s|tbl|public.norm",
+        "n|tbl|public.norm",
+        "e|tbl|public.norm",
+        "n|rel|public.norm",
+        "n|type|public.norm",
+        "n|rel|public.norm_pkey",
+        "n|rel|public.norm_short_name_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision"
+      ],
+      "writes": [
+        "s|tbl|public.provision",
+        "n|tbl|public.provision",
+        "e|tbl|public.provision",
+        "n|rel|public.provision",
+        "n|type|public.provision",
+        "n|rel|public.provision_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.provision_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision_version"
+      ],
+      "writes": [
+        "s|tbl|public.provision_version",
+        "n|tbl|public.provision_version",
+        "e|tbl|public.provision_version",
+        "n|rel|public.provision_version",
+        "n|type|public.provision_version",
+        "n|rel|public.provision_version_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.provision_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chunk",
+        "chunk_set_version_ordinal_uq"
+      ],
+      "writes": [
+        "s|idx|public.chunk_set_version_ordinal_uq",
+        "n|idx|public.chunk_set_version_ordinal_uq",
+        "e|idx|public.chunk_set_version_ordinal_uq",
+        "n|rel|public.chunk_set_version_ordinal_uq"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|col|public.chunk.chunk_set_id",
+        "n|col|public.chunk.provision_version_id",
+        "n|col|public.chunk.ordinal"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chunk",
+        "chunk_version_idx"
+      ],
+      "writes": [
+        "s|idx|public.chunk_version_idx",
+        "n|idx|public.chunk_version_idx",
+        "e|idx|public.chunk_version_idx",
+        "n|rel|public.chunk_version_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|col|public.chunk.provision_version_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chunk",
+        "chunk_embedding_hnsw_idx"
+      ],
+      "writes": [
+        "s|idx|public.chunk_embedding_hnsw_idx",
+        "n|idx|public.chunk_embedding_hnsw_idx",
+        "e|idx|public.chunk_embedding_hnsw_idx",
+        "n|rel|public.chunk_embedding_hnsw_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|col|public.chunk.embedding"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chunk",
+        "chunk_tsv_gin_idx"
+      ],
+      "writes": [
+        "s|idx|public.chunk_tsv_gin_idx",
+        "n|idx|public.chunk_tsv_gin_idx",
+        "e|idx|public.chunk_tsv_gin_idx",
+        "n|rel|public.chunk_tsv_gin_idx"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|col|public.chunk.tsv"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision",
+        "provision_norm_key_uq"
+      ],
+      "writes": [
+        "s|idx|public.provision_norm_key_uq",
+        "n|idx|public.provision_norm_key_uq",
+        "e|idx|public.provision_norm_key_uq",
+        "n|rel|public.provision_norm_key_uq"
+      ],
+      "reads": [
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|col|public.provision.norm_id",
+        "n|col|public.provision.key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision",
+        "provision_norm_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.provision_norm_position_idx",
+        "n|idx|public.provision_norm_position_idx",
+        "e|idx|public.provision_norm_position_idx",
+        "n|rel|public.provision_norm_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|col|public.provision.norm_id",
+        "n|col|public.provision.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision",
+        "provision_parent_idx"
+      ],
+      "writes": [
+        "s|idx|public.provision_parent_idx",
+        "n|idx|public.provision_parent_idx",
+        "e|idx|public.provision_parent_idx",
+        "n|rel|public.provision_parent_idx"
+      ],
+      "reads": [
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|col|public.provision.parent_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision_version",
+        "provision_version_provision_idx"
+      ],
+      "writes": [
+        "s|idx|public.provision_version_provision_idx",
+        "n|idx|public.provision_version_provision_idx",
+        "e|idx|public.provision_version_provision_idx",
+        "n|rel|public.provision_version_provision_idx"
+      ],
+      "reads": [
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|col|public.provision_version.provision_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision_version",
+        "provision_version_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.provision_version_status_idx",
+        "n|idx|public.provision_version_status_idx",
+        "e|idx|public.provision_version_status_idx",
+        "n|rel|public.provision_version_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|col|public.provision_version.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "provision_version",
+        "provision_version_current_uq"
+      ],
+      "writes": [
+        "s|idx|public.provision_version_current_uq",
+        "n|idx|public.provision_version_current_uq",
+        "e|idx|public.provision_version_current_uq",
+        "n|rel|public.provision_version_current_uq"
+      ],
+      "reads": [
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|col|public.provision_version.provision_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chunk"
+      ],
+      "writes": [
+        "s|fk|public.chunk.chunk_chunk_set_id_chunk_set_id_fkey",
+        "n|fk|public.chunk.chunk_chunk_set_id_chunk_set_id_fkey",
+        "e|fk|public.chunk.chunk_chunk_set_id_chunk_set_id_fkey",
+        "n|con|public.chunk.chunk_chunk_set_id_chunk_set_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|tbl|public.chunk_set",
+        "n|sch|public",
+        "n|col|public.chunk.chunk_set_id",
+        "n|col|public.chunk_set.id",
+        "e|uniqueness|public.chunk_set.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "chunk"
+      ],
+      "writes": [
+        "s|fk|public.chunk.chunk_provision_version_id_provision_version_id_fkey",
+        "n|fk|public.chunk.chunk_provision_version_id_provision_version_id_fkey",
+        "e|fk|public.chunk.chunk_provision_version_id_provision_version_id_fkey",
+        "n|con|public.chunk.chunk_provision_version_id_provision_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.chunk",
+        "n|sch|public",
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|col|public.chunk.provision_version_id",
+        "n|col|public.provision_version.id",
+        "e|uniqueness|public.provision_version.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision"
+      ],
+      "writes": [
+        "s|fk|public.provision.provision_norm_id_norm_id_fkey",
+        "n|fk|public.provision.provision_norm_id_norm_id_fkey",
+        "e|fk|public.provision.provision_norm_id_norm_id_fkey",
+        "n|con|public.provision.provision_norm_id_norm_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|tbl|public.norm",
+        "n|sch|public",
+        "n|col|public.provision.norm_id",
+        "n|col|public.norm.id",
+        "e|uniqueness|public.norm.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision"
+      ],
+      "writes": [
+        "s|fk|public.provision.provision_parent_id_provision_id_fkey",
+        "n|fk|public.provision.provision_parent_id_provision_id_fkey",
+        "e|fk|public.provision.provision_parent_id_provision_id_fkey",
+        "n|con|public.provision.provision_parent_id_provision_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|col|public.provision.parent_id",
+        "n|col|public.provision.id",
+        "e|uniqueness|public.provision.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision_version"
+      ],
+      "writes": [
+        "s|fk|public.provision_version.provision_version_provision_id_provision_id_fkey",
+        "n|fk|public.provision_version.provision_version_provision_id_provision_id_fkey",
+        "e|fk|public.provision_version.provision_version_provision_id_provision_id_fkey",
+        "n|con|public.provision_version.provision_version_provision_id_provision_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|tbl|public.provision",
+        "n|sch|public",
+        "n|col|public.provision_version.provision_id",
+        "n|col|public.provision.id",
+        "e|uniqueness|public.provision.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "provision_version"
+      ],
+      "writes": [
+        "s|fk|public.provision_version.provision_version_amended_by_norm_id_norm_id_fkey",
+        "n|fk|public.provision_version.provision_version_amended_by_norm_id_norm_id_fkey",
+        "e|fk|public.provision_version.provision_version_amended_by_norm_id_norm_id_fkey",
+        "n|con|public.provision_version.provision_version_amended_by_norm_id_norm_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.provision_version",
+        "n|sch|public",
+        "n|tbl|public.norm",
+        "n|sch|public",
+        "n|col|public.provision_version.amended_by_norm_id",
+        "n|col|public.norm.id",
+        "e|uniqueness|public.norm.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chunk",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chunk_set",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "norm",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "provision",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "provision_version",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "provision_kind",
+        "values": [
+          "artigo",
+          "paragrafo",
+          "paragrafo_unico",
+          "inciso",
+          "alinea",
+          "item"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "provision_status",
+        "values": [
+          "vigente",
+          "revogado",
+          "vetado",
+          "substituido"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "chunk_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_set_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "provision_version_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "ordinal",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "content",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "token_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "metadata",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "embedding",
+        "type": "vector(1024)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "tsv",
+        "type": "tsvector",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "to_tsvector('pt_unaccent', content)",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "chunk_set_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "strategy",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "params",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "embedding_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "dimensions",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "norm_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "short_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "source_sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "downloaded_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "provision_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "norm_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "parent_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "kind",
+        "type": "provision_kind",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "citation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "provision_version_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "status",
+        "type": "provision_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'vigente'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "amended_by_norm_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "marker",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "valid_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "valid_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_set_version_ordinal_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "chunk_set_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "provision_version_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "ordinal",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_version_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "provision_version_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_embedding_hnsw_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "embedding",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "vector_cosine_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "hnsw",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_tsv_gin_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "tsv",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_norm_key_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "norm_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_norm_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "norm_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_parent_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "parent_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_provision_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "provision_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_current_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "provision_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'vigente'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_chunk_set_id_chunk_set_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "chunk_set_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "chunk_set",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_provision_version_id_provision_version_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "provision_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "provision_version",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_norm_id_norm_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "norm_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "norm",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_parent_id_provision_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "parent_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "provision",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_provision_id_provision_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "provision_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "provision",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_amended_by_norm_id_norm_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "amended_by_norm_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "norm",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk",
+        "name": "chunk_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "chunk_set_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "norm_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision",
+        "name": "provision_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "provision_version",
+        "name": "provision_version_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chunk_set",
+        "name": "chunk_set_name_key",
+        "nameExplicit": false,
+        "columns": [
+          "name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "norm",
+        "name": "norm_short_name_key",
+        "nameExplicit": false,
+        "columns": [
+          "short_name"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}
