@@ -19,6 +19,9 @@ describe('extractCitations', () => {
     expect(keys('art. 138, parágrafo único, do CTN')).toEqual(['CTN:art138§u']);
     expect(keys('art. 135, inciso III, do CTN')).toEqual(['CTN:art135-III']);
     expect(keys('art. 135, III, do CTN')).toEqual(['CTN:art135-III']);
+    expect(keys('art. 26, caput, inciso I, da LC 214/2025')).toEqual([
+      'LC 214/2025:art26-I',
+    ]);
     expect(keys('art. 26, § 10, IV da LC 214')).toEqual([
       'LC 214/2025:art26§10-IV',
     ]);
@@ -34,6 +37,29 @@ describe('extractCitations', () => {
       'CTN:art52',
       'CTN:art55',
       'CTN:art58',
+    ]);
+  });
+
+  it('reads more articles after a paragraph or item', () => {
+    expect(keys('Arts. 11, § 9º, e 12 da LC 214')).toEqual([
+      'LC 214/2025:art11§9',
+      'LC 214/2025:art12',
+    ]);
+    expect(keys('arts. 11, § 9º, e 12, § 1º, da LC 214')).toEqual([
+      'LC 214/2025:art11§9',
+      'LC 214/2025:art12§1',
+    ]);
+    expect(keys('arts. 135, III, e 136 do CTN')).toEqual([
+      'CTN:art135-III',
+      'CTN:art136',
+    ]);
+    expect(keys('art. 11, § 9º, e art. 12 da LC 214')).toEqual([
+      'LC 214/2025:art11§9',
+      'LC 214/2025:art12',
+    ]);
+    // A number that is not an article stays out.
+    expect(keys('art. 11, § 9º, e 30 dias da LC 214')).toEqual([
+      'LC 214/2025:art11§9',
     ]);
   });
 

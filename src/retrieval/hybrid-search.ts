@@ -58,12 +58,29 @@ export function fuseRrf(
   );
 }
 
+/**
+ * Semantic candidates sent to the reranker. Measured on the 118 eval
+ * questions (day 15): 20 → recall@5 0.93, 40 → 0.95, 60 → 0.93. Fewer lose
+ * plain-language questions whose answer the semantic search ranks 21st–40th;
+ * more give the reranker distractors. Rerank time p50: 580, 703, 739 ms.
+ */
+export const DEFAULT_RERANK_CANDIDATES = 40;
+
 export interface RetrieveOptions extends FusionOptions {
   k?: number;
-  /** How many candidates each method contributes to the fusion. */
+  /**
+   * How many chunks semantic (and keyword) search fetch. Default: the rerank
+   * pool, so nothing is fetched that no step uses.
+   */
   candidates?: number;
   /** Semantic candidates sent to the reranker (default 40). */
   rerankCandidates?: number;
+  /**
+   * Also run keyword search and the hybrid fusion. Default false: neither is
+   * used (day 11: recall@5 0.42 and 0.69 against 0.80 for semantic; README,
+   * "Design decisions"). Only `npm run search --method keyword|hybrid` asks.
+   */
+  keyword?: boolean;
   /** Without it, `rerank` is not computed. */
   reranker?: Reranker;
   chunkSetName?: string;
@@ -81,7 +98,7 @@ export type RetrieveAllResult = Record<
   citations: ResolvedCitation[];
   /** Chunks of the cited provisions, before merging. */
   cited: SearchHit[];
-  /** The full candidate lists, before cutting to k. */
+  /** The full candidate lists, before cutting to k. `keyword` is empty unless asked for. */
   candidates: { semantic: SearchHit[]; keyword: SearchHit[] };
   /** Milliseconds per stage, to watch what each step costs in latency. */
   timings: RetrievalTimings;
@@ -90,7 +107,7 @@ export type RetrieveAllResult = Record<
 export interface RetrievalTimings {
   /** Embedding the question (one API call). */
   embedMs: number;
-  /** Semantic, keyword and citation lookups, which run in parallel. */
+  /** Semantic search and citation lookup (and keyword search, if asked), in parallel. */
   searchMs: number;
   /** The rerank API call, when there is one. */
   rerankMs?: number;
@@ -98,9 +115,10 @@ export interface RetrievalTimings {
 }
 
 /**
- * Runs every method with one embedding call and returns the top `k` of each.
+ * Runs the methods with one embedding call and returns the top `k` of each.
  * `routed` is semantic search plus the provisions the question cites, looked
- * up directly and put first. The eval uses it to compare methods.
+ * up directly and put first. Keyword search and `hybrid` run only with
+ * `keyword: true` (`npm run search`); otherwise they are empty.
  */
 export async function retrieveAll(
   db: AnyDatabase,
@@ -109,7 +127,8 @@ export async function retrieveAll(
   options: RetrieveOptions = {},
 ): Promise<RetrieveAllResult> {
   const k = options.k ?? 5;
-  const candidates = Math.max(options.candidates ?? 50, k);
+  const pool = options.rerankCandidates ?? DEFAULT_RERANK_CANDIDATES;
+  const candidates = Math.max(options.candidates ?? pool, k);
   const text = query.trim();
   if (!text) throw new Error('The query is empty.');
 
@@ -119,7 +138,7 @@ export async function retrieveAll(
   const opts = { k: candidates, chunkSetName: options.chunkSetName };
   const [semantic, keyword, cited] = await Promise.all([
     searchSemanticByEmbedding(db, queryVector, opts),
-    searchByKeywords(db, text, opts),
+    options.keyword ? searchByKeywords(db, text, opts) : Promise.resolve([]),
     resolveCitations(db, text, extractCitations(text), {
       queryVector,
       chunkSetName: options.chunkSetName,
@@ -134,11 +153,10 @@ export async function retrieveAll(
   let rerankMs: number | undefined;
   if (options.reranker) {
     const rerankStart = performance.now();
-    const pool = semantic.slice(0, options.rerankCandidates ?? 40);
     try {
       rerank = mergeCited(
         cited.hits,
-        await rerankHits(options.reranker, text, pool),
+        await rerankHits(options.reranker, text, semantic.slice(0, pool)),
         k,
       );
     } catch (error) {
@@ -162,7 +180,9 @@ export async function retrieveAll(
     routed: mergeCited(cited.hits, semantic, k),
     semantic: semantic.slice(0, k),
     keyword: keyword.slice(0, k),
-    hybrid: fuseRrf([semantic, keyword], options).slice(0, k),
+    hybrid: options.keyword
+      ? fuseRrf([semantic, keyword], options).slice(0, k)
+      : [],
   };
 }
 
@@ -178,7 +198,10 @@ export async function retrieve(
   if (method === 'rerank' && !options.reranker) {
     throw new Error('The rerank method needs a reranker.');
   }
-  const all = await retrieveAll(db, embedder, query, options);
+  const all = await retrieveAll(db, embedder, query, {
+    ...options,
+    keyword: method === 'hybrid',
+  });
   if (method === 'rerank') return rerankedOrFallback(all);
   return all[method];
 }

@@ -89,12 +89,23 @@ describe('keyword search (PostgreSQL full-text search)', () => {
 
   it('runs the three methods with one embedding call', async () => {
     embedCalls = 0;
-    const all = await retrieveAll(db, fake, 'multa de mora', { k: 3 });
+    const all = await retrieveAll(db, fake, 'multa de mora', {
+      k: 3,
+      keyword: true,
+    });
     expect(embedCalls).toBe(1);
     expect(keys(all.semantic)[0]).toBe('art4');
     expect(keys(all.keyword)).toEqual(['art4']);
     expect(keys(all.hybrid)[0]).toBe('art4');
     expect(all.hybrid).toHaveLength(3);
+  });
+
+  it('skips keyword search and hybrid unless asked, as answers do', async () => {
+    const all = await retrieveAll(db, fake, 'multa de mora', { k: 3 });
+    expect(all.keyword).toEqual([]);
+    expect(all.candidates.keyword).toEqual([]);
+    expect(all.hybrid).toEqual([]);
+    expect(keys(all.semantic)[0]).toBe('art4');
   });
 });
 

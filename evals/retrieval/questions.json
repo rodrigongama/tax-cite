@@ -1,756 +1,716 @@
 {
-  "version": 4,
-  "description": "Retrieval answer key. `expected` lists provisions as \"<norm short name>:<provision key>\"; a retrieved chunk counts when it is that provision or one of its descendants (or the whole article that contains it). Any one expected entry found is a hit. Styles: juridica (wording close to the law), leiga (plain language), termo_exato (article numbers, acronyms and rare terms, where keyword search should do well), citacao (questions that cite a provision and need another, or cite an article without its law). With `requireAll`, every expected provision must be found.",
+  "version": 5,
+  "description": "Answer key for retrieval and answers, written from scratch on 2026-12-21 against the text in force (CTN with LC 236/2026, LC 214/2025 with LC 227/2026, LC 227/2026). `expected` lists provisions as \"<norm short name>:<provision key>\"; a retrieved chunk counts when it is that provision or one of its descendants (or the whole article that contains it). Any one expected entry found is a hit; with `requireAll`, every one must be found. `acceptable` lists provisions that are not required but are not wrong to cite either (usually the caput that holds part of the answer): precision does not count them as off the key. Each question names a trap in `notes`: a nearby provision that looks right but does not answer. Styles: juridica (wording close to the law), leiga (plain language), termo_exato (terms, acronyms, article numbers), citacao (cites one provision and asks about another). Version 4 (118 questions) was replaced; results before day 16 used it.",
   "questions": [
     {
-      "id": "q01",
-      "style": "juridica",
-      "question": "Qual é o prazo para a Fazenda Pública constituir o crédito tributário?",
-      "expected": ["CTN:art173"]
-    },
-    {
-      "id": "q02",
-      "style": "juridica",
-      "question": "O que é fato gerador da obrigação principal?",
-      "expected": ["CTN:art114"]
-    },
-    {
-      "id": "q03",
+      "id": "q001",
       "style": "leiga",
-      "question": "Se eu vender um software para um cliente em outra cidade, em qual cidade a venda conta para o imposto?",
-      "expected": ["LC 214/2025:art11-X", "LC 214/2025:art11§3"],
-      "notes": "Inciso X (bem ou serviço não abrangido pelos demais incisos, redação da LC 227): domicílio do adquirente; § 3º define o domicílio. Não é o inciso II (imaterial relacionado a imóvel)."
+      "question": "Moro em Campinas e comprei uma geladeira pelo site de uma loja que fica em Recife, com entrega na minha casa. Para efeito de IBS e CBS, a venda conta como feita em qual cidade?",
+      "expected": ["LC 214/2025:art11§1-I"],
+      "acceptable": ["LC 214/2025:art11-I"],
+      "notes": "O § 1º, I trata da entrega de bem material em operação não presencial: vale o destino final indicado pelo adquirente. Armadilha: art. 11, X, que usa o domicílio do adquirente, mas só para bem ou serviço não abrangido pelos demais incisos."
     },
     {
-      "id": "q04",
+      "id": "q002",
       "style": "juridica",
-      "question": "Como é definido o local da operação nas aquisições de energia elétrica?",
-      "expected": ["LC 214/2025:art11§9", "LC 214/2025:art11§7"],
-      "notes": "§ 9º trata da aquisição multilateral (CCEE); § 7º das operações com energia em geral. A pergunta não diz qual, então os dois contam."
+      "question": "Em que prazo se extingue o direito de a Fazenda Pública constituir o crédito tributário e quais são os marcos de início da contagem previstos no CTN?",
+      "expected": ["CTN:art173"],
+      "notes": "O prazo de 5 anos está no caput e os marcos se dividem entre os incisos I e II e o parágrafo único, por isso o gabarito é o artigo inteiro. Armadilha: art. 174, que trata da prescrição da ação de cobrança, e não da constituição do crédito."
     },
     {
-      "id": "q05",
+      "id": "q003",
+      "style": "termo_exato",
+      "question": "O que é \"nanoempreendedor\" para fins de IBS e CBS?",
+      "expected": ["LC 214/2025:art26-IV"],
+      "notes": "O inciso IV do caput define o nanoempreendedor (receita bruta inferior a 50% do limite do MEI, sem adesão a esse regime). Armadilha: art. 26, § 1º, IV, que tem o mesmo número de inciso, mas trata da opção do produtor rural pelo regime regular."
+    },
+    {
+      "id": "q004",
+      "style": "citacao",
+      "question": "O art. 150, § 4º, do CTN fixa cinco anos, contados do fato gerador, para a homologação do lançamento, salvo dolo, fraude ou simulação. Se houver fraude, qual regra de contagem passa a valer?",
+      "expected": ["CTN:art150§5"],
+      "acceptable": ["CTN:art173-I"],
+      "notes": "O § 5º manda contar o prazo, em caso de dolo, fraude ou simulação, na forma do art. 173, I. Armadilha: art. 150, § 6º, que trata do pagamento parcial e mantém a contagem a partir do fato gerador."
+    },
+    {
+      "id": "q005",
       "style": "juridica",
-      "question": "Em quanto tempo prescreve a ação para cobrança do crédito tributário?",
-      "expected": ["CTN:art174"]
+      "question": "Quem é contribuinte do ITCMD na transmissão causa mortis e na transmissão por doação?",
+      "expected": ["LC 227/2026:art157"],
+      "notes": "O artigo inteiro responde: o inciso I indica o sucessor e o inciso II, o donatário. Armadilha: art. 159, que define o Estado competente para cobrar o imposto, e não quem o paga."
     },
     {
-      "id": "q06",
+      "id": "q006",
       "style": "leiga",
-      "question": "Quanto tempo o governo tem para me cobrar na Justiça um imposto que já foi lançado?",
-      "expected": ["CTN:art174"]
+      "question": "Trabalho com carteira assinada em uma loja. Vai ser cobrado IBS e CBS sobre o trabalho que presto ao meu patrão?",
+      "expected": ["LC 214/2025:art6-I-a"],
+      "notes": "A alínea a afasta a incidência sobre serviços prestados por pessoa física em razão de relação de emprego. Armadilha: art. 6º, I, b, que trata de administradores e membros de conselhos."
     },
     {
-      "id": "q07",
+      "id": "q007",
+      "style": "termo_exato",
+      "question": "No procedimento simplificado do split payment, com base em que são calculados os valores de IBS e CBS a segregar e recolher?",
+      "expected": ["LC 214/2025:art33§1"],
+      "notes": "O § 1º determina o cálculo por percentual preestabelecido do valor das operações. Armadilha: art. 32, § 3º, que descreve o cálculo do procedimento padrão, feito a partir dos débitos destacados no documento fiscal."
+    },
+    {
+      "id": "q008",
       "style": "juridica",
-      "question": "Qual é o conceito legal de tributo?",
-      "expected": ["CTN:art3"]
+      "question": "A aceitação, pelo credor, de apólice de seguro garantia oferecida em execução fiscal suspende a exigibilidade do crédito tributário?",
+      "expected": ["CTN:art151-X"],
+      "notes": "O inciso X inclui a aceitação de seguro garantia ou de carta de fiança bancária entre as hipóteses de suspensão. Armadilha: art. 151, II, que trata do depósito do montante integral."
     },
     {
-      "id": "q08",
+      "id": "q009",
+      "style": "citacao",
+      "question": "O art. 185-A permite ao juiz tornar indisponíveis os bens do devedor tributário. Essa indisponibilidade pode ultrapassar o valor da dívida?",
+      "expected": ["CTN:art185-A§1"],
+      "notes": "O § 1º limita a indisponibilidade ao valor total exigível e manda levantar o excesso; dos três arquivos, só o CTN tem art. 185-A. Armadilha: o caput, que autoriza a medida, mas não fixa o limite."
+    },
+    {
+      "id": "q010",
       "style": "leiga",
-      "question": "Multa de trânsito é considerada tributo?",
+      "question": "Paguei meu IPTU em valor maior que o devido, por engano, e só percebi agora. A partir de quando começa a correr o prazo para eu pedir o dinheiro de volta?",
+      "expected": ["CTN:art168-I"],
+      "notes": "O pagamento indevido ou a maior é hipótese do art. 165, I, e para ela o art. 168, I conta o prazo da extinção do crédito tributário. Armadilha: art. 168, II, que só vale quando uma decisão condenatória é reformada, anulada, revogada ou rescindida."
+    },
+    {
+      "id": "q011",
+      "style": "termo_exato",
+      "question": "Quais requisitos o responsável por família inscrita no CadÚnico precisa cumprir para receber a devolução de IBS e CBS?",
+      "expected": ["LC 214/2025:art113"],
+      "notes": "O caput exige o cadastro no CadÚnico e os incisos I a III trazem os requisitos cumulativos de renda, residência e CPF regular. Armadilha: art. 112, que cria a devolução, mas não lista os requisitos."
+    },
+    {
+      "id": "q012",
+      "style": "juridica",
+      "question": "Para fins de IBS e CBS, qual é o local da operação no serviço de transporte de passageiros e qual é no serviço de transporte de carga?",
+      "expected": ["LC 214/2025:art11-VI", "LC 214/2025:art11-VII"],
+      "requireAll": true,
+      "notes": "O inciso VI fixa o local de início do transporte para passageiros e o VII, o local da entrega constante no documento fiscal para carga. Armadilha: são incisos vizinhos com critérios opostos, e citar só um deixa a resposta incompleta."
+    },
+    {
+      "id": "q013",
+      "style": "leiga",
+      "question": "Minha família recebe a devolução de impostos para baixa renda e comprei um botijão de gás de 13 kg. Quanto da CBS e do IBS dessa compra volta para mim?",
+      "expected": ["LC 214/2025:art118-I"],
+      "notes": "O inciso I prevê 100% da CBS e 20% do IBS para botijão de até 13 kg. Armadilha: art. 118, II, que aplica 20% para os dois tributos nos demais casos."
+    },
+    {
+      "id": "q014",
+      "style": "citacao",
+      "question": "O art. 39, § 3º, da LC 214/2025 fixa prazos para o Comitê Gestor do IBS e a RFB apreciarem o pedido de ressarcimento. Se não houver manifestação dentro deles, em quantos dias o crédito deve ser ressarcido?",
+      "expected": ["LC 214/2025:art39§4"],
+      "notes": "O § 4º manda ressarcir o crédito nos 15 dias subsequentes quando não há manifestação no prazo. Armadilha: art. 39, § 7º, que também fala em 15 dias, mas para fiscalização não encerrada em 360 dias."
+    },
+    {
+      "id": "q015",
+      "style": "juridica",
+      "question": "No processo administrativo tributário do IBS, qual é o prazo para impugnar o lançamento de ofício e de quando ele é contado?",
+      "expected": ["LC 227/2026:art67§1"],
+      "notes": "O § 1º fixa 20 dias, contados da intimação do lançamento de ofício. Armadilha: art. 75, § 1º, que também prevê 20 dias, mas para recursos e contrarrazões."
+    },
+    {
+      "id": "q016",
+      "style": "termo_exato",
+      "question": "Segundo o CTN, a intimação feita ao procurador do contribuinte pode ser realizada pelo Domicílio Tributário Eletrônico (DTE)?",
+      "expected": ["CTN:art127-A"],
+      "notes": "O art. 127-A admite intimações por DTE, inclusive de procurador. Armadilha: art. 127, que define o domicílio tributário comum e não trata de intimação eletrônica."
+    },
+    {
+      "id": "q017",
+      "style": "leiga",
+      "question": "Minha loja aproveitou o crédito de IBS e CBS na compra de mercadorias para revenda, mas o estoque foi roubado. Posso ficar com esse crédito?",
+      "expected": ["LC 214/2025:art47§6"],
+      "notes": "O § 6º obriga a estornar o crédito quando o bem adquirido é roubado, furtado, extraviado, perece ou se deteriora. Armadilha: art. 47, § 7º, que prevê estorno proporcional apenas para bem do ativo imobilizado."
+    },
+    {
+      "id": "q018",
+      "style": "citacao",
+      "question": "O art. 113-A põe um teto nas multas tributárias calculadas sobre o valor do tributo. Qual é o percentual máximo quando o sujeito passivo é reincidente?",
+      "expected": ["CTN:art113-A§1-III"],
+      "notes": "O inciso III do § 1º fixa 150% para reincidência; dos três arquivos, só o CTN tem art. 113-A. Armadilha: art. 113-A, § 1º, II, que fixa 100% para fraude, sonegação ou conluio."
+    },
+    {
+      "id": "q019",
+      "style": "juridica",
+      "question": "O contribuinte pode ceder a outra empresa, sem que haja fusão, cisão ou incorporação, os créditos de IBS e CBS que apropriou?",
+      "expected": ["LC 214/2025:art55"],
+      "notes": "O caput veda a transferência de créditos a outra pessoa ou entidade, a qualquer título. Armadilha: art. 55, parágrafo único, que admite a transferência à sucessora apenas em fusão, cisão ou incorporação."
+    },
+    {
+      "id": "q020",
+      "style": "termo_exato",
+      "question": "O recebimento de juros sobre capital próprio (JCP) sofre incidência de IBS e CBS?",
+      "expected": ["LC 214/2025:art6-VI"],
+      "notes": "O inciso VI afasta a incidência sobre o recebimento de dividendos e de juros sobre capital próprio. Armadilha: art. 6º, V, que trata de rendimentos financeiros em geral."
+    },
+    {
+      "id": "q021",
+      "style": "leiga",
+      "question": "Minha mãe faleceu e recebi o dinheiro do seguro de vida que ela tinha contratado. Preciso pagar o imposto sobre herança em cima desse valor?",
+      "expected": ["LC 227/2026:art150-III"],
+      "notes": "O inciso III afasta o ITCMD sobre benefício de contrato de seguro, mesmo quando o beneficiário é um terceiro. Armadilha: art. 148, I, que prevê a incidência geral na sucessão causa mortis."
+    },
+    {
+      "id": "q022",
+      "style": "termo_exato",
+      "question": "Quando os bens de um trust no exterior passam gratuitamente ao beneficiário com o instituidor ainda vivo, o ITCMD trata a transmissão como herança ou como doação?",
+      "expected": ["LC 227/2026:art151§1-II", "LC 227/2026:art147-VI-e"],
+      "notes": "O art. 151, § 1º, II classifica como doação a transmissão ocorrida em vida do instituidor, e o art. 147, VI, e inclui essa reversão no conceito de doação. Armadilha: art. 151, § 1º, I, que trata como causa mortis a transmissão decorrente do falecimento."
+    },
+    {
+      "id": "q023",
+      "style": "citacao",
+      "question": "O art. 24, II, da LC 214/2025 torna o transportador solidariamente responsável em certos casos. Nesse mesmo rol, quem responde pelo IBS e pela CBS devidos na operação realizada em leilão?",
+      "expected": ["LC 214/2025:art24-III"],
+      "notes": "O inciso III atribui responsabilidade solidária ao leiloeiro. Armadilha: art. 21, II, b, que trata do adquirente em leilão judicial como contribuinte, e não como responsável solidário."
+    },
+    {
+      "id": "q024",
+      "style": "citacao",
+      "question": "O art. 17 trata da alíquota usada quando a operação é devolvida ou cancelada. Vale a alíquota da data da devolução ou a da operação original?",
+      "expected": ["LC 214/2025:art17"],
+      "notes": "O art. 17 da LC 214/2025 manda aplicar a mesma alíquota cobrada na operação original. Armadilha: o art. 17 do CTN (impostos do sistema tributário) e o da LC 227/2026 (alternância na Presidência do CGIBS) têm o mesmo número e outro assunto."
+    },
+    {
+      "id": "q025",
+      "style": "juridica",
+      "question": "O fornecimento sujeito à alíquota zero de IBS e CBS acarreta a anulação dos créditos relativos às operações anteriores?",
+      "expected": ["LC 214/2025:art52"],
+      "notes": "O art. 52 mantém os créditos das operações anteriores quando há alíquota zero. Armadilha: art. 51, que determina a anulação dos créditos nos casos de imunidade e isenção."
+    },
+    {
+      "id": "q026",
+      "style": "termo_exato",
+      "question": "A constituição de hipoteca sobre um imóvel é fato gerador do ITBI segundo o CTN?",
+      "expected": ["CTN:art35-II"],
+      "notes": "O inciso II tributa a transmissão onerosa de direitos reais sobre imóveis, mas exclui os direitos reais de garantia, como a hipoteca. Armadilha: art. 35, I, que trata da transmissão da propriedade ou do domínio útil."
+    },
+    {
+      "id": "q027",
+      "style": "juridica",
+      "question": "Qual é a definição legal de tributo?",
       "expected": ["CTN:art3"],
-      "notes": "Art. 3º exclui sanção de ato ilícito do conceito de tributo."
+      "notes": "O art. 3º traz a definição completa em um único dispositivo. Armadilha: art. 5º, que apenas enumera as espécies (impostos, taxas e contribuições de melhoria)."
     },
     {
-      "id": "q09",
-      "style": "juridica",
-      "question": "Qual a diferença entre contribuinte e responsável como sujeito passivo da obrigação principal?",
-      "expected": ["CTN:art121"]
-    },
-    {
-      "id": "q10",
+      "id": "q028",
       "style": "leiga",
-      "question": "Meu contrato de aluguel diz que o inquilino paga o IPTU. A prefeitura ainda pode cobrar de mim, que sou o dono?",
-      "expected": ["CTN:art123", "CTN:art34"],
-      "notes": "Art. 123: convenção particular não se opõe à Fazenda. Art. 34: contribuinte do IPTU é o proprietário."
+      "question": "Minha família é de baixa renda e vai receber parte dos impostos de volta. A partir de quando as nossas compras contam para a devolução do IBS?",
+      "expected": ["LC 214/2025:art123-II"],
+      "notes": "O inciso II considera o consumo a partir de janeiro de 2029 para o IBS. Armadilha: art. 123, I, que fixa janeiro de 2027, mas para a CBS."
     },
     {
-      "id": "q11",
-      "style": "leiga",
-      "question": "O diretor de uma empresa pode ser cobrado pessoalmente pelos impostos que a empresa não pagou?",
-      "expected": ["CTN:art135"]
+      "id": "q029",
+      "style": "termo_exato",
+      "question": "Segundo o CTN, vale como \"denúncia espontânea\" a confissão apresentada depois de iniciada a fiscalização sobre a infração?",
+      "expected": ["CTN:art138§u"],
+      "notes": "O parágrafo único nega o caráter espontâneo à denúncia feita após o início de procedimento relacionado com a infração. Armadilha: art. 138, caput, que prevê o benefício, mas não esse limite."
     },
     {
-      "id": "q12",
+      "id": "q030",
       "style": "juridica",
-      "question": "A denúncia espontânea da infração exclui a multa de mora?",
-      "expected": ["CTN:art138"]
+      "question": "Qual é a base de cálculo do ITCMD na transmissão de bem financiado que não esteja acobertado por seguro prestamista?",
+      "expected": ["LC 227/2026:art153-II"],
+      "notes": "O inciso II adota o valor de mercado menos o valor presente do saldo devedor. Armadilha: art. 153, I, que considera o valor do bem quando há seguro prestamista."
     },
     {
-      "id": "q13",
-      "style": "leiga",
-      "question": "Se eu perceber que paguei imposto a menos e corrigir antes de qualquer fiscalização, ainda pago multa?",
-      "expected": ["CTN:art138"]
-    },
-    {
-      "id": "q14",
-      "style": "juridica",
-      "question": "Quais são as hipóteses de suspensão da exigibilidade do crédito tributário?",
-      "expected": ["CTN:art151"]
-    },
-    {
-      "id": "q15",
-      "style": "juridica",
-      "question": "Sobre quais operações incidem o IBS e a CBS?",
-      "expected": ["LC 214/2025:art4"]
-    },
-    {
-      "id": "q16",
-      "style": "leiga",
-      "question": "Vou vender produtos para fora do Brasil. Tenho que pagar IBS e CBS sobre essa venda?",
-      "expected": ["LC 214/2025:art8", "LC 214/2025:art79"]
-    },
-    {
-      "id": "q17",
-      "style": "juridica",
-      "question": "O nanoempreendedor é contribuinte do IBS e da CBS?",
-      "expected": ["LC 214/2025:art26-IV", "LC 214/2025:art26§10"]
-    },
-    {
-      "id": "q18",
-      "style": "leiga",
-      "question": "Sou motorista de aplicativo e ganho pouco. Preciso pagar IBS e CBS?",
-      "expected": ["LC 214/2025:art26-IV", "LC 214/2025:art26§10"],
-      "notes": "§ 10 trata da receita bruta do motorista de transporte individual para enquadrar como nanoempreendedor."
-    },
-    {
-      "id": "q19",
-      "style": "juridica",
-      "question": "Qual é o prazo para utilização dos créditos de IBS e CBS apropriados?",
-      "expected": ["LC 214/2025:art54"]
-    },
-    {
-      "id": "q20",
-      "style": "juridica",
-      "question": "Como funciona o procedimento padrão do split payment?",
-      "expected": ["LC 214/2025:art32"]
-    },
-    {
-      "id": "q21",
-      "style": "leiga",
-      "question": "Família de baixa renda recebe de volta parte do imposto que paga nas compras?",
-      "expected": [
-        "LC 214/2025:art112",
-        "LC 214/2025:art113",
-        "LC 214/2025:art117",
-        "LC 214/2025:art118"
-      ],
-      "notes": "Devolução personalizada (cashback) do Capítulo dos arts. 112 a 124."
-    },
-    {
-      "id": "q22",
-      "style": "leiga",
-      "question": "Cerveja e refrigerante pagam algum imposto a mais por fazerem mal à saúde?",
-      "expected": ["LC 214/2025:art409"],
-      "notes": "Imposto Seletivo; § 1º, IV e V: bebidas alcoólicas e açucaradas."
-    },
-    {
-      "id": "q23",
-      "style": "juridica",
-      "question": "Qual é o prazo para impugnação do lançamento de ofício do IBS?",
-      "expected": ["LC 227/2026:art67"]
-    },
-    {
-      "id": "q24",
-      "style": "leiga",
-      "question": "Recebi uma autuação do IBS. Quantos dias tenho para contestar?",
-      "expected": ["LC 227/2026:art67"]
-    },
-    {
-      "id": "q25",
-      "style": "juridica",
-      "question": "Onde fica a sede do Comitê Gestor do IBS?",
-      "expected": ["LC 227/2026:art1"]
-    },
-    {
-      "id": "q26",
-      "style": "termo_exato",
-      "question": "O que diz o art. 173 do CTN?",
-      "expected": ["CTN:art173"],
-      "notes": "Número de artigo, sem o assunto."
-    },
-    {
-      "id": "q27",
-      "style": "termo_exato",
-      "question": "O que prevê o art. 135, inciso III, do CTN?",
-      "expected": ["CTN:art135"]
-    },
-    {
-      "id": "q28",
-      "style": "termo_exato",
-      "question": "Fantasy sport está sujeito ao Imposto Seletivo?",
-      "expected": ["LC 214/2025:art409"],
-      "notes": "Art. 409, § 1º, VII. O termo também aparece no art. 244, parágrafo único, que trata de outro assunto."
-    },
-    {
-      "id": "q29",
-      "style": "termo_exato",
-      "question": "Qual é o local da operação na liquidação apurada pela Câmara de Comercialização de Energia Elétrica?",
-      "expected": ["LC 214/2025:art11§9"],
-      "notes": "A CCEE também aparece no art. 12, § 9º (base de cálculo), que não responde sobre local."
-    },
-    {
-      "id": "q30",
-      "style": "termo_exato",
-      "question": "Quem é o destinatário da devolução cadastrado no CadÚnico?",
-      "expected": ["LC 214/2025:art113"]
-    },
-    {
-      "id": "q31",
-      "style": "termo_exato",
-      "question": "Qual é o percentual de devolução da CBS na compra de botijão de 13 kg de GLP?",
-      "expected": ["LC 214/2025:art118"],
-      "notes": "Art. 118, I."
-    },
-    {
-      "id": "q32",
-      "style": "termo_exato",
-      "question": "Quem paga o IBS e a CBS se a sociedade em conta de participação não optar pelo regime regular?",
-      "expected": ["LC 214/2025:art26§4", "LC 214/2025:art26-III"]
-    },
-    {
-      "id": "q33",
-      "style": "termo_exato",
-      "question": "O condomínio edilício é contribuinte do IBS e da CBS?",
-      "expected": ["LC 214/2025:art26-I", "LC 214/2025:art26§2"]
-    },
-    {
-      "id": "q34",
-      "style": "termo_exato",
-      "question": "O endereço de Protocolo de Internet (IP) pode ser usado para definir o domicílio do adquirente?",
-      "expected": ["LC 214/2025:art11§3"],
-      "notes": "Art. 11, § 3º, II, d."
-    },
-    {
-      "id": "q35",
-      "style": "termo_exato",
-      "question": "Qual é o prazo do recurso de uniformização dirigido à Câmara Superior do IBS?",
-      "expected": ["LC 227/2026:art79"]
-    },
-    {
-      "id": "q36",
+      "id": "q031",
       "style": "citacao",
-      "question": "O prazo do art. 173 do CTN vale para tributo com lançamento por homologação?",
-      "expected": ["CTN:art173", "CTN:art150§4"],
+      "question": "O art. 261 da LC 214/2025 reduz em 50% as alíquotas das operações com bens imóveis. Essa redução é a mesma para a locação?",
+      "expected": ["LC 214/2025:art261§u"],
+      "notes": "O parágrafo único fixa redução maior, de 70%, para locação, cessão onerosa e arrendamento. Armadilha: art. 261, caput, que traz a redução geral de 50%."
+    },
+    {
+      "id": "q032",
+      "style": "leiga",
+      "question": "Comprei uma casa de um particular e descobri que ele não pagava o IPTU. Na escritura não consta prova de quitação. Essa dívida passa para mim?",
+      "expected": ["CTN:art130"],
+      "notes": "O caput transfere ao adquirente os créditos de impostos sobre o imóvel, salvo prova de quitação no título. Armadilha: art. 130, parágrafo único, que só se aplica à arrematação em hasta pública."
+    },
+    {
+      "id": "q033",
+      "style": "citacao",
+      "question": "O art. 156 prevê alíquotas progressivas para o ITCMD. Na herança, aplica-se a alíquota vigente em que momento?",
+      "expected": ["LC 227/2026:art156§1-I"],
+      "notes": "O inciso I do § 1º adota a alíquota vigente na abertura da sucessão. Armadilha: art. 156, § 1º, II, que usa o momento da doação; o art. 156 do CTN trata de extinção do crédito tributário."
+    },
+    {
+      "id": "q034",
+      "style": "termo_exato",
+      "question": "A certidão que aponta débito com exigibilidade suspensa (certidão positiva com efeitos de negativa) vale como certidão negativa?",
+      "expected": ["CTN:art206"],
+      "notes": "O art. 206 dá os mesmos efeitos da negativa à certidão com créditos não vencidos, garantidos por penhora ou com exigibilidade suspensa. Armadilha: art. 205, que trata da certidão negativa propriamente dita."
+    },
+    {
+      "id": "q035",
+      "style": "citacao",
+      "question": "O art. 194-A trata do efeito de decisões definitivas do STF e do STJ sobre o fisco. Em que condição elas vinculam a administração tributária?",
+      "expected": ["CTN:art194-A"],
+      "notes": "O caput vincula a administração tributária às decisões transitadas em julgado que tenham efeito vinculante no âmbito judicial. Armadilha: art. 208-G, que trata do efeito vinculante dentro do processo administrativo fiscal."
+    },
+    {
+      "id": "q036",
+      "style": "termo_exato",
+      "question": "O que é a UPF usada nas multas de IBS e CBS e com que periodicidade ela é atualizada?",
+      "expected": ["LC 214/2025:art341-C"],
+      "notes": "O caput institui a Unidade Padrão Fiscal dos Tributos sobre Bens e Serviços e prevê atualização anual. Armadilha: art. 341-G, que usa a UPF para medir as multas, mas não define seu valor."
+    },
+    {
+      "id": "q037",
+      "style": "citacao",
+      "question": "O art. 156, II, do CTN prevê a compensação como forma de extinguir o crédito tributário. E a dação em pagamento, é aceita para que tipo de bem?",
+      "expected": ["CTN:art156-XI"],
+      "notes": "O inciso XI admite a dação em pagamento em bens imóveis, na forma da lei. Armadilha: art. 156, I, que trata do pagamento comum."
+    },
+    {
+      "id": "q038",
+      "style": "juridica",
+      "question": "Quais votos são exigidos, cumulativamente, para aprovar as deliberações do Conselho Superior do CGIBS?",
+      "expected": ["LC 227/2026:art10"],
+      "notes": "A resposta exige o artigo inteiro: o inciso I traz as exigências para os Estados e o DF, e o inciso II, para os Municípios e o DF. Armadilha: art. 11, que lista as competências do Conselho, e não o quórum."
+    },
+    {
+      "id": "q039",
+      "style": "citacao",
+      "question": "O art. 72, I, da LC 227/2026 trata da desistência expressa do litígio administrativo. O que acontece se o contribuinte propuser ação judicial sobre a mesma matéria?",
+      "expected": ["LC 227/2026:art72-II-b"],
+      "notes": "A alínea b considera tácita a desistência quando há ação judicial sobre a mesma matéria. Armadilha: art. 72, § 2º, que preserva o processo apenas quanto à matéria diferente da discutida em juízo."
+    },
+    {
+      "id": "q040",
+      "style": "juridica",
+      "question": "Em quais hipóteses a administração tributária arbitrará o valor da operação para fins de IBS e CBS?",
+      "expected": ["LC 214/2025:art13"],
+      "notes": "As hipóteses estão distribuídas nos incisos I e II, por isso o gabarito é o artigo inteiro. Armadilha: art. 12, § 4º, que manda usar o valor de mercado em casos que não são de arbitramento."
+    },
+    {
+      "id": "q041",
+      "style": "citacao",
+      "question": "O art. 22, § 1º, da LC 214/2025 define plataforma digital. Uma empresa que apenas veicula publicidade entra nesse conceito?",
+      "expected": ["LC 214/2025:art22§2-III"],
+      "notes": "O inciso III do § 2º exclui quem executa somente publicidade. Armadilha: art. 22, § 2º, IV, que exclui a busca ou comparação de fornecedores, mas com a condição de não cobrar com base nas vendas."
+    },
+    {
+      "id": "q042",
+      "style": "leiga",
+      "question": "Levei uma multa do fisco e ainda estou recorrendo. Depois disso saiu uma lei que diminuiu o valor dessa multa. Posso pagar o valor menor?",
+      "expected": ["CTN:art106-II-c"],
+      "notes": "A alínea c manda aplicar a lei nova ao ato não definitivamente julgado quando ela prevê penalidade menos severa. Armadilha: art. 106, II, a, que trata do caso em que o ato deixa de ser infração."
+    },
+    {
+      "id": "q043",
+      "style": "juridica",
+      "question": "O cruzamento de dados feito pelas administrações tributárias, no âmbito do IBS e da CBS, exclui a espontaneidade do sujeito passivo?",
+      "expected": ["LC 214/2025:art329-I"],
+      "notes": "O inciso I lista o cruzamento de dados entre as ações que não excluem a espontaneidade. Armadilha: art. 329, II, que trata do monitoramento, e art. 328, § 1º, que exclui a espontaneidade no início do procedimento fiscal."
+    },
+    {
+      "id": "q044",
+      "style": "citacao",
+      "question": "O art. 323-A da LC 214/2025 assegura o direito de consulta. Se o contribuinte discordar da solução de consulta, cabe recurso ou pedido de reconsideração?",
+      "expected": ["LC 214/2025:art323-F"],
+      "notes": "O caput do art. 323-F afasta recurso e pedido de reconsideração. Armadilha: art. 323-G, que prevê recurso especial, mas contra decisões do contencioso administrativo."
+    },
+    {
+      "id": "q045",
+      "style": "leiga",
+      "question": "Entrei na Justiça e o juiz me deu uma liminar para não pagar um imposto por enquanto. A multa por atraso continua correndo enquanto a liminar estiver valendo?",
+      "expected": ["CTN:art161§3"],
+      "notes": "O § 3º interrompe a multa de mora da concessão da medida até 30 dias após a publicação da decisão que considerar devido o tributo. Armadilha: art. 151, V, que suspende a exigibilidade, mas não trata da multa de mora."
+    },
+    {
+      "id": "q046",
+      "style": "termo_exato",
+      "question": "\"Economistas domésticos\" estão entre os profissionais com redução de 30% nas alíquotas do IBS e da CBS?",
+      "expected": ["LC 214/2025:art127-IX"],
+      "acceptable": ["LC 214/2025:art127"],
+      "notes": "O inciso IX lista expressamente os economistas domésticos. Armadilha: art. 127, VIII, que lista os economistas, profissão diferente."
+    },
+    {
+      "id": "q047",
+      "style": "juridica",
+      "question": "Constatado o extravio de bem importado após a conclusão da descarga, quando já estava sob custódia no recinto alfandegado, quem responde pelo IBS e pela CBS em substituição ao contribuinte?",
+      "expected": ["LC 214/2025:art73-II"],
+      "notes": "O inciso II atribui a responsabilidade ao depositário no extravio posterior à descarga. Armadilha: art. 73, I, que responsabiliza o transportador pelo extravio constatado até a conclusão da descarga."
+    },
+    {
+      "id": "q048",
+      "style": "citacao",
+      "question": "O art. 341-G, V, da LC 214/2025 pune quem instala programa que emite documento fiscal com valor reduzido. Qual é a multa de quem fornece esse programa a terceiros?",
+      "expected": ["LC 214/2025:art341-G-VI"],
+      "notes": "O inciso VI fixa 150 UPF por equipamento para quem desenvolve, fornece ou instala o programa para terceiros. Armadilha: art. 341-G, V, que fixa 100 UPF para quem instala ou mantém o programa instalado."
+    },
+    {
+      "id": "q049",
+      "style": "leiga",
+      "question": "Meu pai morava em São Paulo e deixou de herança uma casa que fica em Minas Gerais. Para qual estado pago o imposto sobre essa herança?",
+      "expected": ["LC 227/2026:art158-I"],
+      "notes": "Para imóvel no Brasil, o inciso I dá a competência ao Estado onde o bem está situado. Armadilha: art. 159, I, a, que usa o domicílio do falecido, mas só para bens móveis."
+    },
+    {
+      "id": "q050",
+      "style": "juridica",
+      "question": "Qual é a duração do período de apuração do IBS e da CBS?",
+      "expected": ["LC 214/2025:art43"],
+      "notes": "O art. 43 estabelece que o período de apuração é mensal. Armadilha: art. 44, que deixa para o regulamento o prazo de conclusão da apuração e a data de vencimento."
+    },
+    {
+      "id": "q051",
+      "style": "citacao",
+      "question": "O art. 151, III, do CTN suspende a exigibilidade do crédito quando há impugnação ou recurso administrativo. Qual inciso do mesmo artigo garante a suspensão a quem parcela a dívida?",
+      "expected": ["CTN:art151-VI"],
+      "notes": "O inciso VI inclui o parcelamento entre as causas de suspensão da exigibilidade. Armadilha: art. 151, I, que trata da moratória, instituto parecido, mas distinto."
+    },
+    {
+      "id": "q052",
+      "style": "juridica",
+      "question": "Qual é a redução da multa punitiva de IBS e CBS, na regra geral, se o crédito tributário for parcelado no prazo da impugnação administrativa?",
+      "expected": ["LC 214/2025:art341-H-II"],
+      "notes": "O inciso II concede redução de 40% para o parcelamento feito no prazo da impugnação. Armadilha: art. 341-H, I, que concede 50% para o pagamento integral no mesmo prazo."
+    },
+    {
+      "id": "q053",
+      "style": "termo_exato",
+      "question": "A multa de mora de 0,33% por dia sobre IBS e CBS pagos em atraso tem limite máximo?",
+      "expected": ["LC 214/2025:art29§4"],
+      "notes": "O § 4º limita a multa de mora a 20%. Armadilha: art. 29, § 2º, I, que fixa a taxa diária de 0,33%, mas não o teto."
+    },
+    {
+      "id": "q054",
+      "style": "termo_exato",
+      "question": "O protesto extrajudicial da certidão de dívida ativa interrompe a prescrição tributária?",
+      "expected": ["CTN:art174§1-II"],
+      "notes": "O inciso II do § 1º prevê a interrupção pelo protesto extrajudicial da CDA ou pelo protesto judicial. Armadilha: art. 174, § 1º, III, que trata de ato judicial que constitua o devedor em mora."
+    },
+    {
+      "id": "q055",
+      "style": "juridica",
+      "question": "O que se considera valor venal para fins da base de cálculo do ITBI?",
+      "expected": ["CTN:art38§1"],
+      "notes": "O § 1º define valor venal como o valor de negociação à vista em condições normais de mercado. Armadilha: art. 38, § 2º, que lista os critérios técnicos para estimar esse valor."
+    },
+    {
+      "id": "q056",
+      "style": "leiga",
+      "question": "Sou pessoa física e no ano passado aluguei cinco apartamentos, mas recebi pouco de aluguel no total. Só pelo número de imóveis já viro contribuinte de IBS e CBS?",
+      "expected": ["LC 214/2025:art251§1-I"],
+      "notes": "O inciso I do § 1º exige, ao mesmo tempo, receita de locação acima do limite legal e mais de 3 imóveis distintos no ano anterior; só o número de imóveis não basta. Armadilha: art. 251, § 1º, II, que usa o número de imóveis vendidos, e não alugados."
+    },
+    {
+      "id": "q057",
+      "style": "citacao",
+      "question": "O art. 174, § 1º, do CTN lista os atos que interrompem a prescrição. Depois de interrompida, a partir de quando ela volta a correr?",
+      "expected": ["CTN:art174§3"],
+      "notes": "O § 3º manda recomeçar a contagem da data do ato que interrompeu a prescrição ou do último ato do processo. Armadilha: art. 174, caput, que fixa o marco inicial original (constituição definitiva do crédito)."
+    },
+    {
+      "id": "q058",
+      "style": "leiga",
+      "question": "Tenho um bar e preparo caipirinhas no balcão. Essa venda entra no regime especial de IBS e CBS dos bares e restaurantes?",
+      "expected": ["LC 214/2025:art273§2-III"],
+      "notes": "O inciso III do § 2º exclui bebidas alcoólicas do regime, ainda que preparadas no estabelecimento. Armadilha: art. 273, § 1º, que inclui apenas as bebidas não alcoólicas preparadas no local."
+    },
+    {
+      "id": "q059",
+      "style": "leiga",
+      "question": "Comprei um aparelho do exterior, ele passou pela alfândega e só depois vi que era defeituoso. O vendedor vai mandar outro igual no lugar. Pago IBS e CBS de novo?",
+      "expected": ["LC 214/2025:art66-III"],
+      "notes": "O inciso III afasta o fato gerador na importação de bem idêntico para repor outro que se revelou defeituoso após a liberação. Armadilha: art. 66, I, b, que trata de bem devolvido ao País por defeito técnico."
+    },
+    {
+      "id": "q060",
+      "style": "citacao",
+      "question": "O art. 166 trata da restituição de tributo cujo encargo financeiro pode ser repassado a outra pessoa. O que precisa ser provado por quem pede a devolução?",
+      "expected": ["CTN:art166"],
+      "notes": "O art. 166 do CTN exige prova de ter assumido o encargo ou autorização expressa do terceiro que o suportou. Armadilha: o art. 166 da LC 214/2025 trata da renúncia do produtor rural à opção pelo regime regular."
+    },
+    {
+      "id": "q061",
+      "style": "juridica",
+      "question": "O Imposto Seletivo pago em uma operação gera crédito para as operações posteriores?",
+      "expected": ["LC 214/2025:art410"],
+      "notes": "O art. 410 determina incidência única e veda qualquer aproveitamento ou geração de créditos. Armadilha: art. 47, que admite créditos, mas apenas de IBS e CBS."
+    },
+    {
+      "id": "q062",
+      "style": "termo_exato",
+      "question": "A contribuição para custeio da iluminação pública prevista no CTN pode financiar também sistemas de monitoramento de logradouros públicos?",
+      "expected": ["CTN:art82-A"],
+      "notes": "O caput do art. 82-A autoriza a contribuição para iluminação pública e para sistemas de monitoramento. Armadilha: art. 81, que trata da contribuição de melhoria, ligada à valorização imobiliária."
+    },
+    {
+      "id": "q063",
+      "style": "leiga",
+      "question": "Minha empresa pagou o almoço de um cliente em um restaurante. Ela pode aproveitar o crédito de IBS e CBS dessa conta?",
+      "expected": ["LC 214/2025:art276"],
+      "notes": "O art. 276 veda o crédito a quem adquire alimentação e bebidas de bares e restaurantes. Armadilha: art. 275, que reduz as alíquotas do setor, mas não trata do crédito do cliente."
+    },
+    {
+      "id": "q064",
+      "style": "leiga",
+      "question": "Meu filho de 10 anos tem um imóvel no nome dele e o imposto não foi pago. Se não der para cobrar dele, o fisco pode cobrar de mim, que sou o pai?",
+      "expected": ["CTN:art134-I"],
+      "acceptable": ["CTN:art134"],
+      "notes": "O inciso I torna os pais responsáveis pelos tributos devidos por filhos menores, se não for possível exigir do contribuinte e nos atos ou omissões que lhes caibam. Armadilha: art. 134, II, que trata de tutores e curadores."
+    },
+    {
+      "id": "q065",
+      "style": "leiga",
+      "question": "Arrematei um apartamento em leilão judicial e ele tinha IPTU atrasado. A dívida vem para mim ou sai do valor que paguei no leilão?",
+      "expected": ["CTN:art130§u"],
+      "notes": "O parágrafo único faz a sub-rogação recair sobre o preço da arrematação. Armadilha: art. 130, caput, que transfere a dívida ao comprador nas aquisições comuns."
+    },
+    {
+      "id": "q066",
+      "style": "termo_exato",
+      "question": "\"Visão monocular\" é considerada deficiência visual para a alíquota zero na compra de automóvel?",
+      "expected": ["LC 214/2025:art150-III-e"],
+      "acceptable": ["LC 214/2025:art149-II"],
+      "notes": "A alínea e inclui a visão monocular entre as deficiências visuais. Armadilha: art. 150, III, b, que trata da baixa visão, medida no melhor olho."
+    },
+    {
+      "id": "q067",
+      "style": "juridica",
+      "question": "Quais alíquotas se aplicam ao IBS e à CBS nos fatos geradores ocorridos em 2026?",
+      "expected": ["LC 214/2025:art343", "LC 214/2025:art346"],
       "requireAll": true,
-      "notes": "Citado: art. 173. Não citado: art. 150, § 4º (homologação em cinco anos do fato gerador)."
+      "notes": "O art. 343 fixa a alíquota estadual do IBS em 0,1% e o art. 346, a da CBS em 0,9%; é preciso citar os dois. Armadilha: art. 344, que traz as alíquotas do IBS para 2027 e 2028."
     },
     {
-      "id": "q37",
+      "id": "q068",
+      "style": "termo_exato",
+      "question": "Qual é a alíquota da CBS sobre o ensino superior prestado por instituição privada durante a vinculação ao Prouni?",
+      "expected": ["LC 214/2025:art308"],
+      "notes": "O caput reduz a zero a alíquota da CBS no período de adesão e vinculação ao Prouni. Armadilha: art. 129, que reduz em 60% as alíquotas dos serviços de educação em geral."
+    },
+    {
+      "id": "q069",
+      "style": "termo_exato",
+      "question": "\"Fantasy sport\" está sujeito ao Imposto Seletivo?",
+      "expected": ["LC 214/2025:art409§1-VII"],
+      "notes": "O inciso VII do § 1º inclui concursos de prognósticos e fantasy sport entre os itens tributados. Armadilha: art. 414, V, que trata da base de cálculo dessa atividade, e não da sua sujeição ao imposto."
+    },
+    {
+      "id": "q070",
       "style": "citacao",
-      "question": "A exclusão de multa do art. 138 do CTN vale se o contribuinte parcelar o débito?",
-      "expected": ["CTN:art138", "CTN:art155-A§1"],
-      "requireAll": true,
-      "notes": "Citado: art. 138. Não citado: art. 155-A, § 1º (parcelamento não exclui juros e multas)."
+      "question": "O art. 77 da LC 227/2026 manda recorrer de ofício das decisões contrárias à Fazenda Pública. Esse recurso cabe no processo sujeito ao rito sumário?",
+      "expected": ["LC 227/2026:art77§3-VI"],
+      "notes": "O inciso VI do § 3º afasta o recurso de ofício no rito sumário. Armadilha: art. 77, § 3º, V, que dispensa o recurso por outro motivo: decisão unânime que observou provimento vinculante."
     },
     {
-      "id": "q38",
+      "id": "q071",
+      "style": "termo_exato",
+      "question": "O \"devedor contumaz\" tem direito à graduação ou à redução da penalidade tributária prevista no CTN?",
+      "expected": ["CTN:art142§6"],
+      "notes": "O § 6º veda graduação, redução ou afastamento da penalidade para o devedor contumaz. Armadilha: art. 142, § 5º, que concede as reduções aos demais sujeitos passivos."
+    },
+    {
+      "id": "q072",
       "style": "citacao",
-      "question": "Pelo art. 173, em quanto tempo se extingue o direito de a Fazenda Pública constituir o crédito tributário?",
-      "expected": ["CTN:art173"],
-      "notes": "Artigo sem norma: o art. 173 existe no CTN, na LC 214 e na LC 227. O contexto indica o CTN."
+      "question": "O art. 149 da LC 214/2025 dá alíquota zero na compra de automóvel por pessoa com deficiência. Existe limite de preço do veículo para usar o benefício?",
+      "expected": ["LC 214/2025:art149§2-II"],
+      "notes": "O inciso II do § 2º limita o preço do automóvel e o valor da operação alcançado pelo benefício. Armadilha: art. 149, § 2º, I, que limita o tipo e a cilindrada do veículo do taxista."
     },
     {
-      "id": "q39",
-      "style": "juridica",
-      "question": "Quais são as espécies de tributos segundo o CTN?",
-      "expected": ["CTN:art5"]
-    },
-    {
-      "id": "q40",
-      "style": "juridica",
-      "question": "Qual é o fato gerador das taxas?",
-      "expected": ["CTN:art77"]
-    },
-    {
-      "id": "q41",
-      "style": "juridica",
-      "question": "Qual é a base de cálculo do imposto sobre a propriedade predial e territorial urbana?",
-      "expected": ["CTN:art33"]
-    },
-    {
-      "id": "q42",
-      "style": "juridica",
-      "question": "Qual é o fato gerador do imposto sobre a renda e proventos de qualquer natureza?",
-      "expected": ["CTN:art43"]
-    },
-    {
-      "id": "q43",
-      "style": "juridica",
-      "question": "Em que casos a lei tributária se aplica a ato ou fato pretérito?",
-      "expected": ["CTN:art106"]
-    },
-    {
-      "id": "q44",
-      "style": "juridica",
-      "question": "Que matérias da legislação tributária devem ser interpretadas literalmente?",
-      "expected": ["CTN:art111"]
-    },
-    {
-      "id": "q45",
-      "style": "juridica",
-      "question": "Quem são as pessoas solidariamente obrigadas pela obrigação tributária?",
-      "expected": ["CTN:art124"]
-    },
-    {
-      "id": "q46",
-      "style": "juridica",
-      "question": "A pessoa jurídica que resulta de fusão ou incorporação responde pelos tributos devidos pelas sociedades extintas?",
-      "expected": ["CTN:art132"]
-    },
-    {
-      "id": "q47",
-      "style": "juridica",
-      "question": "Em que casos o lançamento é efetuado e revisto de ofício pela autoridade administrativa?",
-      "expected": ["CTN:art149"]
-    },
-    {
-      "id": "q48",
-      "style": "juridica",
-      "question": "Qual é o prazo para pleitear a restituição de tributo pago indevidamente?",
-      "expected": ["CTN:art168"]
-    },
-    {
-      "id": "q49",
-      "style": "juridica",
-      "question": "Quais são as modalidades de exclusão do crédito tributário?",
-      "expected": ["CTN:art175"]
-    },
-    {
-      "id": "q50",
-      "style": "juridica",
-      "question": "A quais infrações a anistia se aplica?",
-      "expected": ["CTN:art180"]
-    },
-    {
-      "id": "q51",
-      "style": "juridica",
-      "question": "Quando se presume fraudulenta a alienação de bens por sujeito passivo em débito com a Fazenda Pública?",
-      "expected": ["CTN:art185"]
-    },
-    {
-      "id": "q52",
-      "style": "juridica",
-      "question": "Qual é o período de apuração do IBS e da CBS?",
-      "expected": ["LC 214/2025:art43"]
-    },
-    {
-      "id": "q53",
-      "style": "juridica",
-      "question": "A imunidade e a isenção do IBS e da CBS mantêm os créditos das operações anteriores?",
-      "expected": ["LC 214/2025:art51"]
-    },
-    {
-      "id": "q54",
-      "style": "juridica",
-      "question": "Qual é a redução das alíquotas do IBS e da CBS sobre os serviços de educação?",
-      "expected": ["LC 214/2025:art129"]
-    },
-    {
-      "id": "q55",
-      "style": "juridica",
-      "question": "Em quais hipóteses o ITCMD não incide?",
-      "expected": ["LC 227/2026:art150"]
-    },
-    {
-      "id": "q56",
-      "style": "juridica",
-      "question": "Qual é a base de cálculo do ITCMD?",
-      "expected": ["LC 227/2026:art152"]
-    },
-    {
-      "id": "q57",
-      "style": "juridica",
-      "question": "Quem são os contribuintes do ITCMD?",
-      "expected": ["LC 227/2026:art157"]
-    },
-    {
-      "id": "q58",
-      "style": "juridica",
-      "question": "Quais atos são nulos no processo administrativo tributário do IBS?",
-      "expected": ["LC 227/2026:art66"]
-    },
-    {
-      "id": "q59",
+      "id": "q073",
       "style": "leiga",
-      "question": "Comprei um imóvel que tinha dívida de IPTU do antigo dono. Essa dívida passa para mim?",
-      "expected": ["CTN:art130"]
+      "question": "Dirijo para aplicativo e ganho pouco. Para saber se fico livre do IBS e da CBS, conta tudo o que recebo das corridas ou só uma parte?",
+      "expected": ["LC 214/2025:art26§10"],
+      "acceptable": ["LC 214/2025:art26-IV"],
+      "notes": "O § 10 considera como receita bruta apenas 25% do valor bruto mensal recebido no transporte individual de passageiros. Armadilha: art. 26, IV, que define o limite de receita, mas não diz quanto dela conta para o motorista."
     },
     {
-      "id": "q60",
-      "style": "leiga",
-      "question": "Comprei a loja de outra empresa e continuei o negócio. Respondo pelos impostos que ela devia?",
-      "expected": ["CTN:art133"]
+      "id": "q074",
+      "style": "juridica",
+      "question": "É possível compensar tributo que o sujeito passivo contesta em juízo antes do trânsito em julgado da decisão?",
+      "expected": ["CTN:art170-A"],
+      "notes": "O art. 170-A veda essa compensação antes do trânsito em julgado. Armadilha: art. 170, que apenas autoriza a lei a permitir a compensação em geral."
     },
     {
-      "id": "q61",
-      "style": "leiga",
-      "question": "Os pais respondem pelos impostos que o filho menor de idade deve?",
-      "expected": ["CTN:art134"]
-    },
-    {
-      "id": "q62",
-      "style": "leiga",
-      "question": "Paguei imposto a mais. Posso pedir o dinheiro de volta?",
-      "expected": ["CTN:art165"]
-    },
-    {
-      "id": "q63",
-      "style": "leiga",
-      "question": "Se eu atrasar o pagamento de um imposto, vão me cobrar juros?",
-      "expected": ["CTN:art161"]
-    },
-    {
-      "id": "q64",
-      "style": "leiga",
-      "question": "Tenho duas dívidas de imposto vencidas. Quando pago uma parte, qual delas é quitada primeiro?",
-      "expected": ["CTN:art163"]
-    },
-    {
-      "id": "q65",
-      "style": "leiga",
-      "question": "O governo pode perdoar uma dívida de imposto?",
-      "expected": ["CTN:art172", "CTN:art156"]
-    },
-    {
-      "id": "q66",
-      "style": "leiga",
-      "question": "Se a lei me dá isenção de um imposto, eu também deixo de pagar as taxas?",
-      "expected": ["CTN:art177"]
-    },
-    {
-      "id": "q67",
-      "style": "leiga",
-      "question": "Para fazer a partilha da herança no inventário é preciso provar que os impostos estão pagos?",
-      "expected": ["CTN:art192"]
-    },
-    {
-      "id": "q68",
-      "style": "leiga",
-      "question": "A Receita pode exigir do meu banco informações sobre os meus negócios?",
-      "expected": ["CTN:art197"]
-    },
-    {
-      "id": "q69",
-      "style": "leiga",
-      "question": "Um funcionário da Receita pode contar para outras pessoas o que sabe da minha situação fiscal?",
-      "expected": ["CTN:art198"]
-    },
-    {
-      "id": "q70",
-      "style": "leiga",
-      "question": "Quem anda de ônibus ou metrô na cidade vai pagar IBS e CBS na passagem?",
-      "expected": ["LC 214/2025:art157"]
-    },
-    {
-      "id": "q71",
-      "style": "leiga",
-      "question": "Pessoa com deficiência que compra carro novo tem desconto de imposto?",
-      "expected": ["LC 214/2025:art149"]
-    },
-    {
-      "id": "q72",
-      "style": "leiga",
-      "question": "Se uma empresa alugar um apartamento por temporada, ela paga IBS e CBS?",
-      "expected": ["LC 214/2025:art252", "LC 214/2025:art253"]
-    },
-    {
-      "id": "q73",
-      "style": "leiga",
-      "question": "Comprei um produto num site estrangeiro. Quem paga o IBS e a CBS da importação?",
-      "expected": ["LC 214/2025:art95", "LC 214/2025:art96"]
-    },
-    {
-      "id": "q74",
-      "style": "leiga",
-      "question": "Herdei um imóvel. Para qual estado eu pago o imposto sobre a herança?",
-      "expected": ["LC 227/2026:art158"]
-    },
-    {
-      "id": "q75",
-      "style": "leiga",
-      "question": "Ganhei dinheiro de presente dos meus pais. Tenho que pagar algum imposto?",
-      "expected": ["LC 227/2026:art148", "LC 227/2026:art157"]
-    },
-    {
-      "id": "q76",
-      "style": "leiga",
-      "question": "Sou pequeno produtor rural. Preciso pagar IBS e CBS?",
-      "expected": ["LC 214/2025:art164"]
-    },
-    {
-      "id": "q77",
-      "style": "leiga",
-      "question": "Quem paga o imposto sobre a gasolina, o posto ou a refinaria?",
-      "expected": ["LC 214/2025:art172", "LC 214/2025:art176"]
-    },
-    {
-      "id": "q78",
-      "style": "leiga",
-      "question": "Posso passar para outra empresa os créditos de IBS e CBS que acumulei?",
-      "expected": ["LC 214/2025:art55"]
-    },
-    {
-      "id": "q79",
-      "style": "termo_exato",
-      "question": "Em que casos a União pode instituir empréstimos compulsórios?",
-      "expected": ["CTN:art15"]
-    },
-    {
-      "id": "q80",
-      "style": "termo_exato",
-      "question": "Quais requisitos mínimos a lei da contribuição de melhoria deve observar?",
-      "expected": ["CTN:art82"]
-    },
-    {
-      "id": "q81",
-      "style": "termo_exato",
-      "question": "As intimações podem ser feitas por Domicílio Tributário Eletrônico (DTE)?",
-      "expected": ["CTN:art127-A"]
-    },
-    {
-      "id": "q82",
-      "style": "termo_exato",
-      "question": "Em que casos o crédito tributário pode ser consignado judicialmente?",
-      "expected": ["CTN:art164"]
-    },
-    {
-      "id": "q83",
-      "style": "termo_exato",
-      "question": "A recuperação judicial depende de prova de quitação de todos os tributos?",
-      "expected": ["CTN:art191-A"]
-    },
-    {
-      "id": "q84",
-      "style": "termo_exato",
-      "question": "Quando o juiz decreta a indisponibilidade de bens do devedor tributário que não paga nem apresenta bens à penhora?",
-      "expected": ["CTN:art185-A"]
-    },
-    {
-      "id": "q85",
-      "style": "termo_exato",
-      "question": "O que prevê o CTN sobre a arbitragem especial tributária e aduaneira?",
-      "expected": ["CTN:art171-A"]
-    },
-    {
-      "id": "q86",
-      "style": "termo_exato",
-      "question": "A certidão que mostra crédito com exigibilidade suspensa tem os mesmos efeitos da certidão negativa?",
-      "expected": ["CTN:art206"]
-    },
-    {
-      "id": "q87",
-      "style": "termo_exato",
-      "question": "O que é o Renaval?",
-      "expected": ["LC 214/2025:art107"]
-    },
-    {
-      "id": "q88",
-      "style": "termo_exato",
-      "question": "Como funciona o redutor de ajuste vinculado aos imóveis?",
-      "expected": ["LC 214/2025:art257", "LC 214/2025:art258"]
-    },
-    {
-      "id": "q89",
-      "style": "termo_exato",
-      "question": "Como são tributados os planos de assistência funerária?",
-      "expected": ["LC 214/2025:art236"]
-    },
-    {
-      "id": "q90",
-      "style": "termo_exato",
-      "question": "Como são tributados os planos de assistência à saúde de animais domésticos?",
-      "expected": ["LC 214/2025:art243"]
-    },
-    {
-      "id": "q91",
-      "style": "termo_exato",
-      "question": "Como é tributada a administração de programas de fidelização?",
-      "expected": ["LC 214/2025:art219-A"]
-    },
-    {
-      "id": "q92",
-      "style": "termo_exato",
-      "question": "Como incidem o IBS e a CBS sobre os serviços de ativos virtuais?",
-      "expected": ["LC 214/2025:art229"]
-    },
-    {
-      "id": "q93",
-      "style": "termo_exato",
-      "question": "O hidrogênio de baixa emissão de carbono tem tributação menor que a dos combustíveis fósseis?",
-      "expected": ["LC 214/2025:art175"]
-    },
-    {
-      "id": "q94",
-      "style": "termo_exato",
-      "question": "Há redução de IBS e CBS para a reabilitação urbana de zonas históricas?",
-      "expected": ["LC 214/2025:art158", "LC 214/2025:art159"]
-    },
-    {
-      "id": "q95",
-      "style": "termo_exato",
-      "question": "O que acontece com os saldos credores de ICMS existentes em 31 de dezembro de 2032?",
-      "expected": ["LC 227/2026:art132"]
-    },
-    {
-      "id": "q96",
-      "style": "termo_exato",
-      "question": "O que é a Receita-Base de cada Estado e Município?",
-      "expected": ["LC 227/2026:art111"]
-    },
-    {
-      "id": "q97",
-      "style": "termo_exato",
-      "question": "Qual é o mandato dos julgadores do contencioso administrativo do IBS?",
-      "expected": ["LC 227/2026:art90"]
-    },
-    {
-      "id": "q98",
-      "style": "termo_exato",
-      "question": "Como se calcula a base do ITCMD na doação de quotas ou ações de empresa?",
-      "expected": ["LC 227/2026:art154"]
-    },
-    {
-      "id": "q99",
+      "id": "q075",
       "style": "citacao",
-      "question": "O art. 32 do CTN define o fato gerador do IPTU. Qual é a base de cálculo desse imposto?",
-      "expected": ["CTN:art32", "CTN:art33"],
-      "requireAll": true
+      "question": "O art. 36 permite que o próprio comprador recolha o IBS e a CBS da operação. Em que situação isso é possível?",
+      "expected": ["LC 214/2025:art36"],
+      "notes": "O caput da LC 214/2025 admite o recolhimento pelo adquirente do regime regular quando o meio de pagamento não permite o split payment. Armadilha: o art. 36 do CTN trata do ITBI e o da LC 227/2026, de uma diretoria do CGIBS."
+    },
+    {
+      "id": "q076",
+      "style": "termo_exato",
+      "question": "Contra quais decisões cabe o \"recurso de uniformização\" dirigido à Câmara Superior do IBS e em qual prazo?",
+      "expected": ["LC 227/2026:art79"],
+      "notes": "O caput indica as decisões recorríveis por divergência de interpretação e o prazo de 10 dias. Armadilha: art. 80, que trata do pedido de retificação, com prazo de 5 dias."
+    },
+    {
+      "id": "q077",
+      "style": "citacao",
+      "question": "O art. 412, I, da LC 214/2025 fixa o fato gerador do Imposto Seletivo no primeiro fornecimento do bem. E quando o bem é vendido em leilão público?",
+      "expected": ["LC 214/2025:art412-II"],
+      "notes": "O inciso II fixa o fato gerador no momento da arrematação em leilão público. Armadilha: art. 414, II, que trata da base de cálculo na arrematação, e não do momento."
+    },
+    {
+      "id": "q078",
+      "style": "leiga",
+      "question": "Meu pai quer me passar os bens dele aos poucos, em várias doações. O imposto é calculado em cada doação separadamente ou elas são somadas?",
+      "expected": ["LC 227/2026:art155"],
+      "notes": "O artigo inteiro responde: soma as doações entre as mesmas pessoas no prazo da lei estadual, recalcula o imposto e desconta o que já foi pago. Armadilha: art. 156, § 2º, que explica a aplicação das faixas de alíquota, e não a soma das doações."
+    },
+    {
+      "id": "q079",
+      "style": "citacao",
+      "question": "O art. 57, II, da LC 214/2025 trata como de uso pessoal os bens fornecidos de graça aos empregados. O equipamento de proteção individual (EPI) entra nessa regra?",
+      "expected": ["LC 214/2025:art57§3-IV-b"],
+      "notes": "O § 3º, IV, b retira os equipamentos de proteção individual do conceito de uso ou consumo pessoal, por serem usados na atividade econômica. Armadilha: art. 57, § 3º, IV, a, que trata de uniformes e fardamentos."
+    },
+    {
+      "id": "q080",
+      "style": "juridica",
+      "question": "Qual é o tratamento de IBS e CBS no transporte público coletivo rodoviário e metroviário de passageiros de caráter urbano, sob concessão pública?",
+      "expected": ["LC 214/2025:art157"],
+      "notes": "O caput isenta esse serviço. Armadilha: art. 285, que trata do transporte ferroviário e hidroviário urbano, com redução de 100% das alíquotas."
+    },
+    {
+      "id": "q081",
+      "style": "leiga",
+      "question": "Comprei uma padaria e continuei com o negócio. O antigo dono parou de trabalhar de vez. Os impostos que a padaria já devia agora são todos meus?",
+      "expected": ["CTN:art133-I"],
+      "notes": "O inciso I impõe responsabilidade integral ao adquirente quando o vendedor cessa a exploração. Armadilha: art. 133, II, que prevê responsabilidade subsidiária quando o vendedor continua no ramo ou inicia nova atividade em seis meses."
+    },
+    {
+      "id": "q082",
+      "style": "citacao",
+      "question": "O art. 112 do CTN manda interpretar a lei de infrações a favor do acusado em caso de dúvida. Qual inciso cobre a dúvida sobre quem praticou a infração?",
+      "expected": ["CTN:art112-III"],
+      "notes": "O inciso III trata da dúvida quanto à autoria, à imputabilidade ou à punibilidade. Armadilha: art. 112, II, que trata da natureza ou das circunstâncias materiais do fato."
+    },
+    {
+      "id": "q083",
+      "style": "leiga",
+      "question": "Comprei mercadoria para minha loja de um fornecedor que não me deu nota fiscal. O fisco pode cobrar de mim o IBS e a CBS dessa venda?",
+      "expected": ["LC 214/2025:art24-I"],
+      "notes": "O inciso I torna solidariamente responsável quem adquire bem sem documento fiscal idôneo. Armadilha: art. 24, II, a, que alcança o transportador, e não o comprador."
+    },
+    {
+      "id": "q084",
+      "style": "termo_exato",
+      "question": "O CGIBS está subordinado hierarquicamente a algum órgão da administração pública?",
+      "expected": ["LC 227/2026:art1§u-II"],
+      "acceptable": ["LC 214/2025:art480§1"],
+      "notes": "O inciso II do parágrafo único afasta vinculação, tutela ou subordinação hierárquica. Armadilha: art. 1º, parágrafo único, I, que trata da coordenação das administrações tributárias e procuradorias."
+    },
+    {
+      "id": "q085",
+      "style": "leiga",
+      "question": "Tenho uma livraria. Os livros que vendo vão pagar IBS e CBS?",
+      "expected": ["LC 214/2025:art9-IV"],
+      "notes": "O inciso IV torna imune o fornecimento de livros, jornais, periódicos e do papel destinado à impressão. Armadilha: art. 9º, III, que protege instituições sem fins lucrativos, e não o produto livro."
+    },
+    {
+      "id": "q086",
+      "style": "juridica",
+      "question": "O fornecimento de brindes está sujeito à incidência do IBS e da CBS?",
+      "expected": ["LC 214/2025:art5-II"],
+      "notes": "O inciso II prevê a incidência sobre brindes e bonificações. Armadilha: art. 5º, § 1º, I, que afasta a regra apenas para bonificações que constem do documento fiscal e não dependam de evento posterior."
+    },
+    {
+      "id": "q087",
+      "style": "termo_exato",
+      "question": "O contribuinte que tiver em estoque, no fim de 31 de dezembro de 2032, mercadoria sujeita à substituição tributária do ICMS pode se creditar do imposto retido?",
+      "expected": ["LC 227/2026:art142"],
+      "notes": "O art. 142 autoriza o crédito do ICMS retido sobre esse estoque. Armadilha: art. 132, que trata dos saldos credores de ICMS em geral existentes na mesma data."
+    },
+    {
+      "id": "q088",
+      "style": "leiga",
+      "question": "Meu tio mora em São Paulo e me deu uma quantia em dinheiro. Eu moro no Rio de Janeiro. Qual dos dois estados cobra o imposto sobre essa doação?",
+      "expected": ["LC 227/2026:art159-II-a"],
+      "notes": "Na doação de bem móvel, a alínea a dá a competência ao Estado de domicílio do doador que mora no Brasil. Armadilha: art. 159, II, b, que usa o domicílio de quem recebe, mas só quando o doador mora no exterior."
+    },
+    {
+      "id": "q089",
+      "style": "citacao",
+      "question": "O art. 348, I, da LC 214/2025 permite compensar o IBS e a CBS recolhidos em 2026 com as contribuições do mesmo período. Se faltarem débitos para compensar, em quanto tempo o valor pode ser ressarcido?",
+      "expected": ["LC 214/2025:art348-II-b"],
+      "notes": "A alínea b prevê ressarcimento em até 60 dias, mediante requerimento. Armadilha: art. 348, II, a, que oferece a compensação com outros tributos federais."
+    },
+    {
+      "id": "q090",
+      "style": "termo_exato",
+      "question": "O fornecimento de \"fonogramas\" musicais produzidos no Brasil com obras de autores brasileiros é imune ao IBS e à CBS?",
+      "expected": ["LC 214/2025:art9-V"],
+      "notes": "O inciso V prevê a imunidade, salvo na replicação industrial de mídias ópticas. Armadilha: art. 9º, VI, que trata da radiodifusão sonora e de sons e imagens gratuita."
+    },
+    {
+      "id": "q091",
+      "style": "leiga",
+      "question": "Minha irmã mora fora do Brasil e quer me mandar um presente pelo correio, sem usar nenhum site de vendas. Em que condições não pago IBS e CBS?",
+      "expected": ["LC 214/2025:art94-II"],
+      "notes": "O inciso II isenta a remessa entre pessoas físicas, sem plataforma digital e isenta do Imposto sobre a Importação. Armadilha: art. 94, I, que trata da bagagem de viajantes."
+    },
+    {
+      "id": "q092",
+      "style": "juridica",
+      "question": "Os descontos incondicionais integram a base de cálculo do IBS e da CBS?",
+      "expected": ["LC 214/2025:art12§2-III"],
+      "notes": "O inciso III do § 2º exclui os descontos incondicionais da base de cálculo. Armadilha: art. 12, § 1º, III, que inclui os descontos concedidos sob condição."
+    },
+    {
+      "id": "q093",
+      "style": "juridica",
+      "question": "Protocolada a consulta sobre IBS e CBS até o vencimento da obrigação, pode ser promovido procedimento fiscal sobre a espécie consultada antes da ciência da resposta?",
+      "expected": ["LC 214/2025:art323-C-I"],
+      "notes": "O inciso I impede procedimento fiscal entre o protocolo da consulta e a ciência da resposta. Armadilha: art. 323-C, II, que trata do efeito vinculante da consulta."
+    },
+    {
+      "id": "q094",
+      "style": "termo_exato",
+      "question": "Operações de \"factoring\" são consideradas serviços financeiros para fins de IBS e CBS?",
+      "expected": ["LC 214/2025:art182-V"],
+      "notes": "O inciso V inclui as operações de faturização (factoring) entre os serviços financeiros. Armadilha: art. 182, IV, que trata das operações de securitização."
+    },
+    {
+      "id": "q095",
+      "style": "leiga",
+      "question": "Sou taxista e comprei meu carro com a alíquota zero de IBS e CBS. Quanto tempo preciso esperar para comprar outro com o mesmo benefício?",
+      "expected": ["LC 214/2025:art152-I"],
+      "notes": "O inciso I fixa intervalo mínimo de 2 anos para o motorista de táxi. Armadilha: art. 152, II, que fixa 3 anos para pessoas com deficiência ou com transtorno do espectro autista."
+    },
+    {
+      "id": "q096",
+      "style": "juridica",
+      "question": "Os diretores, gerentes ou representantes de pessoa jurídica de direito privado respondem pessoalmente pelo crédito tributário resultante de ato praticado com infração de lei ou do contrato social?",
+      "expected": ["CTN:art135-III"],
+      "acceptable": ["CTN:art135"],
+      "notes": "O inciso III inclui expressamente diretores, gerentes e representantes entre os responsáveis pessoais. Armadilha: art. 135, II, que trata de mandatários, prepostos e empregados."
+    },
+    {
+      "id": "q097",
+      "style": "citacao",
+      "question": "O art. 26, VI, da LC 214/2025 diz que o produtor rural do art. 164 não é contribuinte. Ele pode optar pelo regime regular do IBS e da CBS?",
+      "expected": ["LC 214/2025:art26§1-IV", "LC 214/2025:art165"],
+      "notes": "O § 1º, IV autoriza a opção do produtor rural na forma do art. 165, que a permite a qualquer tempo. Armadilha: art. 26, IV, que tem o mesmo número de inciso, mas define o nanoempreendedor."
+    },
+    {
+      "id": "q098",
+      "style": "termo_exato",
+      "question": "Na locação de imóvel residencial por contribuinte do regime regular, o \"redutor social\" é deduzido por contrato, por mês ou por imóvel?",
+      "expected": ["LC 214/2025:art260"],
+      "notes": "O caput prevê a dedução de um valor fixo por mês e por imóvel, até o limite da base de cálculo. Armadilha: art. 259, que traz o redutor social da venda de imóvel residencial novo ou de lote."
+    },
+    {
+      "id": "q099",
+      "style": "juridica",
+      "question": "Se a legislação tributária não fixar o tempo do pagamento, quando ocorre o vencimento do crédito?",
+      "expected": ["CTN:art160"],
+      "notes": "O caput fixa o vencimento em trinta dias depois da notificação do lançamento. Armadilha: art. 160, parágrafo único, que trata do desconto por antecipação do pagamento."
     },
     {
       "id": "q100",
-      "style": "citacao",
-      "question": "O art. 43 do CTN define o fato gerador do imposto de renda. Quem é o contribuinte?",
-      "expected": ["CTN:art43", "CTN:art45"],
-      "requireAll": true
-    },
-    {
-      "id": "q101",
-      "style": "citacao",
-      "question": "Além das hipóteses do art. 151 do CTN, como é concedido o parcelamento?",
-      "expected": ["CTN:art151", "CTN:art155-A"],
-      "requireAll": true
-    },
-    {
-      "id": "q102",
-      "style": "citacao",
-      "question": "O art. 156 do CTN inclui a compensação entre as formas de extinção. Em que condições a lei pode autorizar a compensação?",
-      "expected": ["CTN:art156", "CTN:art170"],
-      "requireAll": true
-    },
-    {
-      "id": "q103",
-      "style": "citacao",
-      "question": "O art. 165 do CTN garante a restituição do indébito. Em quanto tempo esse direito se extingue?",
-      "expected": ["CTN:art165", "CTN:art168"],
-      "requireAll": true
-    },
-    {
-      "id": "q104",
-      "style": "citacao",
-      "question": "Pelo art. 121 do CTN o responsável decorre de lei. A lei pode atribuir a responsabilidade a um terceiro vinculado ao fato gerador?",
-      "expected": ["CTN:art121", "CTN:art128"],
-      "requireAll": true
-    },
-    {
-      "id": "q105",
-      "style": "citacao",
-      "question": "O art. 175 do CTN trata a isenção como exclusão do crédito. Ela pode ser revogada a qualquer tempo?",
-      "expected": ["CTN:art175", "CTN:art178"],
-      "requireAll": true
-    },
-    {
-      "id": "q106",
-      "style": "citacao",
-      "question": "O art. 201 do CTN define a dívida ativa. O que o termo de inscrição deve indicar?",
-      "expected": ["CTN:art201", "CTN:art202"],
-      "requireAll": true
-    },
-    {
-      "id": "q107",
-      "style": "citacao",
-      "question": "O art. 12 da LC 214 define a base de cálculo. Quando o valor da operação pode ser arbitrado?",
-      "expected": ["LC 214/2025:art12", "LC 214/2025:art13"],
-      "requireAll": true
-    },
-    {
-      "id": "q108",
-      "style": "citacao",
-      "question": "O art. 47 da LC 214 permite apropriar créditos. O que conta como uso ou consumo pessoal?",
-      "expected": ["LC 214/2025:art47", "LC 214/2025:art57"],
-      "requireAll": true
-    },
-    {
-      "id": "q109",
-      "style": "citacao",
-      "question": "O art. 112 da LC 214 prevê a devolução de tributos. Qual é o percentual na compra de botijão de gás?",
-      "expected": ["LC 214/2025:art112", "LC 214/2025:art118"],
-      "requireAll": true
-    },
-    {
-      "id": "q110",
-      "style": "citacao",
-      "question": "O art. 148 da LC 227 define a incidência do ITCMD. O que é imune a esse imposto?",
-      "expected": ["LC 227/2026:art148", "LC 227/2026:art149"],
-      "requireAll": true
-    },
-    {
-      "id": "q111",
-      "style": "citacao",
-      "question": "O art. 67 da LC 227 trata da impugnação. Cabe recurso da decisão de primeira instância contrária ao contribuinte?",
-      "expected": ["LC 227/2026:art67", "LC 227/2026:art78"],
-      "requireAll": true
-    },
-    {
-      "id": "q112",
-      "style": "citacao",
-      "question": "Pelo art. 172 da LC 214 os combustíveis têm incidência única. Qual é a base de cálculo?",
-      "expected": ["LC 214/2025:art172", "LC 214/2025:art173"],
-      "requireAll": true
-    },
-    {
-      "id": "q113",
-      "style": "citacao",
-      "question": "Pelo art. 33, a base de cálculo do imposto predial urbano é o valor venal do imóvel?",
-      "expected": ["CTN:art33"],
-      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
-    },
-    {
-      "id": "q114",
-      "style": "citacao",
-      "question": "O art. 152 define a base de cálculo do imposto sobre herança e doação?",
-      "expected": ["LC 227/2026:art152"],
-      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
-    },
-    {
-      "id": "q115",
-      "style": "citacao",
-      "question": "Pelo art. 54, em quanto tempo se extingue o direito de usar os créditos de IBS e CBS?",
-      "expected": ["LC 214/2025:art54"],
-      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
-    },
-    {
-      "id": "q116",
-      "style": "citacao",
-      "question": "O art. 90 fixa o mandato dos julgadores do contencioso administrativo do IBS?",
-      "expected": ["LC 227/2026:art90"],
-      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
-    },
-    {
-      "id": "q117",
-      "style": "citacao",
-      "question": "Pelo art. 164, o produtor rural com receita abaixo do limite é contribuinte do IBS e da CBS?",
-      "expected": ["LC 214/2025:art164"],
-      "notes": "Cita o dispositivo sem a lei (o número existe em mais de uma norma) ou com parágrafo."
-    },
-    {
-      "id": "q118",
-      "style": "citacao",
-      "question": "O art. 150, § 4º, do CTN conta o prazo de homologação a partir de quando?",
-      "expected": ["CTN:art150§4"],
-      "notes": "Citação com parágrafo."
+      "style": "termo_exato",
+      "question": "O \"biometano\" está entre os combustíveis sobre os quais o IBS e a CBS incidem uma única vez?",
+      "expected": ["LC 214/2025:art172-X"],
+      "notes": "O inciso X inclui o biometano na lista da incidência única. Armadilha: art. 172, IX, que trata do gás natural processado, e XI, do gás natural veicular (GNV)."
     }
   ]
 }

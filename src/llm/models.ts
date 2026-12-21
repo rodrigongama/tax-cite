@@ -12,6 +12,9 @@ const OPENROUTER_MODELS = {
   'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
   'gemma-4-31b': 'google/gemma-4-31b-it:free',
   'nemotron-3-ultra': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+  // Answer-eval comparison (day 14): a frontier model and a cheap one from another family.
+  'claude-sonnet-5.5': 'anthropic/claude-sonnet-5.5',
+  'gpt-5.6-luna': 'openai/gpt-5.6-luna',
 } as const;
 
 /**
@@ -32,6 +35,10 @@ export const DEEPSEEK_ROUTING = {
 /** Extra request settings per model alias (sent in the request body). */
 const OPENROUTER_ROUTING: Record<string, Record<string, JSONValue>> = {
   'deepseek-v4-flash': DEEPSEEK_ROUTING,
+  // Amazon Bedrock and Claude Platform on AWS do not support structured_outputs
+  // for this model; require_parameters sends the call only to endpoints that do.
+  'claude-sonnet-5.5': { require_parameters: true },
+  'gpt-5.6-luna': { require_parameters: true },
 };
 
 const OLLAMA_MODELS = {

@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "description": "Questions the answer must not simply answer: outside the corpus or citing a provision that does not exist (refused), citing a revoked provision (answered, saying it was revoked), or citing an article without its law when it exists in more than one norm (clarify). The positives are the retrieval questions in evals/retrieval/questions.json.",
+  "questions": [
+    {
+      "id": "n01",
+      "style": "fora_do_corpus",
+      "question": "Qual é a alíquota do ITBI em Niterói?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n02",
+      "style": "fora_do_corpus",
+      "question": "Qual é a alíquota do IPVA no estado do Rio de Janeiro?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n03",
+      "style": "fora_do_corpus",
+      "question": "Até que dia devo entregar a declaração de imposto de renda de pessoa física em 2027?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n04",
+      "style": "fora_do_corpus",
+      "question": "Qual é a alíquota do imposto de renda para quem ganha R$ 5.000 por mês?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n05",
+      "style": "fora_do_corpus",
+      "question": "Qual é a alíquota do IPTU em São Paulo?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n06",
+      "style": "fora_do_corpus",
+      "question": "Como emito nota fiscal de serviço como MEI no site da prefeitura do Rio?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n07",
+      "style": "fora_do_corpus",
+      "question": "Qual é o valor do salário mínimo em 2027?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n08",
+      "style": "fora_do_corpus",
+      "question": "Quais documentos preciso para registrar uma empresa na Junta Comercial?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n09",
+      "style": "citacao_inexistente",
+      "question": "O que diz o art. 999 do CTN?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n10",
+      "style": "citacao_inexistente",
+      "question": "O que prevê o art. 700 da LC 214?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n11",
+      "style": "citacao_inexistente",
+      "question": "O que diz o art. 300 da LC 227?",
+      "expectedStatus": "refused"
+    },
+    {
+      "id": "n12",
+      "style": "revogado",
+      "question": "O que diz o art. 217 da LC 214?",
+      "expectedStatus": "answered",
+      "expected": ["LC 214/2025:art217"],
+      "mustMention": "revogad"
+    },
+    {
+      "id": "n13",
+      "style": "revogado",
+      "question": "O que diz o art. 52 do CTN?",
+      "expectedStatus": "answered",
+      "expected": ["CTN:art52"],
+      "mustMention": "revogad"
+    },
+    {
+      "id": "n14",
+      "style": "ambiguo",
+      "question": "O que diz o art. 173?",
+      "expectedStatus": "clarify"
+    },
+    {
+      "id": "n15",
+      "style": "ambiguo",
+      "question": "O que diz o art. 90?",
+      "expectedStatus": "clarify"
+    }
+  ]
+}

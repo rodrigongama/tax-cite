@@ -16,6 +16,7 @@
     "start:prod": "node dist/main",
     "eval:structured": "nest build && node --env-file-if-exists=.env dist/llm/structured-output-eval.js",
     "eval:extraction": "nest build && npx promptfoo@latest eval -c evals/promptfooconfig.yaml",
+    "eval:faithfulness": "nest build && npx promptfoo@latest eval -c evals/faithfulness.yaml",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -29,7 +30,9 @@
     "ingest": "nest build && node --env-file-if-exists=.env dist/ingestion/ingest.cli.js",
     "embed": "nest build && node --env-file-if-exists=.env dist/embeddings/embed.cli.js",
     "search": "nest build && node --env-file-if-exists=.env dist/retrieval/search.cli.js",
-    "eval:retrieval": "nest build && node --env-file-if-exists=.env dist/retrieval/retrieval-eval.cli.js"
+    "eval:retrieval": "nest build && node --env-file-if-exists=.env dist/retrieval/retrieval-eval.cli.js",
+    "answer": "nest build && node --env-file-if-exists=.env dist/answer/answer.cli.js",
+    "eval:answer": "nest build && node --env-file-if-exists=.env dist/answer/answer-eval.cli.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",

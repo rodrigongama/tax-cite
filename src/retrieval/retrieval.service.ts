@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../db/database.js';
 import type { Embedder } from '../embeddings/embedder.js';
+import { expandToArticles } from './article-expansion.js';
 import type { ResolvedCitation } from './citation-lookup.js';
 import {
   type RetrieveAllResult,
@@ -61,6 +62,17 @@ export class RetrievalService {
       reranker: this.reranker,
     });
     return { hits: rerankedOrFallback(all), citations: all.citations };
+  }
+
+  /**
+   * The articles the chunks came from, whole when they fit (see
+   * `expandToArticles`), at most `maxSources` of them.
+   */
+  expandToArticles(
+    hits: SearchHit[],
+    maxSources: number,
+  ): Promise<SearchHit[]> {
+    return expandToArticles(this.db, hits, { maxSources });
   }
 
   /** Every method for one question, with a single embedding call. */

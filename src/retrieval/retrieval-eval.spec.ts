@@ -135,8 +135,8 @@ describe('metrics', () => {
 describe('evals/retrieval/questions.json', () => {
   const questions = loadQuestions('evals/retrieval/questions.json');
 
-  it('has 118 questions covering every style', () => {
-    expect(questions).toHaveLength(118);
+  it('has 100 questions covering every style', () => {
+    expect(questions).toHaveLength(100);
     for (const style of QUESTION_STYLES) {
       expect(questions.some((q) => q.style === style)).toBe(true);
     }
@@ -154,7 +154,7 @@ describe('evals/retrieval/questions.json', () => {
       }
     }
     const unknown = questions
-      .flatMap((q) => q.expected)
+      .flatMap((q) => [...q.expected, ...(q.acceptable ?? [])])
       .filter((ref) => !inForce.has(ref));
     expect(unknown).toEqual([]);
   });

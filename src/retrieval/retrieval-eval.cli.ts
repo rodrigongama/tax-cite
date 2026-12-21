@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { and, eq, sql } from 'drizzle-orm';
+import {
+  ANSWER_SOURCES,
+  ARTICLE_CANDIDATES,
+} from '../answer/answer.service.js';
 import { AppModule } from '../app.module.js';
 import type { Database } from '../db/database.js';
 import { norm, provision } from '../db/schema.js';
@@ -13,18 +17,23 @@ import {
   parseRef,
   runRetrievalEval,
 } from './retrieval-eval.js';
-import { mergeCited } from './citation-lookup.js';
-import { type RetrievalTimings, fuseRrf } from './hybrid-search.js';
-import { rerankHits, unionHits } from './reranker.js';
+import {
+  DEFAULT_RERANK_CANDIDATES,
+  type RetrievalTimings,
+} from './hybrid-search.js';
 import { RetrievalService } from './retrieval.service.js';
 import type { SearchHit } from './search-methods.js';
 
 // Run with `npm run eval:retrieval`. Searches each question of
 // evals/retrieval/questions.json through RetrievalService and prints recall@5
-// and MRR for rerank (the default: cited + reranked semantic candidates),
-// routed (cited + semantic), semantic, keyword (FTS) and hybrid search,
-// overall and by question style. Embeds 118 questions and makes two rerank
-// calls per question (a few cents).
+// and MRR for rerank (the default: cited + reranked semantic candidates) and
+// the two steps it builds on, routed (cited + semantic) and semantic, overall
+// and by question style, plus the latency of each stage. One embedding call
+// and one rerank call per question (a few cents). Last, it compares what the
+// answer model would read: the top 6 chunks, or the articles of the top 10
+// chunks (at most 6). Keyword search, hybrid fusion and other rerank pool sizes
+// were measured once and left out; README, "Design decisions", has the numbers.
+
 const QUESTIONS = join(process.cwd(), 'evals/retrieval/questions.json');
 
 /** A typo in the answer key would count as a miss forever; fail instead. */
@@ -57,40 +66,18 @@ try {
   const retrieval = app.get(RetrievalService);
   // One embedding call per question; every method reads the same candidates.
   const K = 10;
-  const CANDIDATES = 50;
-  const RERANK_CANDIDATES = 20;
   const cache = new Map<
     string,
     Awaited<ReturnType<typeof retrieval.searchAll>>
   >();
-  // Eval-only variant: the reranker over 20 semantic + 20 keyword candidates
-  // (the same budget of 40), to keep checking whether keyword candidates help.
-  const rerankKeyword = new Map<string, SearchHit[]>();
   const timings: RetrievalTimings[] = [];
   for (const [i, q] of questions.entries()) {
-    const all = await retrieval.searchAll(q.question, CANDIDATES, {
-      rerank: true,
-    });
+    const all = await retrieval.searchAll(q.question, K, { rerank: true });
     if (!all.rerank) {
       throw new Error(`Reranker failed on ${q.id}: ${all.rerankError}`);
     }
     cache.set(q.question, all);
     timings.push(all.timings);
-    rerankKeyword.set(
-      q.question,
-      mergeCited(
-        all.cited,
-        await rerankHits(
-          retrieval.reranker,
-          q.question,
-          unionHits(
-            all.candidates.semantic.slice(0, RERANK_CANDIDATES),
-            all.candidates.keyword.slice(0, RERANK_CANDIDATES),
-          ),
-        ),
-        CANDIDATES,
-      ),
-    );
     if ((i + 1) % 20 === 0) console.log(`${i + 1}/${questions.length}`);
   }
   console.log(`Reranker: ${retrieval.reranker.model}`);
@@ -112,19 +99,11 @@ try {
     }),
   );
   console.table(latency);
-  // Each method (rerank is the default), plus eval-only variants: the reranker
-  // with keyword candidates, and hybrid with the semantic list weighted twice.
+  // The default (rerank) and the two steps it builds on, to see what each adds.
   const variants: Record<string, (query: string) => SearchHit[]> = {
     rerank: (query) => cache.get(query)!.rerank!,
-    'rerank + keyword': (query) => rerankKeyword.get(query)!,
     routed: (query) => cache.get(query)!.routed,
     semantic: (query) => cache.get(query)!.semantic,
-    keyword: (query) => cache.get(query)!.keyword,
-    hybrid: (query) => cache.get(query)!.hybrid,
-    'hybrid 2:1': (query) =>
-      fuseRrf([cache.get(query)!.semantic, cache.get(query)!.keyword], {
-        weights: [2, 1],
-      }),
   };
   const METHODS = Object.keys(variants);
   const reports = Object.fromEntries(
@@ -167,6 +146,63 @@ try {
   );
   console.table(summary);
 
+  // What the answer model reads: 6 chunks, or up to 6 articles grown from the
+  // top 10 chunks. Coverage = the expected provisions are inside the sources
+  // (all of them with requireAll), whatever their rank.
+  const articles = new Map<string, SearchHit[]>();
+  for (const q of questions) {
+    articles.set(
+      q.question,
+      await retrieval.expandToArticles(
+        cache.get(q.question)!.rerank!.slice(0, ARTICLE_CANDIDATES),
+        ANSWER_SOURCES,
+      ),
+    );
+  }
+  const contexts: Record<string, (query: string) => SearchHit[]> = {
+    chunks: (query) => cache.get(query)!.rerank!.slice(0, ANSWER_SOURCES),
+    articles: (query) => articles.get(query)!,
+  };
+  const coverage: Record<string, { covered: Set<string>; row: object }> = {};
+  for (const [name, sources] of Object.entries(contexts)) {
+    const { results } = await runRetrievalEval(
+      questions,
+      async (query) => sources(query),
+      ANSWER_SOURCES,
+    );
+    const share = (style?: string) => {
+      const rs = results.filter((r) => !style || r.style === style);
+      return (rs.filter((r) => r.rank !== null).length / rs.length).toFixed(2);
+    };
+    const chars = questions.map((q) =>
+      sources(q.question).reduce((n, h) => n + h.content.length, 0),
+    );
+    coverage[name] = {
+      covered: new Set(results.filter((r) => r.rank !== null).map((r) => r.id)),
+      row: {
+        all: share(),
+        ...Object.fromEntries(QUESTION_STYLES.map((st) => [st, share(st)])),
+        'chars p50': Math.round(pct(chars, 0.5)),
+        'chars p95': Math.round(pct(chars, 0.95)),
+      },
+    };
+  }
+  console.log(
+    `\nWhat the answer model reads (${ANSWER_SOURCES} sources): share of questions whose expected provisions are inside`,
+  );
+  console.table(
+    Object.fromEntries(Object.entries(coverage).map(([k, v]) => [k, v.row])),
+  );
+  const gained = [...coverage.articles.covered].filter(
+    (id) => !coverage.chunks.covered.has(id),
+  );
+  const lost = [...coverage.chunks.covered].filter(
+    (id) => !coverage.articles.covered.has(id),
+  );
+  console.log(
+    `Covered only with articles: ${gained.join(', ') || '-'}\nCovered only with chunks: ${lost.join(', ') || '-'}`,
+  );
+
   const outDir = join(process.cwd(), 'logs');
   mkdirSync(outDir, { recursive: true });
   const outFile = join(
@@ -178,11 +214,17 @@ try {
     JSON.stringify(
       {
         k: K,
-        candidates: CANDIDATES,
+        rerankCandidates: DEFAULT_RERANK_CANDIDATES,
         reranker: retrieval.reranker.model,
         latencyMs: latency,
         summary,
         reports,
+        context: Object.fromEntries(
+          Object.entries(coverage).map(([k, v]) => [
+            k,
+            { ...v.row, covered: [...v.covered] },
+          ]),
+        ),
       },
       null,
       2,

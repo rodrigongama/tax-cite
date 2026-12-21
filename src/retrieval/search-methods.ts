@@ -39,6 +39,18 @@ export interface SearchHit {
   score: number;
   /** True when the chunk came from a provision the question cites. */
   cited?: boolean;
+  /**
+   * Set when an article was expanded only in part (it was too long): the
+   * paragraphs and items whose full text the source holds, besides the caput.
+   */
+  covers?: string[];
+  /**
+   * Set when a source is a whole or partial article: the keys of every
+   * provision in force in it, so a provision the answer declares can be
+   * checked to exist (the model may join a paragraph and an item that do not
+   * go together).
+   */
+  provisionKeys?: string[];
 }
 
 export interface SearchOptions {

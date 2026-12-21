@@ -230,6 +230,24 @@ describe('rerank in retrieveAll', () => {
     expect(hits).toEqual(all.routed);
   });
 
+  it('sends only the rerank pool to the reranker, and fetches no more', async () => {
+    const seen: number[] = [];
+    const counting: Reranker = {
+      model: 'counting',
+      rerank: async (q, docs) => {
+        seen.push(docs.length);
+        return reranker.rerank(q, docs);
+      },
+    };
+    const all = await retrieveAll(db, embedder, 'fantasy sport', {
+      k: 1,
+      reranker: counting,
+      rerankCandidates: 2,
+    });
+    expect(seen).toEqual([2]);
+    expect(all.candidates.semantic).toHaveLength(2);
+  });
+
   it('keeps cited provisions first, whatever the reranker says', async () => {
     const all = await retrieveAll(db, embedder, 'o art. 3º e o fantasy sport', {
       k: 3,

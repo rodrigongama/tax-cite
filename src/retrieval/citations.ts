@@ -1,6 +1,6 @@
 /**
  * Finds the provisions a question cites ("art. 173 do CTN", "arts. 173 e 174",
- * "art. 11, § 9º, da LC 214", "art. 135, inciso III"). Pure regex: free,
+ * "art. 11, § 9º, da LC 214", "art. 135, inciso III", "arts. 11, § 9º, e 12"). Pure regex: free,
  * deterministic and testable. A question that cites nothing gets [], so
  * retrieval behaves exactly as before for it.
  */
@@ -30,7 +30,32 @@ const ARTICLE =
   /\b(?:arts?\.|artigos?)\s*(\d+(?:\.\d{3})*)\s*(?:º|o\b)?(?:\s*-\s*([A-Z])\b)?((?:\s*(?:,|\be\b)\s*\d+\s*º?(?:-[A-Z]\b)?)*)/gi;
 const PARAGRAPH =
   /^\s*,?\s*(?:§\s*(\d+)\s*º?|par[áa]grafo\s+([úu]nico|\d+)\s*º?)/i;
-const ITEM = /^\s*,?\s*(?:inciso\s+)?([IVXLC]+)(?![\wº])/;
+const ITEM =
+  /^\s*,?\s*(?:(?:do\s+)?caput\s*,?\s*)?(?:inciso\s+)?([IVXLC]+)(?![\wº])/i;
+/**
+ * Another article number after a paragraph or item, as in "arts. 11, § 9º, e
+ * 12". It must be followed by punctuation, "e", the law ("da LC") or a
+ * paragraph or item, so "art. 11, § 9º, e 30 dias" does not read art. 30.
+ */
+const NEXT_ARTICLE =
+  /^\s*,?\s*(?:e\s+)?(\d+(?:\.\d{3})*)\s*(?:º|o\b)?(?:\s*-\s*([A-Z])\b)?(?=\s*(?:[,.;:?!)]|$|e\b|d[aoe]s?\b|§|par[áa]grafo|inciso\b))/i;
+
+/** The paragraph and item after an article number: "§ 9º", "parágrafo único", "inciso III". */
+function provisionTail(rest: string): { tail: string; length: number } {
+  let tail = '';
+  let length = 0;
+  const p = PARAGRAPH.exec(rest);
+  if (p) {
+    tail += p[1] ? `§${p[1]}` : /nico/i.test(p[2]) ? '§u' : `§${p[2]}`;
+    length += p[0].length;
+  }
+  const it = ITEM.exec(rest.slice(length));
+  if (it) {
+    tail += `-${it[1]}`;
+    length += it[0].length;
+  }
+  return { tail, length };
+}
 
 function normsIn(text: string, aliases: NormAliases) {
   const found: Array<{ norm: string; index: number }> = [];
@@ -60,24 +85,39 @@ export function extractCitations(
       ...[...m[3].matchAll(/\d+(?:\.\d{3})*/g)].map((x) => x[0]),
     ];
     const suffix = m[2] ? `-${m[2].toUpperCase()}` : '';
+    const limit = groups[gi + 1]?.index ?? text.length;
 
-    let tail = '';
+    // Each article of the group with its suffix and paragraph or item.
+    const parts: Array<{ n: string; suffix: string; tail: string }> = [];
     if (numbers.length === 1) {
-      const p = PARAGRAPH.exec(text.slice(end));
-      if (p) {
-        tail += p[1] ? `§${p[1]}` : /nico/i.test(p[2]) ? '§u' : `§${p[2]}`;
-        end += p[0].length;
+      const first = provisionTail(text.slice(end, limit));
+      parts.push({ n: m[1], suffix, tail: first.tail });
+      end += first.length;
+      // "arts. 11, § 9º, e 12": more articles after a paragraph or item.
+      if (first.tail) {
+        for (
+          let next = NEXT_ARTICLE.exec(text.slice(end, limit));
+          next;
+          next = NEXT_ARTICLE.exec(text.slice(end, limit))
+        ) {
+          end += next[0].length;
+          const more = provisionTail(text.slice(end, limit));
+          end += more.length;
+          parts.push({
+            n: next[1],
+            suffix: next[2] ? `-${next[2].toUpperCase()}` : '',
+            tail: more.tail,
+          });
+        }
       }
-      const it = ITEM.exec(text.slice(end));
-      if (it) {
-        tail += `-${it[1]}`;
-        end += it[0].length;
-      }
+    } else {
+      numbers.forEach((n, i) =>
+        parts.push({ n, suffix: i === 0 ? suffix : '', tail: '' }),
+      );
     }
 
     // The norm named right after the citation, before the next one; else the
     // only norm the question names; else unknown.
-    const limit = groups[gi + 1]?.index ?? text.length;
     const after = norms.find(
       (n) => n.index >= end && n.index < Math.min(limit, end + 60),
     );
@@ -90,8 +130,8 @@ export function extractCitations(
       (distinct.length === 1 ? distinct[0] : null);
 
     const raw = text.slice(start, end).trim();
-    for (const [i, n] of numbers.entries()) {
-      const key = `art${n.replace(/\./g, '')}${i === 0 ? suffix : ''}${tail}`;
+    for (const part of parts) {
+      const key = `art${part.n.replace(/\./g, '')}${part.suffix}${part.tail}`;
       if (!result.some((c) => c.key === key && c.norm === norm)) {
         result.push({ raw, norm, key });
       }

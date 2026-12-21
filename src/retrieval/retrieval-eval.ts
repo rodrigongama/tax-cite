@@ -24,6 +24,11 @@ const QuestionSchema = z.object({
   expected: z.array(ExpectedRef).min(1),
   /** Every expected provision must be retrieved, not just one (questions about two provisions). */
   requireAll: z.boolean().optional(),
+  /**
+   * Provisions that are not required but not wrong to cite (usually the caput
+   * that holds part of the answer). Used only by the answer precision.
+   */
+  acceptable: z.array(ExpectedRef).optional(),
   notes: z.string().optional(),
 });
 
@@ -47,13 +52,18 @@ export function loadQuestions(path: string): EvalQuestion[] {
 
 /**
  * A hit answers an expected provision when it is that provision or a part of
- * it, or when the hit is a whole-article chunk that contains it.
+ * it, when the hit is a whole-article chunk that contains it, or when it is an
+ * article expanded in part that holds the expected paragraph or item.
  */
-export function hitMatches(hit: SearchHit, expected: ProvisionRef): boolean {
+export function hitMatches(
+  hit: Pick<SearchHit, 'norm' | 'provisionKey' | 'wholeArticle' | 'covers'>,
+  expected: ProvisionRef,
+): boolean {
   if (hit.norm !== expected.norm) return false;
   const key = hit.provisionKey.replace(/~\d+$/, '');
   if (isWithin(key, expected.key)) return true;
-  return hit.wholeArticle && isWithin(expected.key, key);
+  if (hit.wholeArticle && isWithin(expected.key, key)) return true;
+  return (hit.covers ?? []).some((part) => isWithin(expected.key, part));
 }
 
 /**

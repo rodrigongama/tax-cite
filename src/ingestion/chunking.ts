@@ -35,8 +35,10 @@ export interface ChunkDraft {
 const isIndexable = (p: ParsedProvision) =>
   p.status === 'vigente' && p.text !== '';
 
+type LineParts = Pick<ParsedProvision, 'kind' | 'label' | 'text'>;
+
 /** The label as the law writes it at the start of the line. */
-function lineLabel(p: ParsedProvision): string {
+function lineLabel(p: LineParts): string {
   switch (p.kind) {
     case 'artigo': {
       const label = `${p.label[0].toUpperCase()}${p.label.slice(1)}`;
@@ -55,7 +57,9 @@ function lineLabel(p: ParsedProvision): string {
   }
 }
 
-const line = (p: ParsedProvision) => `${lineLabel(p)} ${p.text}`;
+/** One provision as a line of the law: "III - o local da prestação do serviço". */
+export const provisionLine = (p: LineParts) => `${lineLabel(p)} ${p.text}`;
+const line = provisionLine;
 
 function header(shortName: string, p: ParsedProvision): string {
   return [shortName, ...p.headings].join(' | ');

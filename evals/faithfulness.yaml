@@ -1,0 +1,45 @@
+# Faithfulness of the answers: is every claim backed by the sources the answer
+# cites? A judge model reads the answers already saved by `npm run eval:answer`
+# (no answer is generated again). File paths below are relative to this file.
+#
+#   npm run eval:faithfulness -- --filter-providers sonnet   judge the newest answer-eval log
+#   npm run eval:faithfulness -- --filter-providers luna     the same, with the cheap judge
+#   FAITHFULNESS_LOG=logs/answer-eval-....json npm run eval:faithfulness
+#   npm run eval:faithfulness -- --filter-first-n 10   try a few first
+#   npm run eval:faithfulness -- --max-concurrency 1     if OpenRouter answers 402 (low credit)
+#   npx promptfoo view                              open the results in the browser
+#
+# The judge is a model too: before trusting the score, check 15-20 of its
+# verdicts by hand. Only public legislation and the answers go to the model.
+description: TaxCite answer faithfulness
+
+# The judge prompt is built by the provider from the vars (see provider.mjs).
+prompts:
+  - '{{question}}'
+
+providers:
+  # A judge from another family than the answer model, so it does not grade
+  # itself. On the first 10 answers, claude-sonnet-5.5 and gpt-5.6-luna agreed
+  # on 9; on the tenth (q006) luna accepted the premises and rejected the
+  # conclusion drawn from them, Sonnet judged it supported. Sonnet costs about
+  # US$ 0.009 an answer (about US$ 1 for a full log), luna about US$ 0.001.
+  # Both run unless filtered: --filter-providers sonnet (the reference judge)
+  # or --filter-providers luna (cheap); both side by side compare them.
+  - id: file://faithfulness/provider.mjs
+    label: judge claude-sonnet-5.5
+    config:
+      model: claude-sonnet-5.5
+  - id: file://faithfulness/provider.mjs
+    label: judge gpt-5.6-luna
+    config:
+      model: gpt-5.6-luna
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://faithfulness/assert.mjs
+
+tests: file://faithfulness/tests.mjs
+
+evaluateOptions:
+  maxConcurrency: 4

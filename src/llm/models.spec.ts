@@ -18,6 +18,8 @@ describe('createModels', () => {
       'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
       'gemma-4-31b': 'google/gemma-4-31b-it:free',
       'nemotron-3-ultra': 'nvidia/nemotron-3-ultra-550b-a55b:free',
+      'claude-sonnet-5.5': 'anthropic/claude-sonnet-5.5',
+      'gpt-5.6-luna': 'openai/gpt-5.6-luna',
     });
   });
 
