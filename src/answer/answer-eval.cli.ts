@@ -109,6 +109,7 @@ try {
                 ? `${pct(s.provisionPrecision)} (${s.precisionCases})`
                 : '-',
               neighbor: s.neighborProvisions,
+              trap: s.trapCases ? `${s.trapsNamed}/${s.trapCases}` : '-',
               falseRefusals: s.falseRefusals,
               errors: s.errors,
               inventedIds: s.invalidSourceIds,
@@ -198,6 +199,20 @@ try {
             .map(
               (r) =>
                 `${r.case.id} ${pct(r.score.precision)} (off ${r.score.offKey.join(', ')}; expected ${r.case.expected!.join(', ')})`,
+            )
+            .join(' | ')}`,
+        );
+      }
+
+      // Traps: the nearby provision each question names as looking right but
+      // not answering. Naming it next to the right one still counts here.
+      const trapped = runs.filter((r) => r.score.trapNamed?.length);
+      if (trapped.length > 0) {
+        console.log(
+          `Named the trap: ${trapped
+            .map(
+              (r) =>
+                `${r.case.id} (trap ${r.score.trapNamed!.join(', ')}; expected ${r.case.expected!.join(', ')})`,
             )
             .join(' | ')}`,
         );

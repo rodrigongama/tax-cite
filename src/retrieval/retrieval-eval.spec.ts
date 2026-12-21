@@ -154,7 +154,11 @@ describe('evals/retrieval/questions.json', () => {
       }
     }
     const unknown = questions
-      .flatMap((q) => [...q.expected, ...(q.acceptable ?? [])])
+      .flatMap((q) => [
+        ...q.expected,
+        ...(q.acceptable ?? []),
+        ...(q.trap ?? []),
+      ])
       .filter((ref) => !inForce.has(ref));
     expect(unknown).toEqual([]);
   });

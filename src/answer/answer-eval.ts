@@ -110,6 +110,23 @@ export function provisionPrecision(
   return { precision: (named.length - offKey.length) / named.length, offKey };
 }
 
+/**
+ * The traps an answer names: a trap at article level (a caput) only when named
+ * exactly, since naming "art. 138" does not say which part; one below the
+ * article also with its parts ("art. 26, § 1º, IV" covers its alíneas).
+ */
+export function trapsNamed(trap: string[], named: Named[]): string[] {
+  return trap.filter((t) => {
+    const r = parseRef(t);
+    return named.some(
+      (n) =>
+        n.norm === r.norm &&
+        (n.key === r.key ||
+          (r.key !== articleKey(r.key) && isWithin(n.key, r.key))),
+    );
+  });
+}
+
 const NegativeSchema = z.object({
   id: z.string().min(1),
   style: z.string().min(1),
@@ -134,6 +151,8 @@ export interface AnswerCase {
   expected?: string[];
   /** Provisions not required but not wrong to cite (see provisionPrecision). */
   acceptable?: string[];
+  /** Nearby provisions that look right but do not answer (see trapsNamed). */
+  trap?: string[];
   requireAll?: boolean;
   mustMention?: string;
   /** true for the questions that should be answered from the retrieval set. */
@@ -152,6 +171,7 @@ export function loadAnswerCases(
     expectedStatus: 'answered',
     expected: q.expected,
     acceptable: q.acceptable,
+    trap: q.trap,
     requireAll: q.requireAll,
     positive: true,
   }));
@@ -193,6 +213,8 @@ export interface CaseScore {
   precision: number | null;
   /** Named provisions that are not in the key ("LC 214/2025:art26§1-IV"). */
   offKey: string[];
+  /** The case's traps the answer named. Null unless answered with traps in the key. */
+  trapNamed: string[] | null;
   /** Where the named provisions came from: the model's declaration or the answer text. */
   provisionFrom: 'declared' | 'text' | null;
   /** Declared provisions outside the sources used or that do not exist, dropped by the service. */
@@ -226,6 +248,7 @@ export function scoreCase(
   let from: 'declared' | 'text' | null = null;
   let precision: number | null = null;
   let offKey: string[] = [];
+  let trapNamed: string[] | null = null;
   if (
     c.expected &&
     c.expectedStatus === 'answered' &&
@@ -240,6 +263,7 @@ export function scoreCase(
       named.named,
       c.acceptable,
     ));
+    if (c.trap?.length) trapNamed = trapsNamed(c.trap, named.named);
   }
 
   const mentionOk = c.mustMention
@@ -260,6 +284,7 @@ export function scoreCase(
     provisionFrom: from,
     precision,
     offKey,
+    trapNamed,
     falseRefusal: c.expectedStatus === 'answered' && status === 'refused',
     invalidSourceIds: result?.invalidSourceIds?.length ?? 0,
     invalidProvisions: result?.invalidProvisions?.length ?? 0,
@@ -283,6 +308,9 @@ export interface GroupSummary {
   provisionPrecision: number | null;
   /** How many answers the precision is averaged over. */
   precisionCases: number;
+  /** Answers that named a trap of their case, and how many answers had traps. */
+  trapsNamed: number;
+  trapCases: number;
   /** Answers that name another part of the expected article. */
   neighborProvisions: number;
   invalidProvisions: number;
@@ -319,6 +347,8 @@ export function summarize(scores: CaseScore[]): GroupSummary {
         ? null
         : precisions.reduce((sum, p) => sum + p, 0) / precisions.length,
     precisionCases: precisions.length,
+    trapsNamed: scores.filter((s) => s.trapNamed?.length).length,
+    trapCases: scores.filter((s) => s.trapNamed !== null).length,
     neighborProvisions: scores.filter((s) => s.provisionMatch === 'other_part')
       .length,
     invalidProvisions: scores.reduce((n, s) => n + s.invalidProvisions, 0),

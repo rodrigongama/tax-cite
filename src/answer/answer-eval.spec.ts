@@ -7,6 +7,7 @@ import {
   mapLimit,
   provisionMatch,
   provisionPrecision,
+  trapsNamed,
   scoreCase,
   summarize,
   summarizeGroups,
@@ -96,6 +97,28 @@ describe('provisionPrecision', () => {
       offKey: [],
     });
     expect(provisionPrecision(key, []).precision).toBeNull();
+  });
+});
+
+describe('trapsNamed', () => {
+  const n = (key: string, norm = 'LC 214/2025') => ({ norm, key });
+
+  it('counts a sibling item and its parts, and a caput only when named exactly', () => {
+    expect(
+      trapsNamed(['LC 214/2025:art26§1-IV'], [n('art26-IV'), n('art26§1-IV')]),
+    ).toEqual(['LC 214/2025:art26§1-IV']);
+    expect(
+      trapsNamed(['LC 214/2025:art26§1-IV'], [n('art26§1-IV-a')]),
+    ).toHaveLength(1);
+    // The right item is not the trap, nor is the article named whole.
+    expect(
+      trapsNamed(['LC 214/2025:art26§1-IV'], [n('art26-IV'), n('art26')]),
+    ).toEqual([]);
+    // A caput trap: "art. 138" counts, its parágrafo único does not.
+    expect(trapsNamed(['CTN:art138'], [n('art138', 'CTN')])).toHaveLength(1);
+    expect(trapsNamed(['CTN:art138'], [n('art138§u', 'CTN')])).toEqual([]);
+    // Same number in another law is not the trap.
+    expect(trapsNamed(['CTN:art17'], [n('art17')])).toEqual([]);
   });
 });
 

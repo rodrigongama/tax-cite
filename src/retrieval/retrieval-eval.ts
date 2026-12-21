@@ -29,6 +29,12 @@ const QuestionSchema = z.object({
    * that holds part of the answer). Used only by the answer precision.
    */
   acceptable: z.array(ExpectedRef).optional(),
+  /**
+   * A nearby provision that looks right but does not answer (the sibling item
+   * of the same article, as a rule). Used only by the answer eval, which counts
+   * answers that name it.
+   */
+  trap: z.array(ExpectedRef).optional(),
   notes: z.string().optional(),
 });
 
