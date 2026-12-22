@@ -10,7 +10,7 @@ import type { Price } from './llm-gateway.js';
 /** Fixed for now. */
 const OPENROUTER_MODELS = {
   'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
-  // Answer-eval comparison (day 14): a frontier model and a cheap one from another family.
+  // Answer-eval comparison: a frontier model and a cheap one from another family.
   'claude-sonnet-5.5': 'anthropic/claude-sonnet-5.5',
   'gpt-5.6-luna': 'openai/gpt-5.6-luna',
 } as const;
@@ -18,7 +18,7 @@ const OPENROUTER_MODELS = {
 /**
  * OpenRouter routing for DeepSeek: only these two endpoints (provider/quantization
  * tags from the model's providers page), tried in this order. DeepInfra is first. Wafer was
- * left out on purpose: in the day-4 eval it did not receive the schema in the prompt and
+ * left out on purpose: in the extraction eval it did not receive the schema in the prompt and
  * passed 2 of 20 cases (DeepInfra: 20 of 20). require_parameters skips
  * any endpoint that would ignore the JSON schema or the tools. Check the tags and the
  * supported parameters at openrouter.ai/api/v1/models/<model>/endpoints.

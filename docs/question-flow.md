@@ -1,6 +1,6 @@
 # How a question becomes an answer
 
-This walks through every step of `AnswerService.answer` (`src/answer/answer.service.ts`), with real data at each step. The main example is eval question q110; other questions show the branches. The ids are from the earlier 118-question set (version 4 of `questions.json`, replaced on day 16), and the runs used the 6,000-character expansion limit. For where the data comes from and how it is stored, see [architecture.md](architecture.md) and [tables.md](tables.md).
+This walks through every step of `AnswerService.answer` (`src/answer/answer.service.ts`), with real data at each step. The main example is eval question q110; other questions show the branches. The ids are from the earlier 118-question set (version 4 of `questions.json`, since replaced by version 5), and the runs used the 6,000-character expansion limit. For where the data comes from and how it is stored, see [architecture.md](architecture.md) and [tables.md](tables.md).
 
 | Step                                           | Code                                                     | Main example (q110)                            |
 | ---------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------- |

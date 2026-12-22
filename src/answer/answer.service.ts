@@ -21,7 +21,7 @@ export const ANSWER_SOURCES = 6;
 export type AnswerContext = 'chunk' | 'article';
 export const ANSWER_CONTEXTS: readonly AnswerContext[] = ['chunk', 'article'];
 /**
- * Articles since day 15: on 133 cases they cut false refusals from 7 to 2 and
+ * Articles by default: on 133 cases they cut false refusals from 7 to 2 and
  * raised citation accuracy from 0.88 to 0.93, for 28% more input tokens.
  */
 export const DEFAULT_ANSWER_CONTEXT: AnswerContext = 'article';

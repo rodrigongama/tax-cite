@@ -23,20 +23,20 @@ An assistant for Brazilian tax law that answers **only from the text of the law,
 
 The final pipeline, three runs of `npm run eval:answer` (100 questions that should be answered and 15 negatives; answer model `deepseek-v4-flash`):
 
-| Measure                                                                  | Result                                                                          |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Status right (answered, refused, asked, revoked)                         | 0.965 in every run (111 of 115)                                                 |
-| Negatives (outside the corpus, nonexistent or revoked, ambiguous)        | 15 of 15                                                                        |
-| Answered where it should have refused                                    | 0                                                                               |
-| False refusals                                                           | 4 of 100, always the same four (q021, q042, q059, q083)                         |
-| The answer cites an expected provision                                   | 0.961                                                                           |
-| It names the expected provision (the exact one or a part of it)          | 0.939                                                                           |
-| Precision of the provisions it names                                     | 0.77 to 0.80                                                                    |
-| Answers that name the nearby provision the question was written to trick | 7, 4 and 2 of 94                                                                |
-| Invented source ids                                                      | 0                                                                               |
-| Faithfulness (claims backed by the text of the cited sources)            | 0.92 (90 of 98), measured on the day-16 run, before the prompt rule, by a judge |
-| Cost                                                                     | US$ 0.024 to 0.041 per run of 115 questions                                     |
-| Time                                                                     | median 6.6 s, p95 14.7 s (mean of the three runs)                               |
+| Measure                                                                  | Result                                                                            |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Status right (answered, refused, asked, revoked)                         | 0.965 in every run (111 of 115)                                                   |
+| Negatives (outside the corpus, nonexistent or revoked, ambiguous)        | 15 of 15                                                                          |
+| Answered where it should have refused                                    | 0                                                                                 |
+| False refusals                                                           | 4 of 100, always the same four (q021, q042, q059, q083)                           |
+| The answer cites an expected provision                                   | 0.961                                                                             |
+| It names the expected provision (the exact one or a part of it)          | 0.939                                                                             |
+| Precision of the provisions it names                                     | 0.77 to 0.80                                                                      |
+| Answers that name the nearby provision the question was written to trick | 7, 4 and 2 of 94                                                                  |
+| Invented source ids                                                      | 0                                                                                 |
+| Faithfulness (claims backed by the text of the cited sources)            | 0.92 (90 of 98), measured on the first v5 run, before the prompt rule, by a judge |
+| Cost                                                                     | US$ 0.024 to 0.041 per run of 115 questions                                       |
+| Time                                                                     | median 6.6 s, p95 14.7 s (mean of the three runs)                                 |
 
 Retrieval alone (`npm run eval:retrieval`, 100 questions, recall@5): the default method reaches 0.93 (MRR 0.82). What it adds over plain semantic search is on the questions in plain language:
 
@@ -93,21 +93,21 @@ What made the difference, with the numbers behind each:
 
 ## Experiments that did not make it
 
-Each idea was measured against the eval set before it was kept or dropped. The older rows were measured on an earlier set of 118 or 133 questions, which was replaced by the current 100 on day 16.
+Each idea was measured against the eval set before it was kept or dropped. The older rows were measured on an earlier set of 118 or 133 questions, which was replaced by the current 100 (answer key v5).
 
-| Idea                                                     | Measured                                                                                        | Decision                |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
-| Keyword search alone (Postgres full text)                | recall@5 0.42 against 0.80 for semantic; 0.06 on plain-language questions                       | Not in the default path |
-| Hybrid fusion of keyword and semantic (RRF)              | 0.69 (0.75 with the semantic list weighted 2:1)                                                 | Dropped                 |
-| 20 semantic and 20 keyword candidates for the reranker   | 0.93 against 0.95 for 40 semantic                                                               | Dropped                 |
-| Rerank pool of 20, 40 or 60 (day 15)                     | 0.93, 0.95 and 0.93                                                                             | 40                      |
-| The 6 best chunks, or the whole articles they came from  | false refusals 7 against 2, citation 0.88 against 0.93, 28% more input tokens                   | Whole articles          |
-| Article limit of 6,000 characters                        | nine articles went in part; in LC 214 art. 11 and art. 26 the item with the answer was left out | 10,000                  |
-| Ask the model for every provision it mentions            | 37% more output tokens                                                                          | At most 3               |
-| Query rewriting (day 17)                                 | below                                                                                           | Dropped                 |
-| Prompt rule against concluding from silence (day 17)     | below                                                                                           | Kept                    |
-| Reasoning level of the answer model (day 17)             | see "Design decisions"                                                                          | Provider default        |
-| Rerank pool of 20 instead of 40, final pipeline (day 19) | below                                                                                           | 40                      |
+| Idea                                                    | Measured                                                                                        | Decision                |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
+| Keyword search alone (Postgres full text)               | recall@5 0.42 against 0.80 for semantic; 0.06 on plain-language questions                       | Not in the default path |
+| Hybrid fusion of keyword and semantic (RRF)             | 0.69 (0.75 with the semantic list weighted 2:1)                                                 | Dropped                 |
+| 20 semantic and 20 keyword candidates for the reranker  | 0.93 against 0.95 for 40 semantic                                                               | Dropped                 |
+| Rerank pool of 20, 40 or 60 (v4)                        | 0.93, 0.95 and 0.93                                                                             | 40                      |
+| The 6 best chunks, or the whole articles they came from | false refusals 7 against 2, citation 0.88 against 0.93, 28% more input tokens                   | Whole articles          |
+| Article limit of 6,000 characters                       | nine articles went in part; in LC 214 art. 11 and art. 26 the item with the answer was left out | 10,000                  |
+| Ask the model for every provision it mentions           | 37% more output tokens                                                                          | At most 3               |
+| Query rewriting                                         | below                                                                                           | Dropped                 |
+| Prompt rule against concluding from silence             | below                                                                                           | Kept                    |
+| Reasoning level of the answer model                     | see "Design decisions"                                                                          | Provider default        |
+| Rerank pool of 20 instead of 40, final pipeline         | below                                                                                           | 40                      |
 
 ### Query rewriting (dropped)
 
@@ -349,8 +349,8 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
   - It cannot make any question worse. A question that cites nothing gets no lookup and exactly the semantic result. That is the difference from RRF, which reordered everything and lowered the legal-wording questions; the lookup only adds.
   - An LLM would only make sense if the regex failed often, for example "the article about decadência" with no number, and semantic search already handles that case.
 - **An article cited without its law** ("art. 173" exists in all three norms) is looked up in every norm, and the one whose text is closest to the question wins. An LLM is not asked to answer first: TaxCite answers from sources, and the law changed after many models were trained. When the question is only the citation, or two norms tie, retrieval returns the candidates marked `ambiguous` and the answer layer decides (asking the user is the plan). A revoked provision is returned with its status and note so the answer can say it was revoked; a citation that does not exist comes back `not_found`, a signal for refusal.
-- **No keyword search and no hybrid fusion.** Postgres full-text search on `chunk.tsv` (Portuguese stems, accents ignored) scored recall@5 0.42 on the earlier 118-question set, against 0.80 for semantic search; 0.06 on plain-language questions, which rarely use the law's words. Reciprocal Rank Fusion of both lists scored 0.69 (0.75 with the semantic list weighted 2:1): the keyword list added almost no question that semantic search missed, and fusion pushed good semantic hits down. Giving the reranker 20 semantic + 20 keyword candidates instead of 40 semantic ones scored 0.93 against 0.95 (last measured on day 15). Questions that cite a provision, where exact words matter most, are served by the citation lookup instead. Code and the `tsv` index stay for `npm run search` and for a future corpus where the trade-off may differ.
-- **Rerank pool of 40 semantic candidates.** On the earlier 118-question set (day 15): 20 candidates → recall@5 0.93, MRR 0.81, rerank 580 ms (p50), about 15K characters sent; 40 → 0.95, 0.82, 703 ms, 30K; 60 → 0.93, 0.82, 739 ms, 45K. With 20, four plain-language questions whose answer semantic search ranked 21st–40th were lost (q03, q16, q71, q75); with 60, the extra candidates were distractors the reranker put above the answer (q72, q108).
+- **No keyword search and no hybrid fusion.** Postgres full-text search on `chunk.tsv` (Portuguese stems, accents ignored) scored recall@5 0.42 on the earlier 118-question set, against 0.80 for semantic search; 0.06 on plain-language questions, which rarely use the law's words. Reciprocal Rank Fusion of both lists scored 0.69 (0.75 with the semantic list weighted 2:1): the keyword list added almost no question that semantic search missed, and fusion pushed good semantic hits down. Giving the reranker 20 semantic + 20 keyword candidates instead of 40 semantic ones scored 0.93 against 0.95 (answer key v4). Questions that cite a provision, where exact words matter most, are served by the citation lookup instead. Code and the `tsv` index stay for `npm run search` and for a future corpus where the trade-off may differ.
+- **Rerank pool of 40 semantic candidates.** On the earlier 118-question set (v4): 20 candidates → recall@5 0.93, MRR 0.81, rerank 580 ms (p50), about 15K characters sent; 40 → 0.95, 0.82, 703 ms, 30K; 60 → 0.93, 0.82, 739 ms, 45K. With 20, four plain-language questions whose answer semantic search ranked 21st–40th were lost (q03, q16, q71, q75); with 60, the extra candidates were distractors the reranker put above the answer (q72, q108).
 - **The answer model reasons at the provider's default.** Replaying the sources of four logged answers with the final prompt, 3 runs each (q059 and q073 must be refused, q037 and q063 answered): `none` spends no reasoning tokens but let wrong answers through (q059 refused in 1 of 3 runs, q073 in 2 of 3); `low` and `minimal` got all 12 right, like the default, and spent 20.7K and 21.9K reasoning tokens over the 24 calls against 24.8K at the default, 16% and 12% less, which one run cannot tell from noise. Lower effort also pushes the model toward refusing: with the old prompt, q073 was answered in 3 of 3 runs at the default but refused in 2 of 3 at `low` and 3 of 3 at `minimal`. Whether that makes it refuse questions it should answer needs the full eval (3 runs of 100 questions), which was not run because the saving is small. The option used to set the level was removed after the test; `reasoning` is still a gateway option (`StructuredOptions`).
 - **Versioned wordings:** an amendment adds a `provision_version` instead of overwriting text, so revoked and superseded wordings stay out of retrieval by default but remain traceable.
 - **Privacy:** only public legislation and sample or anonymized contracts are sent to third-party providers. The OpenRouter key lives only in `.env`.

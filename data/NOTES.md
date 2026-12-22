@@ -1,4 +1,4 @@
-# Notas sobre as fontes (dia 6)
+# Notas sobre as fontes
 
 Observações sobre o HTML bruto, conferidas nos arquivos de `raw/`. Servem de entrada para o chunking e a metadata de vigência.
 

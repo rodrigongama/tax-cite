@@ -59,8 +59,8 @@ export function fuseRrf(
 }
 
 /**
- * Semantic candidates sent to the reranker. Measured on the 118 eval
- * questions (day 15): 20 → recall@5 0.93, 40 → 0.95, 60 → 0.93. Fewer lose
+ * Semantic candidates sent to the reranker. Measured on the 118 questions
+ * of answer key v4: 20 → recall@5 0.93, 40 → 0.95, 60 → 0.93. Fewer lose
  * plain-language questions whose answer the semantic search ranks 21st–40th;
  * more give the reranker distractors. Rerank time p50: 580, 703, 739 ms.
  */
@@ -77,7 +77,7 @@ export interface RetrieveOptions extends FusionOptions {
   rerankCandidates?: number;
   /**
    * Also run keyword search and the hybrid fusion. Default false: neither is
-   * used (day 11: recall@5 0.42 and 0.69 against 0.80 for semantic; README,
+   * used (answer key v4: recall@5 0.42 and 0.69 against 0.80 for semantic; README,
    * "Design decisions"). Only `npm run search --method keyword|hybrid` asks.
    */
   keyword?: boolean;
@@ -146,8 +146,8 @@ export async function retrieveAll(
   ]);
   const searched = performance.now();
   // Default pipeline: cited provisions first, then the reranker's order of the
-  // top semantic candidates. Keyword candidates are left out: in the day 12
-  // eval they took slots from semantic results the reranker would have used.
+  // top semantic candidates. Keyword candidates are left out: in the
+  // retrieval eval they took slots from semantic results the reranker would have used.
   let rerank: SearchHit[] | undefined;
   let rerankError: string | undefined;
   let rerankMs: number | undefined;
