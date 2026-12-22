@@ -9,3 +9,6 @@ coverage
 logs
 *.tsbuildinfo
 .neon
+
+# Contract PDFs are downloaded from PNCP by `npm run contracts -- fetch` (about 65 MB); sources.json holds their SHA-256
+data/contracts/raw/

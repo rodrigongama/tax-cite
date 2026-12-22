@@ -208,23 +208,24 @@ npm run answer -- "your question"   # cited answer or refusal
 npm run start:dev    # http://localhost:3000
 ```
 
-| Command                              | Description                                                                            |
-| ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `npm run start:dev`                  | Starts the API in watch mode                                                           |
-| `npm run build`                      | Compiles to `dist/`                                                                    |
-| `npm test`                           | Unit tests (Vitest)                                                                    |
-| `npm run test:e2e`                   | End-to-end test                                                                        |
-| `npm run lint`                       | Lint (oxlint, type-aware)                                                              |
-| `npm run ingest`                     | Loads the legislation in `data/raw` into PostgreSQL                                    |
-| `npm run embed`                      | Embeds the chunks that have no vector yet (`--limit N` to try a few)                   |
-| `npm run search -- "..."`            | Prints the closest chunks to a question (`--method routed\|semantic\|keyword\|hybrid`) |
-| `npm run answer -- "..."`            | Cited answer, refusal or clarifying question                                           |
-| `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                      |
-| `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                      |
-| `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                           |
-| `npm run db:up` / `db:down`          | Starts and stops the local database                                                    |
-| `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                 |
-| `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete        |
+| Command                              | Description                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `npm run start:dev`                  | Starts the API in watch mode                                                             |
+| `npm run build`                      | Compiles to `dist/`                                                                      |
+| `npm test`                           | Unit tests (Vitest)                                                                      |
+| `npm run test:e2e`                   | End-to-end test                                                                          |
+| `npm run lint`                       | Lint (oxlint, type-aware)                                                                |
+| `npm run ingest`                     | Loads the legislation in `data/raw` into PostgreSQL                                      |
+| `npm run embed`                      | Embeds the chunks that have no vector yet (`--limit N` to try a few)                     |
+| `npm run search -- "..."`            | Prints the closest chunks to a question (`--method routed\|semantic\|keyword\|hybrid`)   |
+| `npm run answer -- "..."`            | Cited answer, refusal or clarifying question                                             |
+| `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                        |
+| `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                        |
+| `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                             |
+| `npm run db:up` / `db:down`          | Starts and stops the local database                                                      |
+| `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                   |
+| `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete          |
+| `npm run contracts -- fetch`         | Downloads the contract corpus from PNCP and checks each SHA-256 (also `discover`, `add`) |
 
 The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed. A variable already set in the environment wins over `.env`.
 
@@ -288,6 +289,8 @@ A single layer between the app and the model providers (`src/llm/`). The rest of
 ## Data
 
 `data/` holds the official legislation used as the corpus, as downloaded from planalto.gov.br: the National Tax Code (Lei 5.172/1966), LC 214/2025 (IBS, CBS and IS) and LC 227/2026. `data/sources.json` records the URL, download date and SHA-256 of each file, and `data/NOTES.md` describes the quirks of the raw HTML that ingestion has to handle. `npm run ingest` checks each file against that SHA-256 and fails if one differs.
+
+`data/contracts/` holds the contract corpus: 30 public service contracts published on PNCP by federal, state and municipal bodies, chosen for a mix of services, tax clauses and PDF quality (6 scanned). Only `sources.json` is committed; `npm run contracts -- fetch` downloads the PDFs and checks their SHA-256. The answer key is written by hand in `evals/extraction/contracts.json`, following `evals/extraction/README.md`.
 
 ## Database
 
@@ -358,7 +361,7 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 ## Roadmap
 
 1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
-2. Structured contract extraction (not started; the gateway already returns validated structured output)
+2. Structured contract extraction: in progress. The corpus (30 public service contracts from PNCP), the schema and the answer key format are in place; PDF and OCR reading, the extractor and its per-field eval are next
 3. MCP server
 4. Analysis agent that drafts a preliminary opinion with sources, with human approval
 5. Observability (Langfuse), more questions in the negatives set (false premises)

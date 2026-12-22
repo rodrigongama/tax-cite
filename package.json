@@ -31,7 +31,8 @@
     "search": "nest build && node --env-file-if-exists=.env dist/retrieval/search.cli.js",
     "eval:retrieval": "nest build && node --env-file-if-exists=.env dist/retrieval/retrieval-eval.cli.js",
     "answer": "nest build && node --env-file-if-exists=.env dist/answer/answer.cli.js",
-    "eval:answer": "nest build && node --env-file-if-exists=.env dist/answer/answer-eval.cli.js"
+    "eval:answer": "nest build && node --env-file-if-exists=.env dist/answer/answer-eval.cli.js",
+    "contracts": "nest build && node dist/contracts/contracts.cli.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",

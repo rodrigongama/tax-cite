@@ -1,0 +1,605 @@
+{
+  "description": "Answer key of the contract extractor: one case per contract in data/contracts/sources.json, written by hand from the PDF and never from a model output. Rules for each field are in evals/extraction/README.md. A case with status todo is skipped by the eval; set it to done once every field is written and checked.",
+  "cases": [
+    {
+      "id": "c01",
+      "file": "data/contracts/raw/c01.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c02",
+      "file": "data/contracts/raw/c02.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c03",
+      "file": "data/contracts/raw/c03.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c04",
+      "file": "data/contracts/raw/c04.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c05",
+      "file": "data/contracts/raw/c05.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c06",
+      "file": "data/contracts/raw/c06.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c07",
+      "file": "data/contracts/raw/c07.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c08",
+      "file": "data/contracts/raw/c08.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c09",
+      "file": "data/contracts/raw/c09.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c10",
+      "file": "data/contracts/raw/c10.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c11",
+      "file": "data/contracts/raw/c11.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c12",
+      "file": "data/contracts/raw/c12.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c13",
+      "file": "data/contracts/raw/c13.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c14",
+      "file": "data/contracts/raw/c14.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c15",
+      "file": "data/contracts/raw/c15.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c16",
+      "file": "data/contracts/raw/c16.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c17",
+      "file": "data/contracts/raw/c17.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c18",
+      "file": "data/contracts/raw/c18.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c19",
+      "file": "data/contracts/raw/c19.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c20",
+      "file": "data/contracts/raw/c20.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c21",
+      "file": "data/contracts/raw/c21.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c22",
+      "file": "data/contracts/raw/c22.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c23",
+      "file": "data/contracts/raw/c23.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c24",
+      "file": "data/contracts/raw/c24.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c25",
+      "file": "data/contracts/raw/c25.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c26",
+      "file": "data/contracts/raw/c26.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c27",
+      "file": "data/contracts/raw/c27.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c28",
+      "file": "data/contracts/raw/c28.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c29",
+      "file": "data/contracts/raw/c29.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    },
+    {
+      "id": "c30",
+      "file": "data/contracts/raw/c30.pdf",
+      "status": "todo",
+      "expected": {
+        "contractNumber": null,
+        "signatureDate": null,
+        "parties": [],
+        "subject": "",
+        "serviceLocations": [],
+        "totalValue": null,
+        "monthlyValue": null,
+        "startDate": null,
+        "endDate": null,
+        "termMonths": null,
+        "withholdings": [],
+        "taxClauses": []
+      },
+      "notes": ""
+    }
+  ]
+}
