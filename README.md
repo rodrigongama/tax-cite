@@ -1,16 +1,189 @@
 # TaxCite
 
-AI assistant for tax law. It is designed to answer questions **citing the legal provision** and to refuse when there is not enough evidence, and to draft preliminary opinions with sources for human review. Backend in NestJS (TypeScript).
+An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
 
-## Status
+<!-- Live demo and 2-minute video: add the links here once they are published. -->
 
-| Area                                                                                   | State   |
-| -------------------------------------------------------------------------------------- | ------- |
-| LLM gateway (multi-provider, validated structured output, cost and latency logging)    | Done    |
-| Extraction eval (30 labelled cases, promptfoo)                                         | Done    |
-| Legislation corpus (CTN, LC 214/2025, LC 227/2026): download, parser and database load | Done    |
-| Chunking (4,365 chunks, no embeddings yet)                                             | Done    |
-| RAG with cited answers and refusal                                                     | Planned |
+## The case
+
+**The problem.** Asked a tax question, a general-purpose model answers with confidence, and often with an article number that does not say what it claims, a wording that was revoked, or a rule without the exception that changes the result. In tax law a neighbouring paragraph, a revoked item or an omitted exception is the difference between a right and a wrong answer, and a reviewer can only trust an answer when each claim points to the provision that backs it.
+
+**The approach.** The model never answers from memory:
+
+1. Retrieval finds the provisions. A regex reads the citations in the question and fetches them by key, semantic search finds the rest, and a reranker orders the candidates.
+2. The model reads whole articles, numbered `[S1]`, `[S2]`..., and must cite each claim, list the provisions that hold the answer, or refuse.
+3. Rules before the model (revoked, nonexistent or ambiguous citation) and checks after it (invented sources dropped, an answer with no valid source turned into a refusal) decide what reaches the user.
+4. Every change was kept or dropped by an eval: 100 hand-written questions that should be answered, plus 15 that must be refused, answered as revoked or sent back with a clarifying question.
+
+**The scope.** Portuguese. Three norms (4,365 chunks), the text in force, with the amendment history kept in the database. No case law, no regulations, no state or municipal tax law.
+
+## Results
+
+The final pipeline, three runs of `npm run eval:answer` (100 questions that should be answered and 15 negatives; answer model `deepseek-v4-flash`):
+
+| Measure                                                                  | Result                                                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Status right (answered, refused, asked, revoked)                         | 0.965 in every run (111 of 115)                                                 |
+| Negatives (outside the corpus, nonexistent or revoked, ambiguous)        | 15 of 15                                                                        |
+| Answered where it should have refused                                    | 0                                                                               |
+| False refusals                                                           | 4 of 100, always the same four (q021, q042, q059, q083)                         |
+| The answer cites an expected provision                                   | 0.961                                                                           |
+| It names the expected provision (the exact one or a part of it)          | 0.939                                                                           |
+| Precision of the provisions it names                                     | 0.77 to 0.80                                                                    |
+| Answers that name the nearby provision the question was written to trick | 7, 4 and 2 of 94                                                                |
+| Invented source ids                                                      | 0                                                                               |
+| Faithfulness (claims backed by the text of the cited sources)            | 0.92 (90 of 98), measured on the day-16 run, before the prompt rule, by a judge |
+| Cost                                                                     | US$ 0.024 to 0.041 per run of 115 questions                                     |
+| Time                                                                     | median 6.6 s, p95 14.7 s (mean of the three runs)                               |
+
+Retrieval alone (`npm run eval:retrieval`, 100 questions, recall@5): the default method reaches 0.93 (MRR 0.82). What it adds over plain semantic search is on the questions in plain language:
+
+| Style (25 questions each)               | Semantic search | Citation lookup + rerank (default) |
+| --------------------------------------- | --------------- | ---------------------------------- |
+| Legal wording                           | 0.96            | 1.00                               |
+| Plain language                          | 0.68            | 0.80                               |
+| Exact terms (article numbers, acronyms) | 1.00            | 0.92                               |
+| Cites a provision                       | 1.00            | 1.00                               |
+| All                                     | 0.91            | 0.93                               |
+
+The set has 100 questions, so one question is 0.01 overall and 0.04 within a style. Differences of one or two questions are inside the run-to-run noise: three runs of the same configuration gave the same status, but different counts of answers naming the trap provision (7, 4 and 2) and medians of 5.9 to 7.5 s.
+
+Time: the sources are known after about 1.3 to 1.5 s (median retrieval), and the rest is the model, which reasons before it writes (about 80% of its output tokens are reasoning). That is why the UI shows the sources first and streams the text.
+
+### Examples
+
+Real outputs from the eval log (the sources are the articles `[S1]` refers to):
+
+> **Q.** Em que prazo se extingue o direito de a Fazenda Pública constituir o crédito tributário e quais são os marcos de início da contagem previstos no CTN?
+>
+> **A.** O direito de a Fazenda Pública constituir o crédito tributário extingue-se após 5 (cinco) anos, conforme o art. 173 do CTN [S1]. A contagem começa: (I) do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado; ou (II) da data em que se tornar definitiva a decisão que houver anulado, por vício formal, o lançamento anteriormente efetuado [S1]. (...)
+>
+> Provisions named: CTN, art. 173, I · CTN, art. 173, II · CTN, art. 173, parágrafo único
+
+When the source itself sets the limit, that is the answer (q037): asked whether _dação em pagamento_ is accepted, the model answers that it is, "mas somente em bens imóveis", and names CTN, art. 156, XI. A question about "art. 999 do CTN" is refused without calling the model, because the CTN has no such article. "O que diz o art. 173?" gets a question back, because the article exists in all three norms.
+
+## How it works
+
+```mermaid
+flowchart LR
+  Q["Question"] --> C["Citation lookup<br/>regex, then fetch by key"]
+  Q --> S["Semantic search<br/>bge-m3, top 40"]
+  S --> R["Rerank<br/>cohere rerank-5-fast"]
+  C --> M["Merge<br/>cited first, top 10 chunks"]
+  R --> M
+  M --> X["Expand to whole articles<br/>up to 6"]
+  X --> G{"Rules before the model"}
+  G -- "article in several laws" --> CL["Ask which law"]
+  G -- "nothing found, or revoked" --> RF["Refuse, or say it was revoked"]
+  G -- "sources found" --> L["LLM with sources S1..S6<br/>structured output"]
+  L --> V["Checks after the model<br/>invented ids, provisions"]
+  V --> A["Answer, sources, provisions<br/>and the review note"]
+```
+
+`docs/architecture.md` draws the whole path, from downloading a law to the answer. `docs/question-flow.md` follows one question through every step with real data, and `docs/tables.md` walks through the database tables.
+
+What made the difference, with the numbers behind each:
+
+- **What the question cites is looked up, not searched.** A regex reads "art. 173 do CTN" and fetches the provision by key. It cannot make a question worse (a question with no citation gets exactly the semantic result), which is what separates it from fusion, which reordered everything.
+- **Search small, read big.** Chunks are small so that search is precise, but the model reads the whole article they came from. On 133 cases this cut false refusals from 7 to 2 and raised citation accuracy from 0.88 to 0.93, for 28% more input tokens.
+- **The model must be able to say no.** Refusal is a status in the output schema, a rule in the prompt forbids concluding from what the sources leave out, and the checks after the model turn an answer without a valid source into a refusal.
+- **The evals decide.** Each retrieval or prompt change is run against the same questions before it stays. The next section lists what lost.
+
+## Experiments that did not make it
+
+Each idea was measured against the eval set before it was kept or dropped. The older rows were measured on an earlier set of 118 or 133 questions, which was replaced by the current 100 on day 16.
+
+| Idea                                                     | Measured                                                                                        | Decision                |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
+| Keyword search alone (Postgres full text)                | recall@5 0.42 against 0.80 for semantic; 0.06 on plain-language questions                       | Not in the default path |
+| Hybrid fusion of keyword and semantic (RRF)              | 0.69 (0.75 with the semantic list weighted 2:1)                                                 | Dropped                 |
+| 20 semantic and 20 keyword candidates for the reranker   | 0.93 against 0.95 for 40 semantic                                                               | Dropped                 |
+| Rerank pool of 20, 40 or 60 (day 15)                     | 0.93, 0.95 and 0.93                                                                             | 40                      |
+| The 6 best chunks, or the whole articles they came from  | false refusals 7 against 2, citation 0.88 against 0.93, 28% more input tokens                   | Whole articles          |
+| Article limit of 6,000 characters                        | nine articles went in part; in LC 214 art. 11 and art. 26 the item with the answer was left out | 10,000                  |
+| Ask the model for every provision it mentions            | 37% more output tokens                                                                          | At most 3               |
+| Query rewriting (day 17)                                 | below                                                                                           | Dropped                 |
+| Prompt rule against concluding from silence (day 17)     | below                                                                                           | Kept                    |
+| Reasoning level of the answer model (day 17)             | see "Design decisions"                                                                          | Provider default        |
+| Rerank pool of 20 instead of 40, final pipeline (day 19) | below                                                                                           | 40                      |
+
+### Query rewriting (dropped)
+
+The plain-language questions were the weak spot: the user says "não me deu nota fiscal" and the law says "documento fiscal idôneo". A cheap model (`deepseek-v4-flash`, no reasoning) rewrote each question in the law's words, the search ran on both texts and the reranker compared the candidates with both. The provisions a question cites were still read from the original question.
+
+Retrieval improved: what the model reads covered the expected provision in 96 of 100 questions without the rewrite and in 98 with it (plain language, 84% to 92%), and it won q001, q026 and q042 without losing any. The gain depended on the reranker seeing both texts; with the question only it was 0.95, no better than without the rewrite. The rewrite itself cost 1.1 s (median) and under US$ 0.0001 per question. Three runs of the full answer eval each:
+
+| Answer eval                  | Without the rewrite | With the rewrite    |
+| ---------------------------- | ------------------- | ------------------- |
+| Status right                 | 0.965, 0.965, 0.965 | 0.974, 0.983, 0.983 |
+| False refusals               | 4, 4, 4             | 3, 2, 2             |
+| Names the expected provision | 0.939 in all three  | 0.909, 0.910, 0.920 |
+| Median time                  | 5.4 to 5.7 s        | 7.2 to 7.6 s        |
+
+**Decision: dropped, and the code removed** (the patch stays out of git, in the ignored `logs/`). The gain, about 1.7 answers per run, does not pay for 1.8 s more on every question, and the rewrite introduced wrong answers, which cost more than a refusal in a legal assistant: in q073 it changed the subject ("quanto do que recebo conta para nanoempreendedor" became "base de cálculo do motorista"), art. 26, § 10 left the pool and the answer said the whole ride counts. Its two wrong answers (q059 and q073) shared a cause that exists without the rewrite too: retrieval did not bring the provision that held the exception (art. 66, III and art. 26, § 10) and the model concluded that no exception existed because the sources did not mention one.
+
+### The prompt rule against silence (kept)
+
+Rule 4 of the answer prompt says the sources are excerpts of the law, not the whole law: when they hold only the general rule and not the case asked, the model refuses; when a source itself limits or forbids ("somente", "é vedado"), that is the answer. Replaying the exact sources of four logged answers three times each, the rule turned 5 wrong answers in 6 into refusals where the provision was missing (q059, q073) and kept the 6 right ones where the source limits (q037, q063). On three full runs it changed no status (the same 4 false refusals, no wrong answer) and the median model time went from about 3.9 s to 4.8 s.
+
+### Rerank pool of 20 instead of 40 (kept 40)
+
+The reranker is about 700 ms of the 1.3 s of retrieval, so a smaller pool looked like cheap latency. The criterion was fixed beforehand: false refusals had to stay at the usual four and recall could not drop in any style. Retrieval, one run each:
+
+| Retrieval (100 questions)          | Pool of 40 | Pool of 20 |
+| ---------------------------------- | ---------- | ---------- |
+| recall@5                           | 0.93       | 0.94       |
+| MRR                                | 0.82       | 0.83       |
+| Plain language                     | 0.80       | 0.80       |
+| Exact terms                        | 0.92       | 0.96       |
+| Rerank time, median                | 699 ms     | 650 ms     |
+| Retrieval time, median             | 1,277 ms   | 1,223 ms   |
+| Characters the model reads, median | 7,786      | 7,347      |
+
+Plain language had the same five misses in both (q001, q021, q042, q059, q083), and the exact-terms difference is one question (q026 went from rank 6 to rank 5; q094 went from 9 to 8 and stayed out). Search looked the same, or slightly better. The answers did not. Three runs each:
+
+| Answer eval                     | Pool of 40 (final pipeline) | Pool of 20                                                          |
+| ------------------------------- | --------------------------- | ------------------------------------------------------------------- |
+| Status right                    | 0.965 in all three          | 0.957 in all three                                                  |
+| Names the expected provision    | 0.939                       | 0.938                                                               |
+| False refusals per run          | 4, always the same four     | 5: the four plus one different question each run (q004, q019, q010) |
+| Answered where it should refuse | 0                           | 0                                                                   |
+| Answers naming the trap         | 7, 4, 2                     | 5, 4, 5                                                             |
+| Median time                     | 5.9 to 7.5 s                | 5.1 to 6.2 s                                                        |
+
+**Decision: keep 40.** The pool of 20 failed the first criterion: it added a false refusal in every run, on questions that had not failed in the six earlier runs. The latency is not an argument for it: the same configuration varied from 5.4 to 7.5 s between runs, so the only part that can be attributed to the pool is the 50 ms saved in retrieval. The option that tested it (`RERANK_POOL`) was removed after the test.
+
+## Known limits
+
+- **Four plain-language questions are always refused** (q021, q042, q059, q083). Retrieval never brings the provision because the user's words are not the law's ("seguro de vida" against "pecúlio"). In q059 (an imported good replaced after customs clearance) the model said the sources do not cover the case, which is correct for the sources it received, but the question was answerable, so it counts as a false refusal. Recall on plain language is 0.80, against 1.00 for legal wording.
+- **The nearby provision still gets named.** On 7 different questions in three runs the answer named the trap provision (q017 in every run; q019, q031, q039 and q055 in two; q014 and q034 in one). A worst run is 7 of 94.
+- **Exact terms lose a little to the reranker** (0.92 against 1.00 for plain semantic search, one or two questions).
+- **Precision of named provisions is 0.77 to 0.80.** Answers often name provisions that are not in the key. Some are mistakes and some are a key that should be longer; each one below 1 is listed in the eval output.
+- **Faithfulness is judged by a model**, so its verdicts have to be checked by hand on a sample before the score is trusted. Of the 8 answers that failed, 2 were real errors (q075 swaps the recipient of a surplus, q094 cites the item on securitization instead of the one on factoring); the others use correct facts that are not in the sources. The 78 answers the first judge approved were not judged by the second one. It was not run again after the prompt rule.
+- **The eval set is small and has one author.** It is 100 questions with keys at the provision level, kept in the repository, so the numbers compare versions of this system; they are not a benchmark of tax-law assistants.
+- **Time.** Median 6.6 s and p95 14.7 s, most of it the model reasoning. Turning the reasoning off made wrong answers pass (see "Design decisions").
+- **Not built.** Drafting a full preliminary opinion, an MCP server and an analysis agent with human approval are the roadmap, not part of this repository yet. There is no authentication.
+
+## Built with
+
+NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the extraction and faithfulness evals · Vitest, supertest and oxlint · React, Vite and Tailwind for the UI.
+
+`npm test` runs 221 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
+
+```
+src/llm/         gateway: providers, structured output, call log
+src/ingestion/   official HTML -> provisions -> chunks
+src/embeddings/  embedding CLI
+src/retrieval/   citation lookup, semantic search, rerank, article expansion, retrieval eval
+src/answer/      AnswerService, prompt, schema, checks, answer and faithfulness evals, controller (JSON and SSE)
+src/db/          Drizzle schema
+src/storage/     Neon Object Storage client
+web/             Vite + React UI
+evals/           extraction, retrieval, answer, faithfulness
+docs/            architecture, tables, question flow
+data/            raw legislation and sources.json (URL, date, SHA-256)
+drizzle/         migrations
+```
 
 ## Requirements
 
@@ -23,33 +196,41 @@ AI assistant for tax law. It is designed to answer questions **citing the legal 
 
 ```bash
 npm install
+cp .env.example .env # then add OPENROUTER_API_KEY
 npm run db:up        # PostgreSQL + pgvector in Docker
 npm run db:migrate   # applies the migrations in drizzle/
 npm run ingest       # parses data/raw and loads the legislation into the database
-npm run embed        # fills the chunk embeddings (needs OPENROUTER_API_KEY in .env)
+npm run embed        # fills the chunk embeddings (needs OPENROUTER_API_KEY)
 npm run answer -- "your question"   # cited answer or refusal
-npm run search -- "your question"   # top 5 chunks (cited + reranked semantic)
 npm run start:dev    # http://localhost:3000
 ```
 
-| Command                     | Description                                                          |
-| --------------------------- | -------------------------------------------------------------------- |
-| `npm run start:dev`         | Starts the API in watch mode                                         |
-| `npm run build`             | Compiles to `dist/`                                                  |
-| `npm test`                  | Unit tests (Vitest)                                                  |
-| `npm run test:e2e`          | End-to-end test                                                      |
-| `npm run lint`              | Lint (oxlint)                                                        |
-| `npm run eval:structured`   | Measures which models return valid structured output                 |
-| `npm run eval:extraction`   | Contract extraction eval (30 cases, promptfoo)                       |
-| `npm run ingest`            | Loads the legislation in `data/raw` into PostgreSQL                  |
-| `npm run embed`             | Embeds the chunks that have no vector yet (`--limit N` to try a few) |
-| `npm run search -- \"...\"` | Prints the closest chunks to a question (semantic search)            |
+| Command                              | Description                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| `npm run start:dev`                  | Starts the API in watch mode                                                           |
+| `npm run build`                      | Compiles to `dist/`                                                                    |
+| `npm test`                           | Unit tests (Vitest)                                                                    |
+| `npm run test:e2e`                   | End-to-end test                                                                        |
+| `npm run lint`                       | Lint (oxlint, type-aware)                                                              |
+| `npm run ingest`                     | Loads the legislation in `data/raw` into PostgreSQL                                    |
+| `npm run embed`                      | Embeds the chunks that have no vector yet (`--limit N` to try a few)                   |
+| `npm run search -- "..."`            | Prints the closest chunks to a question (`--method routed\|semantic\|keyword\|hybrid`) |
+| `npm run answer -- "..."`            | Cited answer, refusal or clarifying question                                           |
+| `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                      |
+| `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                      |
+| `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                           |
+| `npm run eval:extraction`            | Contract extraction eval (30 cases, promptfoo)                                         |
+| `npm run eval:structured`            | Measures which models return valid structured output                                   |
+| `npm run db:up` / `db:down`          | Starts and stops the local database                                                    |
+| `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                 |
+| `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete        |
+| `scripts/with-local-db.sh <command>` | Runs a command against the local Docker database, ignoring any Neon `DATABASE_URL`     |
 
-The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed.
+The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed. A variable already set in the environment wins over `.env`.
 
 ## Web UI
 
-`web/` is a separate Vite + React + TypeScript + Tailwind project (a static site; it shares nothing with the Nest build). One screen: ask a question, read the answer with its `[S1]` markers, and click a marker to read the text of the provision the model was given. The sources appear as soon as they are read and the text is written as it streams. It also shows refusals, clarifying questions (pick the norm) and the review note.
+`web/` is a separate Vite + React + TypeScript + Tailwind project (a static site; it shares nothing with the Nest build). One screen: ask a question, read the answer with its `[S1]` markers, and click a marker to read the text of the provision the model was given. The sources appear as soon as they are read and the text is written as it streams. It also shows refusals, clarifying questions (pick the norm) and the review note. While the model reasons, the UI cycles through the sources it found ("Lendo CTN, art. 185-A…", one every 0.8 s). The model reads them all at once, so the order is only a progress cue, not what the model is doing. After the answer, sources that were read but not cited stay visible under "Outras fontes lidas, não citadas".
 
 ```bash
 cd web && npm install
@@ -59,6 +240,38 @@ npm run build   # type-checks and writes web/dist
 ```
 
 For a deployed UI set `VITE_API_URL` at build time (see `web/.env.example`) and add the UI's address to `CORS_ORIGIN` on the API.
+
+## API
+
+| Route                                                        | Does                                                                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `POST /answer`                                               | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
+| `POST /answer/stream`                                        | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
+| `GET /health`                                                | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
+
+Every route shares the per-IP rate limit (429 with `Retry-After`). `/answer` answers 400 for an invalid question and 502 when the provider fails; `/answer/stream` answers 400 before it starts, and reports a failure after that as an `error` event.
+
+## Deployment and operations
+
+- **Database.** `DATABASE_URL` points to any Postgres with pgvector; on Neon it is the pooled connection. `DATABASE_URL_UNPOOLED`, when set, is used by `npm run db:migrate` (`drizzle.config.ts`). To run the evals against the local Docker database while `.env` points to Neon, use `scripts/with-local-db.sh npm run eval:retrieval`.
+- **Object storage.** `src/storage/` wraps Neon Object Storage (S3-compatible, private bucket `uploads`, declared in `neon.ts`; credentials in the `AWS_*` variables that `neon deploy` writes to `.env`). It is wired to `/health` and to `npm run smoke:storage`. The answer flow does not store anything yet.
+- **Public API.** The key to the models is the asset to protect: set a spending limit on the OpenRouter key before exposing the API, set `CORS_ORIGIN` to the UI's address, keep the rate limit (`THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`) and set `TRUST_PROXY=1` behind a proxy so the limit sees the real IP.
+- **UI.** A static site (`web/`): `VITE_API_URL` is read at build time, so it is set before `npm run build`, and its address goes to `CORS_ORIGIN` on the API.
+- **Privacy.** Only public legislation and sample or anonymized contracts are sent to third-party providers.
+
+<!-- State of the hosted deployment (API host, UI host) goes here once it is published. -->
+
+| Variable                                         | Used for                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------ |
+| `OPENROUTER_API_KEY`                             | Embeddings, rerank and models                                |
+| `ANSWER_MODEL`, `ANSWER_CONTEXT`, `RERANK_MODEL` | Answer model, what it reads (`article` or `chunk`), reranker |
+| `LLM_LOG_FILE`                                   | Where call records go (default `logs/llm-calls.jsonl`)       |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED`          | Database; the second one for migrations                      |
+| `CORS_ORIGIN`                                    | Origins allowed to call the API from a browser               |
+| `THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`      | Rate limit per IP (default 10 per 60 s)                      |
+| `TRUST_PROXY`                                    | Number of proxies in front of the app                        |
+| `AWS_*`                                          | Neon Object Storage                                          |
+| `VITE_API_URL` (web)                             | The API's address, at UI build time                          |
 
 ## LLM gateway
 
@@ -72,17 +285,6 @@ A single layer between the app and the model providers (`src/llm/`). The rest of
 - Each call has a 60-second timeout.
 - Cost: the value reported by the provider (OpenRouter returns `cost`); otherwise the `PRICES` table in `src/llm/models.ts`; otherwise zero.
 - Models are defined in `src/llm/models.ts`. With `OPENROUTER_API_KEY` set: `deepseek-v4-flash` (paid, very cheap), `gemma-4-31b` and `nemotron-3-ultra` (free, subject to shared rate limits). Without the key, only `qwen3-8b-local` (`qwen3:8b` on a running local Ollama).
-
-```bash
-npm run start:dev
-curl localhost:3000/llm/models
-curl -X POST localhost:3000/llm/compare -H 'content-type: application/json' \
-  -d '{"prompt":"Explain in one sentence what a token is in an LLM."}'
-curl -X POST localhost:3000/llm/generate -H 'content-type: application/json' \
-  -d '{"model":"gemma-4-31b","prompt":"Hello"}'
-```
-
-API errors: `400` for an invalid request or unknown model, `502` when the provider fails.
 
 ## Evals
 
@@ -125,9 +327,9 @@ The first migration creates the `vector` and `unaccent` extensions and a text se
 - Wording that an amending law quotes for another norm is skipped. Tables and annexes are not stored.
 - The same run builds the chunks (`src/ingestion/chunking.ts`, chunk set `provision-with-context-v1`): an article of up to 1,500 characters is one chunk with its paragraphs and items; a longer one is split by provision, each chunk starting with the text above it (caput, item). Every chunk begins with the norm and its divisions (`LC 214/2025 | LIVRO I - ... | CAPÍTULO II - ...`). Revoked and vetoed provisions have no chunk. The embeddings (`baai/bge-m3`) are filled in a later step, so `chunk.embedding` is empty after `npm run ingest`; the `tsvector` is generated by the database.
 - `npm run embed` (`src/embeddings/`) sends the chunk texts, which are public legislation, to OpenRouter in batches of 32 and stores the `baai/bge-m3` vectors. It only fills chunks that are still empty, so an interrupted run continues where it stopped, and it refuses a model other than the one the chunk set was built for. Rate limits and server errors are retried; a wrong vector size is an error. Tested against a fake embeddings server. Running `npm run ingest` again recreates the chunks, so the vectors have to be generated again.
-- Retrieval (`src/retrieval/`) has three methods: semantic (cosine distance on the HNSW index), keyword (PostgreSQL full-text search on `chunk.tsv`, Portuguese stemming, accents ignored, the question's words joined with OR and ranked by `ts_rank_cd`) and hybrid (both lists, 50 candidates each, fused with Reciprocal Rank Fusion, k = 60). The keyword search is not BM25: Postgres has no IDF, so common legal words weigh as much as rare ones. `npm run search -- "question"` prints the top chunks (`rerank` by default; `--method routed|semantic|keyword|hybrid`). In the first comparison (25 questions) hybrid scored below semantic alone: recall@5 0.52 (0.64 with the semantic list weighted 2:1) against 0.80, because the keyword list adds no question the semantic search misses and RRF pushes semantic-only top hits down. Semantic search is the base of the default method until a change beats it in the eval. The logic lives in `RetrievalService` (`src/retrieval/`), which the CLI, the retrieval eval and the future answer endpoint share; keyword search and reranking will go in there too.
+- Retrieval (`src/retrieval/`) has three methods: semantic (cosine distance on the HNSW index), keyword (PostgreSQL full-text search on `chunk.tsv`, Portuguese stemming, accents ignored, the question's words joined with OR and ranked by `ts_rank_cd`) and hybrid (both lists, 50 candidates each, fused with Reciprocal Rank Fusion, k = 60). The keyword search is not BM25: Postgres has no IDF, so common legal words weigh as much as rare ones. `npm run search -- "question"` prints the top chunks (`rerank` by default; `--method routed|semantic|keyword|hybrid`). In the first comparison (25 questions) hybrid scored below semantic alone: recall@5 0.52 (0.64 with the semantic list weighted 2:1) against 0.80, because the keyword list adds no question the semantic search misses and RRF pushes semantic-only top hits down. Semantic search is the base that the default method (`rerank`) builds on. The logic lives in `RetrievalService` (`src/retrieval/`), which the CLI, the retrieval eval and the answer service share.
 - Reranking (`reranker.ts`), the default method (`rerank`): cited provisions first, then the top 40 semantic candidates reordered by a cross-encoder through OpenRouter's `/rerank` endpoint (`RERANK_MODEL`, default `cohere/rerank-5-fast`). If the reranker fails, retrieval falls back to `routed` (cited + semantic). On 118 questions it reached recall@5 0.95 and MRR 0.82, against 0.87 / 0.76 for `routed`; adding 20 keyword candidates to the pool lowered recall (0.93), so keyword search stays out of the default. Semantic search fetches exactly the rerank pool (`DEFAULT_RERANK_CANDIDATES`, 40). Keyword search and the hybrid fusion do not run when answering; `npm run search --method keyword|hybrid` still runs them by hand.
-- `npm run eval:retrieval` runs the 100 questions in `evals/retrieval/questions.json` (25 each of legal wording, plain language, exact terms such as article numbers and acronyms, and questions that cite a provision; 55 on LC 214/2025, 30 on the CTN, 15 on LC 227/2026; 70 with every key at paragraph or item level, and each naming a nearby provision that looks right but does not answer) through `RetrievalService` and reports recall@5 and MRR for rerank (the default) and the two steps it builds on, routed (cited + semantic) and semantic, overall and per style, plus the latency of each stage and what the answer model would read (6 chunks or up to 6 articles); details go to `logs/`. It is meant to run after every retrieval change. Methods and settings that lost (keyword, hybrid, other rerank pools) were measured once and are recorded under "Design decisions" instead of running every time. The answer key points to provisions (`"LC 214/2025:art11-X"`), not chunks: any part of the expected provision counts, so the same key works for any chunking strategy. A test checks that every key exists in force in the parsed texts.
+- `npm run eval:retrieval` runs the 100 questions in `evals/retrieval/questions.json` (25 each of legal wording, plain language, exact terms such as article numbers and acronyms, and questions that cite a provision; 55 on LC 214/2025, 30 on the CTN, 15 on LC 227/2026; 70 with every key at paragraph or item level, and each naming a nearby provision that looks right but does not answer) through `RetrievalService` and reports recall@5 and MRR for rerank (the default) and the two steps it builds on, routed (cited + semantic) and semantic, overall and per style, plus the latency of each stage and what the answer model would read (6 chunks or up to 6 articles); details go to `logs/`. It is meant to run after every retrieval change. Methods and settings that lost (keyword, hybrid, other rerank pools) were measured once and are recorded under "Design decisions" and "Experiments that did not make it" instead of running every time. The answer key points to provisions (`"LC 214/2025:art11-X"`), not chunks: any part of the expected provision counts, so the same key works for any chunking strategy. A test checks that every key exists in force in the parsed texts.
 - Result, checked against the real files in `src/ingestion/ingest-norms.spec.ts`: CTN arts. 1 to 218, LC 214 arts. 1 to 544 and LC 227 arts. 1 to 182, with no gaps.
 
 ## Answers
@@ -143,7 +345,7 @@ The first migration creates the `vector` and `unaccent` extensions and a text se
 
 The public API is limited to protect the OpenRouter key: `POST /answer` is rate limited per IP (`@nestjs/throttler`, 10 requests per 60 seconds by default; `THROTTLE_LIMIT` and `THROTTLE_WINDOW_SECONDS` change it; over the limit it answers 429 with `Retry-After`), and browsers may call it only from the origins in `CORS_ORIGIN` (unset: no CORS headers). Behind a proxy set `TRUST_PROXY=1`, or every client shares the proxy's IP and the limit.
 
-`npm run eval:answer` runs the full pipeline (retrieval + model) on the 100 retrieval questions, which should all be answered, and on 15 negatives in `evals/answer/negatives.json` (outside the corpus or citing a provision that does not exist: refuse; citing a revoked provision: say so; an article in more than one law: ask which). It scores the status, whether the answer cites an expected provision (for questions that name two provisions, citing all of them is reported as `allCited` but is not a failure: a correct answer often cites only the one that holds the rule), whether the provision it names is the expected one (`provision`: the exact provision or a part of it, not only its article; `neighbor` counts answers that name another paragraph or item of the expected article, which a source-level check cannot see once sources are whole articles; logs without declared provisions are read from the answer text), the precision of the named provisions (`precision`: the share of them that are in the key, averaged over answers whose key is below the article, with the count beside it; each answer below 1 is listed, since off the key can be a mistake or a key to extend), how many answers name the trap their question was written around (`trap`: the nearby provision that looks right but does not answer, 98 questions; on the baseline runs 3 to 7 of 94 answers named it, almost always next to the right provision), false refusals, invented source ids, cost and latency (`--models a,b` to compare models, `--context chunk,article` to compare what the model reads, `--limit N` to try a few, `--ids q14,q18` for chosen questions). Each run is saved in `logs/` with the answers and the source texts, so faithfulness (is every sentence backed by its sources?) can be judged later without generating the answers again.
+`npm run eval:answer` runs the full pipeline (retrieval + model) on the 100 retrieval questions, which should all be answered, and on 15 negatives in `evals/answer/negatives.json` (outside the corpus or citing a provision that does not exist: refuse; citing a revoked provision: say so; an article in more than one law: ask which). It scores the status, whether the answer cites an expected provision (for questions that name two provisions, citing all of them is reported as `allCited` but is not a failure: a correct answer often cites only the one that holds the rule), whether the provision it names is the expected one (`provision`: the exact provision or a part of it, not only its article; `neighbor` counts answers that name another paragraph or item of the expected article, which a source-level check cannot see once sources are whole articles; logs without declared provisions are read from the answer text), the precision of the named provisions (`precision`: the share of them that are in the key, averaged over answers whose key is below the article, with the count beside it; each answer below 1 is listed, since off the key can be a mistake or a key to extend), how many answers name the trap their question was written around (`trap`: the nearby provision that looks right but does not answer, labelled on 98 questions; with the final prompt the eval printed 7 of 94, 4 of 94 and 2 of 94 in three runs, 7 different questions in all), false refusals, invented source ids, cost and latency (`--models a,b` to compare models, `--context chunk,article` to compare what the model reads, `--limit N` to try a few, `--ids q14,q18` for chosen questions). Each run is saved in `logs/` with the answers and the source texts, so faithfulness (is every sentence backed by its sources?) can be judged later without generating the answers again.
 
 `npm run eval:faithfulness` does that judging, in promptfoo (`evals/faithfulness.yaml`): a judge model from another family (`claude-sonnet-5.5`; on the first 10 answers it agreed with `gpt-5.6-luna` on 9 and was right on the tenth, where luna accepted the premises of an answer and rejected its conclusion; about US$ 1 for a full log) splits each answer of the newest answer-eval log (or `FAITHFULNESS_LOG=...`) into claims about the law and marks each one supported, unsupported or contradicted by the texts of the sources the answer cites, using only those texts (`src/answer/faithfulness.ts`). The score is the share of supported claims; an answer fails on any other. It does not check whether the answer is complete or whether retrieval found the right provision. The judge is a model too, so its verdicts are checked by hand on a sample before the score is trusted.
 
@@ -167,9 +369,9 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 
 ## Roadmap
 
-1. RAG over legislation: pgvector, hybrid search, reranking, answers citing the provision, refusal without evidence
-2. Structured contract extraction
+1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
+2. Structured contract extraction (eval done; not part of the answer flow)
 3. MCP server
-4. Analysis agent with human approval
-5. Evals, security and observability (Langfuse)
-6. Production deployment
+4. Analysis agent that drafts a preliminary opinion with sources, with human approval
+5. Observability (Langfuse), more questions in the negatives set (false premises)
+6. Hosted deployment
