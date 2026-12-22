@@ -69,6 +69,7 @@ describe('DeepSeek routing', () => {
     expect(result.data).toEqual({ ok: true });
     expect(result.record.provider).toBe('DeepInfra');
     expect(bodies[0].provider).toEqual(DEEPSEEK_ROUTING);
+    expect(bodies[0].provider).toMatchObject({ zdr: true });
     expect(bodies[0].model).toBe('deepseek/deepseek-v4-flash-0731');
     expect(bodies[0].response_format).toMatchObject({ type: 'json_schema' });
   });
@@ -140,9 +141,11 @@ describe('DeepSeek routing', () => {
     );
 
     expect(bodies[0].reasoning_effort).toBe('low');
+    // Per-call routing is merged over the default, so zero retention stays.
     expect(bodies[0].provider).toMatchObject({
       only: ['deepinfra/fp8'],
       allow_fallbacks: false,
+      zdr: true,
     });
     expect(result.record.reasoning).toBe('low');
   });

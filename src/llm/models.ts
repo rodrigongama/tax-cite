@@ -22,12 +22,19 @@ const OPENROUTER_MODELS = {
  * passed 2 of 20 cases (DeepInfra: 20 of 20). require_parameters skips
  * any endpoint that would ignore the JSON schema or the tools. Check the tags and the
  * supported parameters at openrouter.ai/api/v1/models/<model>/endpoints.
+ *
+ * zdr: only endpoints with zero data retention (the provider neither stores nor
+ * uses the request), since client documents go through this model. OpenRouter
+ * refuses the call rather than send it elsewhere: with zdr, an endpoint without
+ * that policy (Alibaba, for one) gets "No endpoints found matching your data
+ * policy"; DeepInfra and CoreWeave pass.
  */
 export const DEEPSEEK_ROUTING = {
   order: ['deepinfra/fp8', 'coreweave/fp8'],
   only: ['deepinfra/fp8', 'coreweave/fp8'],
   allow_fallbacks: true,
   require_parameters: true,
+  zdr: true,
 };
 
 /** Extra request settings per model alias (sent in the request body). */
