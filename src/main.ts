@@ -12,8 +12,8 @@ try {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  // Behind a proxy (Render, Vercel), the client IP comes from X-Forwarded-For.
-  // Without this, every request would share the proxy's IP in the rate limit.
+  // Behind proxies, req.ip comes from X-Forwarded-For. The rate limit prefers
+  // CF-Connecting-IP (src/client-ip.ts) and uses req.ip only without it.
   app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
   // Only the UI's origin may call the API from a browser. Unset: no CORS.
   const origins = parseCorsOrigins(process.env.CORS_ORIGIN);

@@ -7,7 +7,7 @@ import { AnswerModule } from './answer/answer.module.js';
 import { HealthController } from './health.controller.js';
 import { AppService } from './app.service.js';
 import { DbModule } from './db/db.module.js';
-import { parseThrottle } from './http-config.js';
+import { throttlerOptions } from './http-config.js';
 import { LlmModule } from './llm/llm.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { RetrievalModule } from './retrieval/retrieval.module.js';
@@ -16,12 +16,9 @@ import { RetrievalModule } from './retrieval/retrieval.module.js';
   // Loads .env into process.env before the providers are created.
   imports: [
     ConfigModule.forRoot(),
-    // Per-IP limit on every route; each /answer call costs money.
+    // Per-client limit on every route; each /answer call costs money.
     ThrottlerModule.forRootAsync({
-      useFactory: () => {
-        const { limit, ttl } = parseThrottle(process.env);
-        return { throttlers: [{ limit, ttl }] };
-      },
+      useFactory: () => throttlerOptions(process.env),
     }),
     DbModule,
     StorageModule,
