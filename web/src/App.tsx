@@ -14,6 +14,9 @@ interface Draft {
 
 export function App() {
   const [text, setText] = useState('');
+  // The question being answered. The box is cleared on submit, so the answer
+  // keeps its own copy to show above it and to build a clarified question.
+  const [asked, setAsked] = useState('');
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   // Everything the search found. The result keeps only what the answer cited,
@@ -23,14 +26,26 @@ export function App() {
   const [loading, setLoading] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
-  const panel = useRef<HTMLElement | null>(null);
+  const closeButton = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
+
+  // The source panel closes with Escape, like any other overlay.
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedId]);
 
   async function ask(question: string) {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
+    setAsked(question);
+    setText('');
     setLoading(true);
     setError(null);
     setResult(null);
@@ -60,6 +75,8 @@ export function App() {
     } catch (caught) {
       if (current.signal.aborted) return;
       setDraft(null);
+      // Give the question back so it can be sent again without retyping.
+      setText((t) => (t.trim() ? t : question));
       setError(
         caught instanceof ApiError
           ? caught.message
@@ -76,51 +93,41 @@ export function App() {
 
   function select(id: string) {
     setSelectedId(id);
-    // On narrow screens the panel sits below the answer.
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      requestAnimationFrame(() =>
-        panel.current?.scrollIntoView({ block: 'start' }),
-      );
-    }
+    requestAnimationFrame(() => closeButton.current?.focus());
   }
 
-  // Start screen: one centred column. Once a question is asked, the answer
-  // and the source panel share the wider grid. The tree stays the same, so
-  // the form is never remounted and keeps focus.
+  // One centred column on every screen, so asking a question never moves the
+  // page sideways. The header only shrinks; the source text opens in a panel
+  // over the right side. The form is never remounted and keeps focus.
   const idle = !loading && !draft && !result && !error;
+  const open = selected !== null;
 
   return (
     <div
-      className={`mx-auto px-5 sm:px-8 ${
-        idle ? 'max-w-3xl pt-16 pb-20 sm:pt-24' : 'max-w-6xl py-8 lg:py-12'
+      className={`mx-auto max-w-3xl px-5 transition-[padding] duration-300 sm:px-8 ${
+        idle ? 'pt-16 pb-20 sm:pt-24' : 'pt-8 pb-20 lg:pt-12'
       }`}
     >
-      <header className={idle ? 'text-center' : 'max-w-2xl'}>
+      <header className="text-center">
         <h1
-          className={`font-serif font-medium tracking-tight text-ink ${
+          className={`font-serif font-medium tracking-tight text-ink transition-[font-size] duration-300 ${
             idle ? 'text-5xl sm:text-6xl' : 'text-3xl'
           }`}
         >
           TaxCite
         </h1>
         <p
-          className={`mt-3 text-ink-soft ${
-            idle ? 'mx-auto max-w-xl text-base sm:text-lg' : 'text-[0.9375rem]'
+          className={`mx-auto mt-3 max-w-xl text-ink-soft ${
+            idle ? 'text-base sm:text-lg' : 'text-[0.9375rem]'
           }`}
         >
           Pesquisa sobre a reforma tributária e o Código Tributário Nacional,
           com cada resposta apoiada no dispositivo legal citado.
         </p>
-        <ScopeBadges centered={idle} />
+        <ScopeBadges centered />
       </header>
 
-      <div
-        className={
-          idle
-            ? 'mt-8'
-            : 'mt-8 grid gap-10 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-14'
-        }
-      >
+      <div className="mt-8">
         <main>
           <QuestionForm
             loading={loading}
@@ -130,7 +137,18 @@ export function App() {
             showExamples={idle}
           />
 
-          <div className="mt-10" aria-live="polite" aria-busy={loading}>
+          {!idle && asked ? (
+            <p className="mt-8 border-l-2 border-rule-strong pl-3 text-[0.9375rem] leading-snug text-ink-soft">
+              <span className="sr-only">Pergunta: </span>
+              {asked}
+            </p>
+          ) : null}
+
+          <div
+            className={!idle && asked ? 'mt-6' : 'mt-10'}
+            aria-live="polite"
+            aria-busy={loading}
+          >
             {draft ? (
               <AnswerView
                 draft
@@ -162,25 +180,53 @@ export function App() {
                 selectedId={selectedId}
                 onSelect={select}
                 onClarify={(norm) => {
-                  const next = `${text.trim()} (${norm})`;
-                  setText(next);
-                  void ask(next);
+                  void ask(`${asked} (${norm})`);
                 }}
               />
             ) : null}
           </div>
         </main>
 
-        {draft || (result && (cited.length > 0 || read.length > 0)) ? (
-          <aside
-            ref={panel}
-            aria-label="Texto da fonte"
-            className="scroll-mt-4 self-start rounded-sm border border-rule bg-sheet p-5 lg:sticky lg:top-8 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto"
-          >
-            <SourcePanel source={selected} />
-          </aside>
-        ) : null}
       </div>
+
+      <aside
+        aria-label="Texto da fonte"
+        aria-hidden={!open}
+        inert={!open}
+        className={`fixed inset-y-0 right-0 z-20 flex w-full flex-col border-l border-rule bg-sheet transition-[translate,box-shadow] duration-300 ease-out sm:w-[26rem] ${
+          open
+            ? 'translate-x-0 shadow-[-12px_0_32px_-16px_rgba(15,23,42,0.18)]'
+            : 'translate-x-full shadow-none'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-rule px-5 py-3">
+          <span className="text-xs font-semibold tracking-wider text-ink-faint uppercase">
+            Texto da lei
+          </span>
+          <button
+            ref={closeButton}
+            type="button"
+            onClick={() => setSelectedId(null)}
+            aria-label="Fechar o texto da fonte"
+            className="rounded-md p-1.5 text-ink-faint hover:bg-paper hover:text-ink"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="size-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+            >
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-5">
+          {selected ? <SourcePanel source={selected} /> : null}
+        </div>
+      </aside>
     </div>
   );
 }

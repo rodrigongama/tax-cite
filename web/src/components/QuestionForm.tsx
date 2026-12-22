@@ -57,7 +57,8 @@ export function QuestionForm({
   }, [value]);
 
   function submit() {
-    setTouched(true);
+    // The box is cleared once a question is sent, which is not an error.
+    setTouched(!canSubmit);
     if (canSubmit) onSubmit(question);
   }
 
