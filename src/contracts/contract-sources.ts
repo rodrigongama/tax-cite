@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import type { PageText } from '../extraction/pdf-text.js';
 import {
   contractPageUrl,
   type PncpContract,
@@ -10,6 +11,36 @@ import {
 
 /** Folder of the contract corpus, relative to the project root. */
 export const CONTRACTS_DIR = 'data/contracts';
+
+/** Text read from each PDF by `npm run contracts -- text`, one JSON per contract. */
+export const CONTRACT_TEXT_DIR = join(CONTRACTS_DIR, 'text');
+
+export interface ContractText {
+  id: string;
+  /** SHA-256 of the PDF the text was read from. */
+  sha256: string;
+  pages: PageText[];
+}
+
+/** The text of a contract, checked against the PDF it must come from. */
+export function readContractText(
+  source: ContractSource,
+  dir = CONTRACT_TEXT_DIR,
+): ContractText {
+  const path = join(dir, `${source.id}.json`);
+  if (!existsSync(path)) {
+    throw new Error(
+      `${path} is missing: run \`npm run contracts -- text ${source.id}\``,
+    );
+  }
+  const text = JSON.parse(readFileSync(path, 'utf8')) as ContractText;
+  if (text.sha256 !== source.sha256) {
+    throw new Error(
+      `${path} was read from another version of ${source.file}: run \`npm run contracts -- text ${source.id}\``,
+    );
+  }
+  return text;
+}
 
 const SPHERES = {
   F: 'federal',

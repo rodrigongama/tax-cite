@@ -36,6 +36,7 @@ export const PARTY_ROLES = [
 export const WITHHELD_TAXES = [
   'ISS',
   'IRRF',
+  'IRPJ',
   'INSS',
   'PIS',
   'COFINS',
@@ -81,7 +82,9 @@ export const contractExtractionSchema = z.object({
         taxId: z
           .string()
           .nullable()
-          .describe('CNPJ or CPF, digits only; null if not stated'),
+          .describe(
+            'CNPJ or CPF without punctuation (digits, and capital letters in an alphanumeric CNPJ); null if not stated',
+          ),
         role: z
           .enum(PARTY_ROLES)
           .nullable()

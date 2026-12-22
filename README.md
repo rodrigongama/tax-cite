@@ -1,6 +1,6 @@
 # TaxCite
 
-An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
+An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). It also reads public service contracts into structured fields (parties, values, dates, withheld taxes, tax clauses), measured field by field on 30 contracts, and checks service invoices (NFS-e) without a model. Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
 
 **Live demo:** https://tax-cite.vercel.app/
 
@@ -165,6 +165,7 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 - **Faithfulness is judged by a model**, so its verdicts have to be checked by hand on a sample before the score is trusted. Of the 8 answers that failed, 2 were real errors (q075 swaps the recipient of a surplus, q094 cites the item on securitization instead of the one on factoring); the others use correct facts that are not in the sources. The 78 answers the first judge approved were not judged by the second one. It was not run again after the prompt rule.
 - **The eval set is small and has one author.** It is 100 questions with keys at the provision level, kept in the repository, so the numbers compare versions of this system; they are not a benchmark of tax-law assistants.
 - **Time.** Median 6.6 s and p95 14.7 s, most of it the model reasoning. Turning the reasoning off made wrong answers pass (see "Design decisions").
+- **Invoices are read from the XML only.** The NFS-e reader was checked against the official layout, with XML built from it in the tests, and its access key rule against 8 real keys; it has not yet read a real invoice file. A PDF (DANFSe) is not read.
 - **Not built.** Drafting a full preliminary opinion, an MCP server and an analysis agent with human approval are the roadmap, not part of this repository yet. There is no authentication.
 
 ## Built with
@@ -208,24 +209,28 @@ npm run answer -- "your question"   # cited answer or refusal
 npm run start:dev    # http://localhost:3000
 ```
 
-| Command                              | Description                                                                              |
-| ------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `npm run start:dev`                  | Starts the API in watch mode                                                             |
-| `npm run build`                      | Compiles to `dist/`                                                                      |
-| `npm test`                           | Unit tests (Vitest)                                                                      |
-| `npm run test:e2e`                   | End-to-end test                                                                          |
-| `npm run lint`                       | Lint (oxlint, type-aware)                                                                |
-| `npm run ingest`                     | Loads the legislation in `data/raw` into PostgreSQL                                      |
-| `npm run embed`                      | Embeds the chunks that have no vector yet (`--limit N` to try a few)                     |
-| `npm run search -- "..."`            | Prints the closest chunks to a question (`--method routed\|semantic\|keyword\|hybrid`)   |
-| `npm run answer -- "..."`            | Cited answer, refusal or clarifying question                                             |
-| `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                        |
-| `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                        |
-| `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                             |
-| `npm run db:up` / `db:down`          | Starts and stops the local database                                                      |
-| `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                   |
-| `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete          |
-| `npm run contracts -- fetch`         | Downloads the contract corpus from PNCP and checks each SHA-256 (also `discover`, `add`) |
+| Command                              | Description                                                                               |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `npm run start:dev`                  | Starts the API in watch mode                                                              |
+| `npm run build`                      | Compiles to `dist/`                                                                       |
+| `npm test`                           | Unit tests (Vitest)                                                                       |
+| `npm run test:e2e`                   | End-to-end test                                                                           |
+| `npm run lint`                       | Lint (oxlint, type-aware)                                                                 |
+| `npm run ingest`                     | Loads the legislation in `data/raw` into PostgreSQL                                       |
+| `npm run embed`                      | Embeds the chunks that have no vector yet (`--limit N` to try a few)                      |
+| `npm run search -- "..."`            | Prints the closest chunks to a question (`--method routed\|semantic\|keyword\|hybrid`)    |
+| `npm run answer -- "..."`            | Cited answer, refusal or clarifying question                                              |
+| `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                         |
+| `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                         |
+| `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                              |
+| `npm run db:up` / `db:down`          | Starts and stops the local database                                                       |
+| `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                    |
+| `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete           |
+| `npm run contracts -- fetch`         | Downloads the contract corpus from PNCP and checks each SHA-256 (also `discover`, `add`)  |
+| `npm run contracts -- text`          | Reads each contract's text: text layer, or local OCR for scanned pages                    |
+| `npm run extract`                    | Extracts the contracts with the model into `logs/extraction/` (never into the answer key) |
+| `npm run eval:extraction`            | Field-by-field accuracy of extraction runs against the answer key (no model call)         |
+| `npm run nfse -- <file.xml>`         | Reads NFS-e XML (national standard) without a model and checks it                         |
 
 The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed. A variable already set in the environment wins over `.env`.
 
@@ -266,6 +271,7 @@ Every route shares the per-IP rate limit (429 with `Retry-After`). `/answer` ans
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `OPENROUTER_API_KEY`                             | Embeddings, rerank and models                                                                                |
 | `ANSWER_MODEL`, `ANSWER_CONTEXT`, `RERANK_MODEL` | Answer model, what it reads (`article` or `chunk`), reranker                                                 |
+| `EXTRACTION_MODEL`                               | Contract extraction model                                                                                    |
 | `LLM_LOG_FILE`                                   | Where call records go (default `logs/llm-calls.jsonl`)                                                       |
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED`          | Database; the second one for migrations                                                                      |
 | `CORS_ORIGIN`                                    | Origins allowed to call the API from a browser                                                               |
@@ -342,6 +348,83 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 
 `docs/architecture.md` diagrams the whole path, from downloading a law to the answer, and the database tables (`docs/architecture.svg` is the same flow as a picture). `docs/tables.md` walks through the tables with real rows. `docs/question-flow.md` follows one question through every step of `AnswerService`, with real data.
 
+## Contract extraction
+
+`ContractExtractor` (`src/extraction/`, `npm run extract`) reads a service contract into the schema in `contract-schema.ts` (parties and CNPJ, subject, place of service, values, term, withheld taxes, tax clauses). `npm run eval:extraction` scores it field by field against the hand-written answer key.
+
+1. `npm run contracts -- text` reads each PDF page by page: the text layer of born-digital pages, local OCR (tesseract.js) for scanned ones. See `data/contracts/README.md` for the rule and its numbers.
+2. The model (`EXTRACTION_MODEL`, default `deepseek-v4-flash`) gets the text with page markers, scanned pages flagged as OCR, and the annotation rules of the answer key, so both follow the same rules ("write what the contract states, not what the law implies").
+3. After the model: the schema (the gateway retries invalid JSON), the answer-key rules (`extraction-checks.ts`: CNPJ and CPF check digits (alphanumeric CNPJ included), real dates, end after start, rates as percentages) and grounding: a CNPJ, CPF or contract number must appear in the text. A failed check gets one corrective call with the problems listed; the correction is kept only if it fails fewer checks, and what still fails is returned as a warning.
+4. A contract longer than 150,000 characters (about 45,000 tokens) is read in parts of whole pages and merged without a model (`contract-parts.ts`): single values from the first part that states them (the signature date from the last), lists joined without repeats, disagreements reported.
+
+On the 30 contracts (one run, `logs/extraction/whole/`): all extracted, 31 calls, US$ 0.056 in all (about US$ 0.002 and 25 s per contract), no warning left. The check caught the model dropping a digit of a CNPJ read by OCR (c25, `2062289000180`), and the corrective call returned the right one.
+
+### Accuracy
+
+`npm run eval:extraction -- [run dirs] [--diff]` scores runs of `npm run extract` against the 30 cases of `evals/extraction/contracts.json` (`extraction-eval.ts`, no model call). Single values are right or wrong, and a wrong one is reported as missed (the key has a value, the extractor gave null) or invented (the opposite). Lists are scored as sets with precision and recall: parties by role and CNPJ, places by municipality and UF, withholdings by tax and by tax with its rate. A tax clause matches when the topic is the same and the clause reference is the same clause at any depth ("11.2" and "11.2 d", "Oitava" and "Cláusula Oitava, Parágrafo Segundo", but not "11.2" and "11.3"), since the key and the model cite the same text at different depths. `subject` is free text and is not scored. Several directories are compared on the cases they share; each gets an `eval.json` with every difference.
+
+One whole run of the 30 contracts (`deepseek-v4-flash`, US$ 0.056):
+
+| Field             | Result                      |
+| ----------------- | --------------------------- |
+| Total value       | 30/30                       |
+| Monthly value     | 29/30 (1 invented)          |
+| Term in months    | 29/30 (1 invented)          |
+| Contract number   | 27/30                       |
+| Signature date    | 27/30                       |
+| End date          | 28/30 (2 invented)          |
+| Start date        | 25/30 (3 invented)          |
+| Parties           | precision 97%, recall 98%   |
+| Places of service | precision 93%, recall 93%   |
+| Withheld taxes    | precision 100%, recall 100% |
+| Tax clause topics | precision 95%, recall 99%   |
+| Tax clauses       | precision 64%, recall 89%   |
+
+What is left, by cause:
+
+- **OCR.** The provider CNPJ of c25 is not in the OCR text, the contract number of c26 is handwritten and comes out garbled, and the date of its gov.br stamp is not read at all (the model then guesses from the handwritten closing, read as "a) de 10 de 2026"). The model cannot read what the text does not have.
+- **Traps the key names.** Dates computed from "180 days after publication" (c01), the system label taken as the contract number and one of two end dates (c27), a 6-month term from boilerplate that does not apply (c23), a monthly value and an intervening party that are not in the contract (c19).
+- **Tax clauses.** The topics are right (97% F1); the clauses are over-listed, mostly invoice and tax-regularity clauses the key does not count. This is the field to improve, in the prompt rules for those two topics.
+- **Run to run.** Three runs moved single fields by one or two cases each (signature date 26 to 27 of 30, tax clauses F1 74% to 80%), so a change smaller than that is noise.
+
+Writing the key fixed the rules too: the signature date is now the last date the parties signed (a dated signature wins over the date written in the closing; witnesses do not count), and IRPJ is a tax of its own, not IRRF. The README of the key and the prompt say the same.
+
+### Cost per document
+
+`npm run eval:extraction` also reports what the run cost, from the usage each output records. The run above, 30 contracts of 5 to 43 pages:
+
+| Measure                     | Per contract                                |
+| --------------------------- | ------------------------------------------- |
+| Model cost                  | US$ 0.0018 median (US$ 0.0005 to 0.0033)    |
+| 1,000 contracts like these  | about US$ 1.85                              |
+| Model time                  | 26 s median, 46 s at most                   |
+| Tokens                      | 15,800 in and 5,000 out (median)            |
+| Calls                       | 31 for 30 contracts (one corrective call)   |
+| OCR (scanned pages only)    | about 2.3 s a page, local, no cost per page |
+| Service invoice (NFS-e XML) | no model call                               |
+
+The cost follows the length: the 5-page contract cost US$ 0.0005, the 43-page one US$ 0.0033. 92% of the output tokens are reasoning, so the reasoning setting is the lever for both cost and time; it was not changed, since a cheaper run that gets dates wrong is not cheaper once someone has to find the errors. Contracts are independent, so a batch runs in parallel and its time is bound by the provider's rate limit, not by the sum.
+
+What the model costs is small next to the review: the fields with the lowest scores (start date, tax clauses) still need a person to check them, and the gain is that the person checks a filled form, with the clause behind each tax point, instead of filling it from the contract. These numbers are for public contracts sent to OpenRouter. A client's own contracts are not sent to an external provider; run on a local model (Ollama), the cost is the machine and the time, and the accuracy has to be measured again on that model.
+
+### Parts or whole
+
+The 6 longest contracts were read whole and in parts of 30,000 characters and scored against the key:
+
+| Field          | Parts       | Whole       |
+| -------------- | ----------- | ----------- |
+| Signature date | 3/6         | 5/6         |
+| Start date     | 3/6         | 4/6         |
+| Tax clauses    | P 42% R 81% | P 57% R 83% |
+
+Everything else matched in both. In parts, the signature date is taken from a later part that only holds an annex or a publication (c01, c02), and a start "a partir da assinatura" is lost when the signature is in another part (c03, c16). The extra clauses found in parts were mostly false ones: precision fell 15 points while recall rose 2. The first merge also counted a party twice when a later part named it only as "a CONTRATANTE"; it now drops a party without a tax id when another has its role. Decision: read whole; parts only above 150,000 characters, which no contract of the corpus reaches.
+
+### Service invoices (NFS-e)
+
+A service contract is billed by NFS-e, and since 2026 the NFS-e has a national standard (Padrão Nacional, CGNFS-e). `readNfse` (`src/nfse/nfse-reader.ts`, `npm run nfse -- <file.xml>`) reads its XML into what a tax review compares with the contract: provider and client (CNPJ or CPF), the national service code (`cTribNac`, the LC 116 item), where the service was performed and where the ISS is due, the service value, ISS base, rate and value, each tax withheld with its value (ISS when the client withholds it, INSS, IRRF, CSLL, and PIS and COFINS), the net value, and IBS and CBS (NT 003: base, effective rates, `vIBSTot`, `vCBS`, `vTotNF`). Withheld taxes use the same names as the contract schema, so an invoice can be checked against what its contract says the client withholds. Tag names and codes follow the CGNFS-e layout (Anexo IV, leiaute NFS-e - ADN, v1.00.02) and NT 003; codes keep their zeros.
+
+There is no model here: every value has its own tag, so reading is parsing and a model would only add cost and a chance of a wrong digit. `nfseProblems` checks what arithmetic can check: the access key (50 characters: issuer's municipality, generator, CPF or CNPJ, number, year and month, then the random code or, in the NT 009 format in production since December 2026, the DPS series and a 4-character code; the check digit is modulo 11 over the first 49 characters, letters worth their ASCII code minus 48, a rule the CGNFS-e documents do not spell out but real keys follow) and the DPS id against the fields they are built from, a generated status (`cStat` 100 to 103), CNPJ and CPF check digits, issuer and provider being the same, ISS = base × rate, the withheld taxes against `vTotalRet` (INSS, IRRF and CSLL, plus ISS and PIS/COFINS when the NFS-e marks them withheld), `vLiq` = service value − discounts − withholdings, IBS and CBS = base × effective rate, `vIBSTot` = state + municipal part, and `vTotNF` as `vLiq` (2026) or `vLiq` + IBS + CBS (from 2027). Values are compared in cents, with one cent of rounding where a rate is applied. The XML signature is not verified. Files are read locally and sent nowhere.
+
 ## Design decisions
 
 - **One gateway for all model calls**, so cost, latency and failures are recorded in one place and providers can be swapped without touching callers.
@@ -361,7 +444,7 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 ## Roadmap
 
 1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
-2. Structured contract extraction: in progress. The corpus (30 public service contracts from PNCP), the schema and the answer key format are in place; PDF and OCR reading, the extractor and its per-field eval are next
+2. Structured contract extraction (done; see "Contract extraction"): 30 public service contracts from PNCP, OCR for scanned pages, an extractor with checks and a corrective retry, accuracy and cost per contract measured against a hand-written key; service invoices (NFS-e, national standard) read and checked without a model. Next for invoices, as most clients keep only the PDF: fetch the XML from the national environment (ADN) by the access key printed on the PDF, through its distribution to taxpayers with the client's digital certificate; and when only the PDF exists, read the DANFSe and run the same arithmetic checks on it, marked as less certain than the XML. Client invoices are not sent to external models
 3. MCP server
 4. Analysis agent that drafts a preliminary opinion with sources, with human approval
 5. Observability (Langfuse), more questions in the negatives set (false premises)

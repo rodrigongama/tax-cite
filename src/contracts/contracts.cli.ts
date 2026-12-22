@@ -1,7 +1,9 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import {
+  CONTRACT_TEXT_DIR,
   CONTRACTS_DIR,
+  type ContractText,
   loadContract,
   nextContractId,
   pickContractFile,
@@ -10,6 +12,7 @@ import {
   toContractSource,
   writeManifest,
 } from './contract-sources.js';
+import { createOcrEngine, extractPdfText } from '../extraction/pdf-text.js';
 import {
   createPncpClient,
   isServiceContract,
@@ -25,6 +28,10 @@ import {
 //     Downloads the contract PDF to data/contracts/raw/ and adds it to sources.json.
 //   npm run contracts -- fetch
 //     Downloads any file in sources.json that is missing and checks every SHA-256.
+//   npm run contracts -- text [c01 c25 ...] [--force]
+//     Reads the text of each PDF (text layer, or local OCR for scanned pages)
+//     into data/contracts/text/<id>.json. A file is read again only when its
+//     PDF changed or with --force.
 
 const client = createPncpClient();
 const [command, ...args] = process.argv.slice(2);
@@ -137,10 +144,60 @@ async function fetchAll() {
   console.log(`${manifest.contracts.length} contracts, all SHA-256 match`);
 }
 
+async function text(ids: string[]) {
+  const manifest = readManifest();
+  const selected = manifest.contracts.filter(
+    (c) => ids.length === 0 || ids.includes(c.id),
+  );
+  const unknown = ids.filter((id) => !selected.some((c) => c.id === id));
+  if (unknown.length > 0) throw new Error(`Unknown ids: ${unknown.join(', ')}`);
+
+  mkdirSync(CONTRACT_TEXT_DIR, { recursive: true });
+  const ocr = createOcrEngine();
+  try {
+    for (const source of selected) {
+      const out = join(CONTRACT_TEXT_DIR, `${source.id}.json`);
+      if (!args.includes('--force') && existsSync(out)) {
+        const saved = JSON.parse(readFileSync(out, 'utf8')) as ContractText;
+        if (saved.sha256 === source.sha256) continue;
+      }
+      const started = Date.now();
+      const pages = await extractPdfText(loadContract(source), ocr);
+      const result: ContractText = {
+        id: source.id,
+        sha256: source.sha256,
+        pages,
+      };
+      writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+
+      const read = pages.filter((p) => p.method === 'ocr');
+      const confidence = read.length
+        ? Math.round(
+            read.reduce((sum, p) => sum + (p.confidence ?? 0), 0) / read.length,
+          )
+        : null;
+      console.log(
+        [
+          source.id,
+          `${pages.length} pages`,
+          `${read.length} OCR`,
+          confidence === null ? '' : `confidence ${confidence}`,
+          `${((Date.now() - started) / 1000).toFixed(1)} s`,
+        ]
+          .filter(Boolean)
+          .join('  '),
+      );
+    }
+  } finally {
+    await ocr.close();
+  }
+}
+
 const commands: Record<string, () => Promise<void>> = {
   discover,
   add: () => add(args.filter((a) => !a.startsWith('--'))),
   fetch: fetchAll,
+  text: () => text(args.filter((a) => !a.startsWith('--'))),
 };
 
 const run = commands[command ?? ''];
@@ -148,7 +205,8 @@ if (!run) {
   console.error(
     'Usage: npm run contracts -- discover --from YYYY-MM-DD [--to YYYY-MM-DD] [--pages N] [--min-value N]\n' +
       '       npm run contracts -- add <PNCP control number> [...]\n' +
-      '       npm run contracts -- fetch',
+      '       npm run contracts -- fetch\n' +
+      '       npm run contracts -- text [id ...] [--force]',
   );
   process.exit(1);
 }

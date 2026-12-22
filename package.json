@@ -32,13 +32,17 @@
     "eval:retrieval": "nest build && node --env-file-if-exists=.env dist/retrieval/retrieval-eval.cli.js",
     "answer": "nest build && node --env-file-if-exists=.env dist/answer/answer.cli.js",
     "eval:answer": "nest build && node --env-file-if-exists=.env dist/answer/answer-eval.cli.js",
-    "contracts": "nest build && node dist/contracts/contracts.cli.js"
+    "contracts": "nest build && node dist/contracts/contracts.cli.js",
+    "extract": "nest build && node --env-file-if-exists=.env dist/extraction/extract.cli.js",
+    "eval:extraction": "nest build && node dist/extraction/extraction-eval.cli.js",
+    "nfse": "nest build && node dist/nfse/nfse.cli.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",
     "@aws-sdk/client-s3": "^3.1195.0",
     "@aws-sdk/s3-presigned-post": "^3.1195.0",
     "@aws-sdk/s3-request-presigner": "^3.1195.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@neon/config": "^1.18.2",
     "@neon/env": "^2.1.31",
     "@nestjs/common": "^12.0.1",
@@ -47,13 +51,17 @@
     "@nestjs/drizzle": "^0.0.2",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/throttler": "^6.8.0",
+    "@tesseract.js-data/por": "^1.0.0",
     "ai": "^7.1.5",
     "drizzle-orm": "1.0.0-rc.6",
+    "fast-xml-parser": "^5.12.1",
     "files-sdk": "^3.2.3",
     "parse5": "^8.1.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^3.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

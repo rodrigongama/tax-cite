@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readManifest } from '../contracts/contract-sources.js';
 import { readAnswerKey, type AnswerKeyCase } from './answer-key.js';
-import { isValidTaxId } from './tax-id.js';
+import { consistencyProblems } from './extraction-checks.js';
 
 // Checks the hand-written answer key against the contract corpus, so a typo in
 // a CNPJ or a date is caught before it makes the extractor look wrong.
@@ -11,44 +11,7 @@ const manifest = readManifest();
 const done = key.cases.filter((c) => c.status === 'done');
 
 /** Problems with a written case; empty when it is consistent. */
-function problems(c: AnswerKeyCase): string[] {
-  const e = c.expected;
-  const found: string[] = [];
-  const roles = e.parties.map((p) => p.role);
-  if (!roles.includes('client')) found.push('no client');
-  if (!roles.includes('provider')) found.push('no provider');
-  for (const p of e.parties) {
-    if (p.taxId !== null && !/^\d+$/.test(p.taxId)) {
-      found.push(`${p.name}: taxId must be digits only`);
-    } else if (p.taxId !== null && !isValidTaxId(p.taxId)) {
-      found.push(`${p.name}: ${p.taxId} is not a valid CNPJ or CPF`);
-    }
-  }
-  if (e.subject.trim() === '') found.push('no subject');
-  if (e.startDate && e.endDate && e.endDate < e.startDate) {
-    found.push('endDate before startDate');
-  }
-  const taxes = e.withholdings.map((w) => w.tax);
-  if (new Set(taxes).size !== taxes.length) found.push('a tax withheld twice');
-  for (const w of e.withholdings) {
-    if (w.rate !== null && !(w.rate > 0 && w.rate <= 100)) {
-      found.push(`${w.tax}: rate ${w.rate} is not a percentage`);
-    }
-  }
-  if (
-    e.withholdings.length > 0 &&
-    !e.taxClauses.some((t) => t.topic === 'withholding')
-  ) {
-    found.push('withholdings listed but no withholding clause');
-  }
-  for (const l of e.serviceLocations) {
-    if (!/^[A-Z]{2}$/.test(l.uf)) found.push(`${l.municipality}: uf "${l.uf}"`);
-  }
-  for (const v of [e.totalValue, e.monthlyValue]) {
-    if (v && !(v.amount > 0)) found.push(`value ${v.amount} is not positive`);
-  }
-  return found;
-}
+const problems = (c: AnswerKeyCase) => consistencyProblems(c.expected);
 
 describe('extraction answer key', () => {
   it('has exactly one case per contract in the corpus', () => {
@@ -96,7 +59,7 @@ describe('extraction answer key', () => {
       },
     };
     expect(problems(bad)).toEqual([
-      'Órgão: taxId must be digits only',
+      'Órgão: taxId must have no punctuation',
       'Empresa: 21154554000114 is not a valid CNPJ or CPF',
       'endDate before startDate',
       'a tax withheld twice',

@@ -52,6 +52,19 @@ Variety in the documents matters more than their number: two contracts from the 
 
 "PDF" says whether the text can be read from the file (text) or must be read from the image (scanned). It was measured at selection time as characters per page; the extractor decides this per page.
 
+## Reading the text
+
+```bash
+npm run contracts -- text
+```
+
+Writes `text/<id>.json` (not committed): the text of each page and how it was read. `src/extraction/pdf-text.ts` decides per page:
+
+- **Text layer** for a born-digital page: exact and instant. This includes pages drawn over a full-page letterhead image (c19, the last pages of c13).
+- **OCR** for a page that is a picture of paper: no text, an invisible OCR layer from another tool (c23), or an image over half the page with only a signature stamp as text (c29, c30). OCR runs locally with tesseract.js and the Portuguese model from npm, so no document leaves the machine to be read.
+
+Measured on the 30 contracts (one OCR worker, on a laptop): 106 of 478 pages go to OCR, about 2.3 s each at render scale 3; the whole corpus takes about 4 minutes, and the born-digital contracts under 1 s each. Mean OCR confidence per contract is 82 to 93; it drops on signature pages, where digital signature stamps come out garbled (c27, page 14: 55). Reading c23 again fixed its letterhead ("Estaío [e *Lato Çrosso do Su[" became "Estado de Mato Grosso do Sul") and words such as "paÍa" and "en€argos".
+
 ## Adding a contract
 
 ```bash

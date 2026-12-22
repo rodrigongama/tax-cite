@@ -3,6 +3,7 @@ import {
   isValidCnpj,
   isValidCpf,
   isValidTaxId,
+  normalizeTaxId,
   taxIdDigits,
 } from './tax-id.js';
 
@@ -20,6 +21,16 @@ describe('tax ids', () => {
     expect(isValidCnpj('21154554000114')).toBe(false);
     expect(isValidCnpj('2115455400011')).toBe(false);
     expect(isValidCnpj('11111111111111')).toBe(false);
+  });
+
+  it('accepts an alphanumeric CNPJ, with letters worth their ASCII code minus 48', () => {
+    // The example the Receita Federal published for the new format.
+    expect(isValidCnpj('12.ABC.345/01DE-35')).toBe(true);
+    expect(isValidCnpj('12abc34501de35')).toBe(true);
+    expect(isValidCnpj('12ABC34501DE36')).toBe(false);
+    // Letters are allowed only before the two check digits.
+    expect(isValidCnpj('12ABC34501DE3A')).toBe(false);
+    expect(normalizeTaxId('12.ABC.345/01DE-35')).toBe('12ABC34501DE35');
   });
 
   it('checks a CPF the same way', () => {

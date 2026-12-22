@@ -4,602 +4,1842 @@
     {
       "id": "c01",
       "file": "data/contracts/raw/c01.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "315/2026",
+        "signatureDate": "2026-10-30",
+        "parties": [
+          {
+            "name": "TRIBUNAL DE JUSTIÇA DO ESTADO DE MINAS GERAIS",
+            "taxId": "21154554000113",
+            "role": "client"
+          },
+          {
+            "name": "BM CONSULTORIA EM ESQUADRIAS LTDA.",
+            "taxId": "03038087000184",
+            "role": "provider"
+          }
+        ],
+        "subject": "Consultoria técnica de engenharia: diagnóstico, especificações técnicas e projetos executivos para recuperação das fachadas, passarela e cobertura de vidro da Unidade Raja Gabaglia do TJMG.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 129750,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
         "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "withholdings": [
+          {
+            "tax": "ISS",
+            "rate": null
+          },
+          {
+            "tax": "INSS",
+            "rate": null
+          },
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "8.1"
+          },
+          {
+            "topic": "withholding",
+            "clause": "11.8"
+          },
+          {
+            "topic": "withholding",
+            "clause": "11.2"
+          },
+          {
+            "topic": "invoice",
+            "clause": "11.1"
+          },
+          {
+            "topic": "invoice",
+            "clause": "11.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "4.2.19"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "11.1.1"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Signed electronically 28/10 (client) and 30/10/2026 (provider): last one. Vigência is 180 days counted from PNCP publication, so no start/end date and termMonths null. Place of service is not stated (the Raja Gabaglia unit is named without municipality; Belo Horizonte appears only as delivery address of printed documents 3.6.3 and as seat/foro), so serviceLocations empty. ISS, INSS and IRRF are named only in 11.2 d ('retenções incidentes sobre o faturamento (ISS, INSS, IRRF e outros), se houver'), with no rate; 11.8 withholds taxes 'na forma do ordenamento'. 4.2.19 and 2.4 (CAGEF regularity via CRC) count as tax_regularity; 2.4 is the client monitoring it, not listed."
     },
     {
       "id": "c02",
       "file": "data/contracts/raw/c02.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "2026.000026.44920.01",
+        "signatureDate": "2026-11-25",
+        "parties": [
+          {
+            "name": "SECRETARIA DE ESTADO DA SAÚDE (Estado do Espírito Santo)",
+            "taxId": "27080605000196",
+            "role": "client"
+          },
+          {
+            "name": "Nortonmed Manutenção Em Equipamentos Hospitalares Ltda",
+            "taxId": "36725953000164",
+            "role": "provider"
+          }
+        ],
+        "subject": "Manutenção de equipamentos médicos (mesas cirúrgicas e bisturis elétricos) do Hospital Dra. Rita de Cássia.",
+        "serviceLocations": [
+          {
+            "municipality": "Barra de São Francisco",
+            "uf": "ES"
+          }
+        ],
+        "totalValue": {
+          "amount": 50840,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "termMonths": 12,
+        "withholdings": [
+          {
+            "tax": "ISS",
+            "rate": null
+          },
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.12"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.21"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.22"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "7.23"
+          },
+          {
+            "topic": "invoice",
+            "clause": "7.9"
+          },
+          {
+            "topic": "invoice",
+            "clause": "7.12"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "7.11"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "11.1"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Last of two e-signatures (24/11 and 25/11/2026). Client is the Secretaria de Estado da Saúde (CNPJ 27.080.605/0001-96); the Fundo Estadual de Saúde (06.893.466/0001-40) and the Hospital (27.080.605/0019-15) are named as manager/representing body and not listed as parties. Total is the annual value in 2.1 (quarterly 12.710,00 x 4 = 50.840,00, stated as 'valor anual'); the 74.400,00 in the TR is a pre-bid estimate. Vigência starts the day after PNCP publication: no date. Clauses 7.x are in the Termo de Referência annexed to the contract. 7.12 names ISSQN (when applicable) and IR na fonte (IN RFB 1.234/2012), retained by the client; no rates. 7.21/7.22 only say 'retenção prevista na legislação'. 11.1 deals with the provider's fiscal irregularity during execution. 2.13 (reequilíbrio) is general, not tax-specific."
     },
     {
       "id": "c03",
       "file": "data/contracts/raw/c03.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "06",
+        "signatureDate": "2025-11-19",
+        "parties": [
+          {
+            "name": "SECRETARIA DE ESPORTES DO ESTADO DE PERNAMBUCO",
+            "taxId": "61053097000195",
+            "role": "client"
+          },
+          {
+            "name": "RM TERCEIRIZAÇÃO E GESTÃO DE RECURSOS HUMANOS LTDA",
+            "taxId": "05465222000101",
+            "role": "provider"
+          }
+        ],
+        "subject": "Prestação de serviços de motorista com dedicação exclusiva de mão de obra para a Secretaria de Esportes de Pernambuco.",
         "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
-        "startDate": null,
+        "totalValue": {
+          "amount": 280169.44,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 23347.78,
+          "currency": "BRL"
+        },
+        "startDate": "2025-11-19",
         "endDate": null,
-        "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "termMonths": 12,
+        "withholdings": [
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "Cláusula Quarta, Parágrafo Segundo"
+          },
+          {
+            "topic": "withholding",
+            "clause": "Cláusula Décima Primeira, Parágrafo Quinto"
+          },
+          {
+            "topic": "invoice",
+            "clause": "Cláusula Décima Primeira, Parágrafo Quarto"
+          },
+          {
+            "topic": "invoice",
+            "clause": "Cláusula Oitava, XXXVII"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "Cláusula Oitava, XLIII"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Oitava, XL"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Décima Primeira, Parágrafo Sexto"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Contract titled 'Nº 06' (E-Fisco/SEI shows 'Contrato 6'). Term is 12 months (one year for some E-Fisco codes in §1, 12 months for code 509769-0 in §2) counted from signature; start date taken as the last e-signature, 19/11/2025 (others 18/11). End date not written. Place of service not stated (only 'município onde ocorre a prestação'): empty. Withholding: Cl. 11 §5 retains income tax per IN RFB 1.234/2012 'além de outras retenções previstas na legislação', no other tax named. 8 XXXVII: apply the ISS rate of the municipality where service is performed in the invoice. 8 XLIII: provider must not be a Simples Nacional optante, with exceptions of LC 123 art. 18 §5º-C."
     },
     {
       "id": "c04",
       "file": "data/contracts/raw/c04.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "953/2026",
+        "signatureDate": "2026-11-06",
+        "parties": [
+          {
+            "name": "Fundação de Cultura de Mato Grosso do Sul - FCMS",
+            "taxId": "15579196000198",
+            "role": "client"
+          },
+          {
+            "name": "P&A FG Produções Artísticas LTDA",
+            "taxId": "37525545000121",
+            "role": "provider"
+          }
+        ],
+        "subject": "Apresentação artística da dupla Patrícia & Adriana no evento Aniversário do Distrito Pana, em 06/11/2026.",
+        "serviceLocations": [
+          {
+            "municipality": "Nova Alvorada do Sul",
+            "uf": "MS"
+          }
+        ],
+        "totalValue": {
+          "amount": 45000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-06",
         "endDate": null,
         "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "withholdings": [
+          {
+            "tax": "ISS",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.1.1"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.6"
+          },
+          {
+            "topic": "withholding",
+            "clause": "10.1.14.2"
+          },
+          {
+            "topic": "invoice",
+            "clause": "10.1.14.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "6.7"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "10.1.14.3"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Both digital signatures dated 06/11/2026. Vigência runs 'da data de sua assinatura até 30 dias após execução do objeto' (4.1): start = signature date, end and months not written. Show is at the Sede do Distrito Pana, Nova Alvorada do Sul/MS (1.1). ISS appears only conditionally: 10.1.14.2 says that IF municipal law requires withholding by the tomador, the client withholds and the provider highlights 'RETENÇÃO PARA O ISSQ' on the invoice; no rate. 6.6 generic withholding of 'tributos e contribuições'. 10.1.14.3 requires proof of ISSQN payment where no withholding applies (counted as tax_regularity)."
     },
     {
       "id": "c05",
       "file": "data/contracts/raw/c05.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "29/2026",
+        "signatureDate": "2026-11-27",
+        "parties": [
+          {
+            "name": "UNIÃO, por intermédio do CONSELHO NACIONAL DE JUSTIÇA",
+            "taxId": "07421906000129",
+            "role": "client"
+          },
+          {
+            "name": "ASSOCIACAO NACIONAL DOS CATADORES E CATADORAS DE MATERIAIS RECICLAVEIS (ANCAT)",
+            "taxId": "03580632000160",
+            "role": "provider"
+          }
+        ],
+        "subject": "Serviços técnicos de gestão integrada de resíduos recicláveis (diagnóstico, educação ambiental, logística, rastreabilidade, Reciclômetro, remuneração de cooperativas, triagem, comercialização e certificação).",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 64800,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2027-01-11",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "Cláusula Sétima, Parágrafo único"
+          },
+          {
+            "topic": "withholding",
+            "clause": "Cláusula Oitava, Parágrafo terceiro"
+          },
+          {
+            "topic": "invoice",
+            "clause": "Cláusula Oitava, a)"
+          },
+          {
+            "topic": "invoice",
+            "clause": "Cláusula Oitava, Parágrafo quarto"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Oitava, a)"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Sexta, Parágrafo único"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Segunda, Parágrafo sexto"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Date line 'Brasília, __ de __ de __' is blank; used the last of three e-signatures, 27/11/2026. Term: 12 months 'a partir de 11/01/2027' (CLÁUSULA SEGUNDA), end date not written. Place of service is not stated as a municipality (only 'catadores do Distrito Federal' in the subcontracting clause), so serviceLocations empty. Withholding: Cláusula Oitava §3 says only 'retenção tributária prevista na legislação aplicável', no tax named. The 'vedada qualquer retenção' mentions in the subcontracting clauses are about the cooperative's pay, not tax. The extracted text duplicates words (PDF text layer), but contents are as shown."
     },
     {
       "id": "c06",
       "file": "data/contracts/raw/c06.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
+        "contractNumber": "13/2026",
+        "signatureDate": "2026-11-17",
+        "parties": [
+          {
+            "name": "INSTITUTO DE PREVIDÊNCIA DO ESTADO DO RIO GRANDE DO SUL - IPE PREV",
+            "taxId": "92829100000143",
+            "role": "client"
+          },
+          {
+            "name": "MOTTAS ASSESSORIA LTDA",
+            "taxId": "50010203000137",
+            "role": "provider"
+          }
+        ],
+        "subject": "Consultoria especializada em previdência pública (COMPREV e emissão de CTC): mentoria e orientação técnica às equipes do IPE Prev.",
+        "serviceLocations": [
+          {
+            "municipality": "São Paulo",
+            "uf": "SP"
+          }
+        ],
+        "totalValue": {
+          "amount": 58320,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 4860,
+          "currency": "BRL"
+        },
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "termMonths": 12,
+        "withholdings": [
+          {
+            "tax": "ISS",
+            "rate": 3.44
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.8"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.9"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.11"
+          },
+          {
+            "topic": "withholding",
+            "clause": "11.5"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.1"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.3"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "6.3"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Number from the heading 'Dispensa de Licitação ... Nº 13/2026'. Signature date line is blank; the digital signatures list shows 10/11/2026 (provider) and 17/11/2026 (client): last one. Term is 12 months from the date in the ordem de início: no start/end date. 6.11 says, per the provider's declaration, services are rendered in São Paulo/SP and ISSQN is withheld at 3,44% for that municipality (the TR says the work is remote, but the contract text names São Paulo). 6.8/11.5 withhold 'retenções tributárias devidas' without naming other taxes. 6.3 requires certidões negativas of tax regularity when the invoice comes from another establishment. 6.7 (CADIN/RS check) not counted as tax regularity."
     },
     {
       "id": "c07",
       "file": "data/contracts/raw/c07.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "065/2026-HUM",
+        "signatureDate": "2026-11-21",
+        "parties": [
+          {
+            "name": "UNIVERSIDADE ESTADUAL DE MARINGÁ/HOSPITAL UNIVERSITÁRIO REGIONAL DE MARINGÁ",
+            "taxId": "79151312000156",
+            "role": "client"
+          },
+          {
+            "name": "MHOR ZAGO HOSPITALAR LTDA",
+            "taxId": "03955303000156",
+            "role": "provider"
+          }
+        ],
+        "subject": "Manutenção preventiva e corretiva especializada de autoclaves, termodesinfectora e seladora da marca CISA do Hospital Universitário Regional de Maringá, por 12 meses.",
+        "serviceLocations": [
+          {
+            "municipality": "Maringá",
+            "uf": "PR"
+          }
+        ],
+        "totalValue": {
+          "amount": 241802.76,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "3.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "9.5"
+          },
+          {
+            "topic": "withholding",
+            "clause": "10.2.7"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1"
+          },
+          {
+            "topic": "invoice",
+            "clause": "9.1"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading reads 'CONTRATO Nº 065/2026-HUM - 4060/2026-GMS'; used 065/2026-HUM. Signatures: client 21/11, provider 19/11, two witnesses 23/11/2026; witnesses do not count, so the last party signature (21/11) is used. Vigência is 12 months from PNCP publication (8.1): no dates. Service place is not in a clause: the equipment belongs to the Hospital Universitário Regional de Maringá (seat Maringá/PR), so Maringá/PR. 9.5 and 10.2.7 only say 'retenções na fonte de tributos' / 'retenções tributárias devidas', no tax named. 9.1 ties payment to the CRF proving regularity with federal, state and municipal tax authorities. 'Invoice' for 9.1 is the payment-on-attested-invoice rule only; weak, and the extractor may reasonably skip it."
     },
     {
       "id": "c08",
       "file": "data/contracts/raw/c08.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "40/2026",
+        "signatureDate": "2026-11-15",
+        "parties": [
+          {
+            "name": "DEFENSORIA PÚBLICA DO ESTADO DO RIO GRANDE DO SUL",
+            "taxId": "74704636000150",
+            "role": "client"
+          },
+          {
+            "name": "FORMATO PROJETOS E DESENVOLVIMENTO DE SISTEMAS LTDA.",
+            "taxId": "03617079000192",
+            "role": "provider"
+          }
+        ],
+        "subject": "Atualização e suporte técnico das licenças do software Kace e 5 horas mensais de consultoria KACE SMA e SDA, por 36 meses.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 1512300,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "termMonths": 36,
+        "withholdings": [
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.4"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.4"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.4.1"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.3"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.4"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.6"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "6.6"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Signature block shows two digital signatures: provider 21/09/2026 and client 15/11/2026; last used. Value: 2.1 gives R$ 504.100,00 per year and 2.2 the global value for 36 months R$ 1.512.300,00 (numbering in the text layer is 2.2/2.3/2.4 with the price clause printed as 2.4). Term: 36 months from the ordem de início (4.1), no dates. Service is remote (4.3), so no service location. 6.4.1 says only IRRF is shown in the federal withholding field because the State has no agreement to withhold PIS/COFINS/CSLL, so only IRRF is listed. 6.6 and 6.6.1 require certidões negativas of regularidade fiscal when invoice is from another establishment. 6.7 CADIN/RS not counted."
     },
     {
       "id": "c09",
       "file": "data/contracts/raw/c09.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "PS032/2026",
+        "signatureDate": "2026-11-06",
+        "parties": [
+          {
+            "name": "CONSELHO REGIONAL DE ENGENHARIA E AGRONOMIA DO RIO GRANDE DO SUL",
+            "taxId": "92695790000195",
+            "role": "client"
+          },
+          {
+            "name": "NTI BRASIL SOLUÇÕES DIGITAIS LTDA",
+            "taxId": "66582784000111",
+            "role": "provider"
+          }
+        ],
+        "subject": "Fornecimento de 7 licenças de uso do software Adobe Creative Cloud for Teams, de 36 meses, ao CREA-RS.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 107649.78,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-06",
         "endDate": null,
-        "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "termMonths": 36,
+        "withholdings": [
+          {
+            "tax": "IRPJ",
+            "rate": null
+          },
+          {
+            "tax": "CSLL",
+            "rate": null
+          },
+          {
+            "tax": "COFINS",
+            "rate": null
+          },
+          {
+            "tax": "PIS",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.5"
+          },
+          {
+            "topic": "price_includes_taxes",
+            "clause": "4.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "5.4.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "5.4.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "5.4.3.1"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "5.4.3.2"
+          },
+          {
+            "topic": "invoice",
+            "clause": "5.2.1"
+          },
+          {
+            "topic": "invoice",
+            "clause": "5.4.3.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "5.2.4"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1.6"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Closing date written: 'Porto Alegre, 12 de novembro de 2026' but the e-signatures are dated 04/11 to 06/11/2026: the last signature (06/11) is used. Term is 36 months 'a partir da data de sua assinatura' (3.1), so start = 2026-11-06, end not written. Total = 7 licenses x R$ 15.378,54 = R$ 107.649,78 (price table, item total). 5.4.3.1 lists IRPJ, CSLL, COFINS and PIS/PASEP per IN RFB 1.234/2012: written as IRPJ, CSLL, COFINS, PIS as named (no rates). Software licenses: no place of service."
     },
     {
       "id": "c10",
       "file": "data/contracts/raw/c10.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "135/2026",
+        "signatureDate": "2026-12-04",
+        "parties": [
+          {
+            "name": "MINISTÉRIO PÚBLICO DO ESTADO DA BAHIA",
+            "taxId": "04142491000166",
+            "role": "client"
+          },
+          {
+            "name": "STARTUP PRODUÇÕES E CONSULTORIA LTDA",
+            "taxId": "34858075000120",
+            "role": "provider"
+          }
+        ],
+        "subject": "Prestação de serviços de recepcionista para eventos institucionais do Ministério Público da Bahia.",
+        "serviceLocations": [
+          {
+            "municipality": "Salvador",
+            "uf": "BA"
+          }
+        ],
+        "totalValue": {
+          "amount": 24000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-12-04",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 18,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "6.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.6"
+          },
+          {
+            "topic": "invoice",
+            "clause": "7.3"
+          },
+          {
+            "topic": "invoice",
+            "clause": "11.13"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "7.3"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "7.5"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Both e-signatures are dated 04/12/2026 (the closing line only reads 'Salvador, 2026.'). 3.1: 18 months from the date of the last signature, so start = 2026-12-04; end not written. 6.2 gives the 'valor global' R$ 24.000,00 as an estimate (6.2.1): that is the total the contract calls its value. Place: events at CEAF (Pedro Américo, Salvador) and receptions at airports/hotels of the city of Salvador (clause 1/object detail). 7.6: the client withholds 'impostos ou outras obrigações de natureza tributária' without naming any. 7.5: invoices come with proof of payment of the taxes on the object (counted as tax_regularity)."
     },
     {
       "id": "c11",
       "file": "data/contracts/raw/c11.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "120/2024",
+        "signatureDate": "2024-11-12",
+        "parties": [
+          {
+            "name": "SECRETARIA ESTADUAL DE CULTURA (Estado de Pernambuco)",
+            "taxId": "13270478000183",
+            "role": "client"
+          },
+          {
+            "name": "COMPANHIA EDITORA DE PERNAMBUCO (CEPE)",
+            "taxId": "10921252000107",
+            "role": "provider"
+          }
+        ],
+        "subject": "Publicação de atos no Diário Oficial de Pernambuco decorrentes da execução da Política Nacional Aldir Blanc de Fomento à Cultura.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 599969.65,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2024-11-12",
         "endDate": null,
         "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "withholdings": [
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "Cláusula Quarta, Parágrafo Segundo"
+          },
+          {
+            "topic": "withholding",
+            "clause": "Cláusula Décima Segunda, Parágrafo Oitavo"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "Cláusula Décima Segunda, Parágrafo Nono"
+          },
+          {
+            "topic": "invoice",
+            "clause": "Cláusula Décima Segunda, Parágrafo Terceiro"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Décima Segunda, Parágrafo Segundo"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Décima Segunda, Parágrafo Quarto"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO Nº 120/2024 – GJUR/SECULT'; number kept as 120/2024. Closing says 'Recife, data da última assinatura eletrônica'; all seven e-signatures are dated 12/11/2024 (last 16:34). Term is '01 (um) ano' from signature: termMonths null (stated in years), start = signature date, end not written. The total is 'valor total estimado' of Cláusula Quarta §1 (payments by actual publication). The place where the publication is made is not stated, so no location. Client CNPJ is written '13.270.478/0001.83' (typo in the dot). Withholding: §8 names imposto sobre a renda (IN RFB 1.234/2012) plus 'outras retenções previstas na legislação', none named."
     },
     {
       "id": "c12",
       "file": "data/contracts/raw/c12.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
+        "contractNumber": "769/2026-SEMDEL",
         "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "parties": [
+          {
+            "name": "MUNICÍPIO DE SÃO LUÍS, por intermédio da SECRETARIA MUNICIPAL DE DESPORTO E LAZER (SEMDEL)",
+            "taxId": "06307102000130",
+            "role": "client"
+          },
+          {
+            "name": "M R COMERCIO E SERVICOS GERAIS LTDA",
+            "taxId": "17808503000190",
+            "role": "provider"
+          }
+        ],
+        "subject": "Fornecimento de material gráfico para a Secretaria Municipal de Desporto e Lazer de São Luís.",
+        "serviceLocations": [
+          {
+            "municipality": "São Luís",
+            "uf": "MA"
+          }
+        ],
+        "totalValue": {
+          "amount": 46000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
-        "endDate": null,
+        "endDate": "2026-12-31",
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "6.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.8"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "7.8"
+          },
+          {
+            "topic": "invoice",
+            "clause": "7.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "7.4"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Signature date is 'São Luís/MA, Data do sistema': no date written in the text (the authorization of 19/10/2026 is of the direct contracting, not the signature). 3.1: term runs 'da data de sua assinatura até 31 de dezembro de 2026': start null (no signature date in the document), end 2026-12-31, months not stated. Place: materials are delivered at the SEMDEL seat, Rua de Nazaré 341, São Luís/MA (4.5). 7.8: 'retenções tributárias previstas na legislação aplicável'; Simples optante is not withheld if it proves the option. 7.2 invoice must highlight 'retenções tributárias cabíveis'."
     },
     {
       "id": "c13",
       "file": "data/contracts/raw/c13.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "065/2026",
+        "signatureDate": "2026-11-06",
+        "parties": [
+          {
+            "name": "Conselho Regional de Engenharia e Agronomia de Goiás – Crea-GO",
+            "taxId": "01619022000105",
+            "role": "client"
+          },
+          {
+            "name": "STILE PERFETTO EVENTOS LTDA.",
+            "taxId": "20366436000106",
+            "role": "provider"
+          }
+        ],
+        "subject": "Serviços de ambientação para a Solenidade de Entrega do Troféu Seriema – 24º Prêmio Crea de Meio Ambiente, em 27/11/2026.",
+        "serviceLocations": [
+          {
+            "municipality": "Goiânia",
+            "uf": "GO"
+          }
+        ],
+        "totalValue": {
+          "amount": 59990,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-06",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 6,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "7.1"
+          },
+          {
+            "topic": "withholding",
+            "clause": "7.12.1"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "7.13"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "7.10"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "8.6"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Closing: 'Goiânia, aos 06 dias do mês de novembro de 2026'. Term is 6 months 'contado da assinatura' (clause 4), so start = 2026-11-06; end not written. The event is held at the WTC Goiânia (Av. D, Goiânia-GO) (3.1). Only item 3 (ambientação) is contracted: R$ 59.990,00 (3.3 and 7.1). 7.12.1 'retenções tributárias previstas na legislação vigente' names no tax. 7.10 = notice on fiscal irregularity; 8.6 = keep fiscal regularity certificates during the contract."
     },
     {
       "id": "c14",
       "file": "data/contracts/raw/c14.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
-        "startDate": null,
-        "endDate": null,
-        "termMonths": null,
+        "contractNumber": "26423237",
+        "signatureDate": "2026-12-09",
+        "parties": [
+          {
+            "name": "UNIÃO, através da Justiça Federal de Primeiro Grau, Seção Judiciária do Estado da Bahia",
+            "taxId": "05442957000101",
+            "role": "client"
+          },
+          {
+            "name": "STARTECH ENGENHARIA E TECNOLOGIA LTDA. - EPP",
+            "taxId": "47940699000133",
+            "role": "provider"
+          }
+        ],
+        "subject": "Manutenção preventiva e corretiva, em caráter emergencial, dos equipamentos de ar condicionado da Subseção Judiciária de Eunápolis, sem dedicação exclusiva de mão de obra.",
+        "serviceLocations": [
+          {
+            "municipality": "Eunápolis",
+            "uf": "BA"
+          }
+        ],
+        "totalValue": {
+          "amount": 29400,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 2450,
+          "currency": "BRL"
+        },
+        "startDate": "2026-12-10",
+        "endDate": "2027-12-09",
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "Cláusula Quinta, item 2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "Cláusula Nona, item 7"
+          },
+          {
+            "topic": "tax_reform",
+            "clause": "Cláusula Oitava, item 11"
+          },
+          {
+            "topic": "tax_change_rebalance",
+            "clause": "Cláusula Oitava, item 11"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "The only number in the heading is 'CONTRATO 26423237' (the SEI document number); the dispensa is 153/2026. Used the heading number as written: the contract has no other number. E-signatures 04/12 (client) and 09/12/2026 (provider): last. Term: 12 months, 10/12/2026 to 09/12/2027 written in Cláusula Segunda. Total is the 'valor total anual' of Cláusula Quinta. Subseção Judiciária de Eunápolis is named in the object (Eunápolis/BA). Payment terms are in the TR, which is not part of this PDF: no withholding clause in the contract. Cláusula Oitava item 11 sets 90 days for the client to answer rebalancing requests caused by LC 214/2025 (art. 376 §2º): counted as tax_reform and tax_change_rebalance."
     },
     {
       "id": "c15",
       "file": "data/contracts/raw/c15.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
-        "startDate": null,
-        "endDate": null,
-        "termMonths": null,
+        "contractNumber": "442/2026",
+        "signatureDate": "2026-10-29",
+        "parties": [
+          {
+            "name": "Estado do Rio Grande do Norte, através do HOSPITAL MARIA ALICE FERNANDES",
+            "taxId": "08241754011503",
+            "role": "client"
+          },
+          {
+            "name": "APOIO - COMPLEXO DE DIAGNOSTICO LABORATORIAIS LTDA",
+            "taxId": "46018224000121",
+            "role": "provider"
+          }
+        ],
+        "subject": "Realização de exames laboratoriais de alta complexidade para os pacientes pediátricos do Hospital Pediátrico Maria Alice Fernandes, por 12 meses.",
+        "serviceLocations": [
+          {
+            "municipality": "Natal",
+            "uf": "RN"
+          }
+        ],
+        "totalValue": {
+          "amount": 249211.08,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 20767.59,
+          "currency": "BRL"
+        },
+        "startDate": "2026-11-01",
+        "endDate": "2027-10-31",
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "4.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "8.19.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "8.19.4"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "8.19.5"
+          },
+          {
+            "topic": "invoice",
+            "clause": "8.17.3"
+          },
+          {
+            "topic": "invoice",
+            "clause": "8.17.3.6"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "8.17.5"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Closing date written: 'Natal, 01 de novembro de 2026' but the e-signatures are dated 27 to 29/10/2026: the last signature (29/10) is used. Term in 3.1: '12 (meses), contados a partir de 01/11/2026 a 31/10/2027'; 1.5 says 12 months from signature (in the TR text, ignored). Values in 4.1 are 'valor total estimado' and 'valor mensal estimado'. Hospital is in Natal (sede Av. Pedro Álvares Cabral, Natal/RN); the clause on place is not explicit. 8.19.3/8.19.4: 'retenção tributária prevista na legislação aplicável', no tax named. 8.17.3.6: invoice must show retention amounts."
     },
     {
       "id": "c16",
       "file": "data/contracts/raw/c16.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "005/2026",
+        "signatureDate": "2026-11-03",
+        "parties": [
+          {
+            "name": "Estado de São Paulo, por intermédio da Secretaria dos Transportes Metropolitanos - STM",
+            "taxId": "66858689000106",
+            "role": "client"
+          },
+          {
+            "name": "Consórcio Gerenciador STMA",
+            "taxId": "69443226000163",
+            "role": "provider"
+          }
+        ],
+        "subject": "Assessoria e apoio técnico ao gerenciamento do contrato de fornecimento de 44 novos trens de passageiros para as Linhas 1-Azul, 2-Verde e 3-Vermelha do Metrô.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 27858559.04,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-03",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 70,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "price_includes_taxes",
+            "clause": "14.1"
+          },
+          {
+            "topic": "tax_change_rebalance",
+            "clause": "14.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "14.5"
+          },
+          {
+            "topic": "invoice",
+            "clause": "14.6"
+          },
+          {
+            "topic": "invoice",
+            "clause": "14.7"
+          },
+          {
+            "topic": "invoice",
+            "clause": "14.9"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1.9"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "14.2"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "The provider is the Consórcio Gerenciador STMA (CNPJ 69.443.226/0001-63), formed by Sondotécnica Engenharia de Solos S.A. (33.386.210/0001-74), TÜV Rheinland Ductor Ltda. (47.096.581/0001-70), Modera Engenharia Ltda. (28.256.567/0001-42) and a fourth member; only the consortium is listed as party. E-signatures from 16/10 to 03/11/2026 (client's last, 03/11). Vigência: 70 months from signature (2.1) so start = 2026-11-03; the execution period is 65 months from the Ordem de Serviço (not used). No place of service is stated. 14.5: client withholds taxes 'quando for a responsável tributária', none named. 14.9 deals with invoices for ISS (place of tax collection)."
     },
     {
       "id": "c17",
       "file": "data/contracts/raw/c17.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "0170/2026",
+        "signatureDate": "2026-10-14",
+        "parties": [
+          {
+            "name": "FUNDAÇÃO PARA A CONSERVAÇÃO E A PRODUÇÃO FLORESTAL DO ESTADO DE SÃO PAULO",
+            "taxId": "56825110000147",
+            "role": "client"
+          },
+          {
+            "name": "TOSHIO YAMAUTI - ME",
+            "taxId": "06233816000141",
+            "role": "provider"
+          }
+        ],
+        "subject": "Transporte fluvial e marítimo com fornecimento de embarcação e tripulação para as demandas operacionais da Fundação Florestal.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 161280,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-10-18",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.2"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "2.4"
+          },
+          {
+            "topic": "withholding",
+            "clause": "3.5"
+          },
+          {
+            "topic": "withholding",
+            "clause": "3.6"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "3.7"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1.7"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO FF Nº 0170/2026'. E-signatures 13/10 to 14/10/2026 (last 14/10). 5.1: 12 months starting 18/10/2026, end not written. The object (boat transport in protected areas) names no municipality; the provider is based in Peruíbe/SP but that is its seat. 3.5/3.6 withhold 'tributos determinada por lei' / 'percentuais estabelecidos na legislação vigente' with no tax named. 2.4 says that losing Simples Nacional status gives no right to rebalancing. 3.7 exempts Simples optantes from withholding."
     },
     {
       "id": "c18",
       "file": "data/contracts/raw/c18.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "20269717",
+        "signatureDate": "2026-10-29",
+        "parties": [
+          {
+            "name": "Município de URUARÁ, através da PREFEITURA MUNICIPAL DE URUARA",
+            "taxId": "34593541000192",
+            "role": "client"
+          },
+          {
+            "name": "E. C. G. LIMA LTDA",
+            "taxId": "38235887000170",
+            "role": "provider"
+          }
+        ],
+        "subject": "Registro de preços para eventual locação de horas-máquina (pás carregadeiras) para a Secretaria Municipal de Viação e Obras.",
+        "serviceLocations": [
+          {
+            "municipality": "Uruará",
+            "uf": "PA"
+          }
+        ],
+        "totalValue": {
+          "amount": 753080,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
-        "endDate": null,
+        "startDate": "2026-10-29",
+        "endDate": "2027-10-29",
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "8.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "4.6"
+          },
+          {
+            "topic": "withholding",
+            "clause": "8.16"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "8.17"
+          },
+          {
+            "topic": "invoice",
+            "clause": "8.8"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "8.10"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO Nº 20269717' (the only number). Closing 'URUARÁ - PA, 29 de Outubro de 2026'. 5.1: starts on signature, ends 29/10/2027; the length in months is not stated, so termMonths is null. The place is not in a clause: the machines serve the Secretaria Municipal de Viação e Obras of Uruará (seat of the client). Total is the 'valor global'/8.1. 8.16 and 4.6 say only 'retenção tributária prevista na legislação aplicável'; 8.8 f) invoice must show 'retenções tributárias cabíveis'."
     },
     {
       "id": "c19",
       "file": "data/contracts/raw/c19.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "30/2026",
+        "signatureDate": "2026-03-09",
+        "parties": [
+          {
+            "name": "MUNICÍPIO DE PORECATU/PR",
+            "taxId": "80542764000148",
+            "role": "client"
+          },
+          {
+            "name": "P.R. DE OLIVEIRA DA SILVA IMPRENSA ME",
+            "taxId": "13250061000159",
+            "role": "provider"
+          }
+        ],
+        "subject": "Serviços de publicidade institucional e de utilidade pública (anúncios) para o Município de Porecatu.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 58980,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "5.10"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "5.10.1"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "5.9"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO ADMINISTRATIVO Nº 30/2026'. The only date on the signature page is the provider's digital signature, 09/03/2026 14:00 (the client's signature carries no readable date). The pages after the contract (Diário Oficial dos Municípios, other acts of 10-11/03/2026) are not part of the contract. 2.1: 12 months counted 'da data da respectiva assinatura/emissão da ordem de serviço/ordem de fornecimento': the start is ambiguous, so null. 5.3 says payment is monthly in installments (value text cut), no monthly value read. Place of service is not stated. 5.9 asks the provider to regularize its 'situação fiscal' within 10 working days in case of default: counted as tax_regularity."
     },
     {
       "id": "c20",
       "file": "data/contracts/raw/c20.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
+        "contractNumber": "18/2025",
+        "signatureDate": "2025-11-18",
+        "parties": [
+          {
+            "name": "DEPARTAMENTO MUNICIPAL DE LIMPEZA URBANA",
+            "taxId": "88017272000145",
+            "role": "client"
+          },
+          {
+            "name": "ASSOCIAÇÃO RECICLANDO PELA VIDA",
+            "taxId": "10761714000176",
+            "role": "provider"
+          }
+        ],
+        "subject": "Triagem, classificação, beneficiamento e comercialização de resíduos sólidos recicláveis em unidade de triagem de Porto Alegre.",
+        "serviceLocations": [
+          {
+            "municipality": "Porto Alegre",
+            "uf": "RS"
+          }
+        ],
+        "totalValue": {
+          "amount": 221367.48,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 18447.29,
+          "currency": "BRL"
+        },
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "4.1.1"
+          },
+          {
+            "topic": "price_includes_taxes",
+            "clause": "4.12"
+          },
+          {
+            "topic": "withholding",
+            "clause": "4.11"
+          },
+          {
+            "topic": "invoice",
+            "clause": "4.16"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "4.16.4"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "4.7"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO 18/2025 - REGISTRO 1377'. Both e-signatures 18/11/2025. 2.1: 12 months counted from the Ordem de Início: no dates. 4.1: monthly R$ 18.447,29 and 'valor máximo total' R$ 221.367,48 (used as total). 4.11: 'retenções cabíveis na forma da legislação vigente', none named. 4.16.4: the invoice must say whether the provider is a Simples Nacional optante, or come with proof of adhesion."
     },
     {
       "id": "c21",
       "file": "data/contracts/raw/c21.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "155/2026",
+        "signatureDate": "2026-10-20",
+        "parties": [
+          {
+            "name": "DEPARTAMENTO ESTADUAL DE TRÂNSITO - DETRAN/CE",
+            "taxId": "07135668000195",
+            "role": "client"
+          },
+          {
+            "name": "EMPRESA PONTUAL RENT A CAR LTDA",
+            "taxId": "02803284000180",
+            "role": "provider"
+          }
+        ],
+        "subject": "Locação de veículos sem motorista e sem combustível, com seguro completo e manutenção, para o DETRAN/CE.",
+        "serviceLocations": [
+          {
+            "municipality": "Fortaleza",
+            "uf": "CE"
+          }
+        ],
+        "totalValue": {
+          "amount": 1479000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-10-20",
         "endDate": null,
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "7.1.1"
+          },
+          {
+            "topic": "withholding",
+            "clause": "8.2.3"
+          },
+          {
+            "topic": "withholding",
+            "clause": "8.2.3.1"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "8.2.4"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "8.1.4"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'Contrato nº 155/2026 / DETRAN/CE'. Closing 'Fortaleza, data da última assinatura eletrônica': provider signed 16/10/2026 (ICP), client 20/10/2026 (last). 4.1: one year from signature: termMonths null (stated in years: '01 (um) ano'), start = 2026-10-20, end not written. 7.1 reads 'R$ 1.479.00,00 (um milhão, quatrocentos e setenta e nove mil reais)' (typo in the dots): the words and the sum of the groups (1.194.000,00 + 285.000,00) give 1.479.000,00. 7.1.2: value is estimative. Place: contractor must keep structure in Fortaleza (5.2.5.1); vehicles may also be used in the interior of the State (not named). 8.2.3: 'retenção tributária prevista na legislação aplicável', no tax named."
     },
     {
       "id": "c22",
       "file": "data/contracts/raw/c22.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
+        "contractNumber": "20000/2026-025/00",
         "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
+        "parties": [
+          {
+            "name": "União, por intermédio do ESTADO-MAIOR DA ARMADA (EMA)",
+            "taxId": "00394502007408",
+            "role": "client"
+          },
+          {
+            "name": "ATUAL SERVIÇOS E COMUNICAÇÃO LTDA",
+            "taxId": "97528702000184",
+            "role": "provider"
+          }
+        ],
+        "subject": "Serviços contínuos de TV por assinatura, com instalação, suporte e assistência técnica, nas dependências do Estado-Maior da Armada.",
+        "serviceLocations": [
+          {
+            "municipality": "Brasília",
+            "uf": "DF"
+          }
+        ],
+        "totalValue": {
+          "amount": 32533.92,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 1355.58,
+          "currency": "BRL"
+        },
         "startDate": null,
         "endDate": null,
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.5"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Heading 'CONTRATO ADMINISTRATIVO Nº 20000/2026-025/00'. The signature block has names only: no date written anywhere. 2.1: 'dois anos' counted from the PNCP publication: months null (stated in years), no dates. Payment conditions are in the TR (clause 6.1 refers to it), so no withholding, invoice or Simples clause in the contract. 9.5: certidões of tax regularity when SICAF cannot confirm it."
     },
     {
       "id": "c23",
       "file": "data/contracts/raw/c23.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "131/2026",
+        "signatureDate": "2026-11-23",
+        "parties": [
+          {
+            "name": "MUNICÍPIO DE CASSILÂNDIA, Estado de Mato Grosso do Sul",
+            "taxId": "03342920000186",
+            "role": "client"
+          },
+          {
+            "name": "NARA CRISTINA SILVA CAMPOS",
+            "taxId": "66811273000124",
+            "role": "provider"
+          }
+        ],
+        "subject": "Serviços de buffet completo para as cerimônias de formatura da educação infantil de 2026 promovidas pela Secretaria Municipal de Educação.",
+        "serviceLocations": [
+          {
+            "municipality": "Cassilândia",
+            "uf": "MS"
+          }
+        ],
+        "totalValue": {
+          "amount": 60000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
         "startDate": null,
         "endDate": null,
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "invoice",
+            "clause": "11.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "11.6"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "11.7"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Poor text layer (OCR-like noise); read from the visible text. Closing 'Cassilândia-MS, 23 de Novembro de 2026'. Cláusula Nona 9.1 mixes the start 'na assinatura do contrato no PNCP e no Diário Oficial do Município' with 'duração de 6 (seis) meses, nos contratos do art. 106' (conditional boilerplate for continuous services; the contract is for events on 30/11 to 04/12/2026): months and dates null. Value R$ 60.000,00 (10.1 and item table). Event place: Auditório Pastor Daniel Fernandes da Cunha, Rua Sebastião Leal 600, Cassilândia/MS. No price-includes-taxes, withholding or Simples clause was found; 8.6 only makes the provider responsible for taxes and charges. 11.2: the invoice must show address, CNPJ, empenho, bank data and object."
     },
     {
       "id": "c24",
       "file": "data/contracts/raw/c24.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "124/2026",
+        "signatureDate": "2026-10-15",
+        "parties": [
+          {
+            "name": "MUNICÍPIO DE PALMELO, Estado de Goiás",
+            "taxId": "01181239000178",
+            "role": "client"
+          },
+          {
+            "name": "SISTEMA DE COMUNICAÇÃO 102,3 LTDA",
+            "taxId": "11692592000176",
+            "role": "provider"
+          }
+        ],
+        "subject": "Divulgação institucional em emissora de radiodifusão sonora, por inserções de interesse da Administração Municipal de Palmelo.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 49920,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-10-15",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "2.4"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Closing 'Palmelo, Estado de Goiás, 15 de outubro de 2026'. 6.1: 12 months from signature, so start = 2026-10-15; end not written. The place where the radio spots are aired is not stated. Short contract: only 2.4 (price includes tributos) deals with taxes; 2.2 requires a Nota Fiscal for payment but sets no invoice requirements."
     },
     {
       "id": "c25",
       "file": "data/contracts/raw/c25.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
         "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "signatureDate": "2026-11-18",
+        "parties": [
+          {
+            "name": "MUNICIPIO DE GOVERNADOR VALADARES",
+            "taxId": "20622890000180",
+            "role": "client"
+          },
+          {
+            "name": "EMPRESA BRASILEIRA DE CORREIOS E TELÉGRAFOS",
+            "taxId": "34028316001509",
+            "role": "provider"
+          }
+        ],
+        "subject": "Contratação de produtos e serviços dos Correios por meio de Pacote de Serviços, mediante adesão ao Termo de Condições Comerciais.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 1320000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-18",
         "endDate": null,
         "termMonths": null,
-        "withholdings": [],
-        "taxClauses": []
+        "withholdings": [
+          {
+            "tax": "IRRF",
+            "rate": null
+          }
+        ],
+        "taxClauses": [
+          {
+            "topic": "withholding",
+            "clause": "6.13"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Scanned; read from the page images (the CNPJ of the Correios, 34.028.316/0015-09, is only visible in the image). The heading ('CONTRATO MÚLTIPLO DE PRESTAÇÃO DE SERVIÇOS E VENDA DE PRODUTOS') carries no contract number (Processo nº 148/2026 is the process), so contractNumber null. Both SEI signatures are 18/11/2026. 7.1: 'cinco anos a partir da data de sua assinatura': start = signature date, months null (stated in years). 10.1 gives the estimated value of the budget resources, R$ 1.320.000,00, as the only value stated (prices are those of the Correios' tables). 6.13 (IN 119/2000 and IN/SRF 459/2004): the paying source must send the Correios proof of income tax withheld, so IRRF is withheld, without a rate. 13.2/13.3 allocate tax liability between the parties: not counted. Municipality of Governador Valadares is the client; the Correios are the contratada."
     },
     {
       "id": "c26",
       "file": "data/contracts/raw/c26.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "129/2026",
+        "signatureDate": "2026-10-23",
+        "parties": [
+          {
+            "name": "MUNICÍPIO DE CACHOEIRINHA/PE",
+            "taxId": "10091619000102",
+            "role": "client"
+          },
+          {
+            "name": "CONVENCE SOLUCOES LTDA",
+            "taxId": "23624435000102",
+            "role": "provider"
+          }
+        ],
+        "subject": "Assessoria e consultoria técnica em convênios e instrumentos congêneres, na área financeira, para a Secretaria Municipal de Planejamento e Gestão.",
         "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
-        "startDate": null,
+        "totalValue": {
+          "amount": 66000,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 5500,
+          "currency": "BRL"
+        },
+        "startDate": "2026-10-23",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 12,
         "withholdings": [],
         "taxClauses": []
       },
-      "notes": ""
+      "notes": "Scanned; read from the page images. The number is handwritten in the heading: 'Contrato PMC nº 129 /2026'. The only dated signature is the provider's gov.br stamp, 23/10/2026 16:20 (the client signed by hand, undated), so 23/10/2026 is used; the handwritten closing 'Cachoeirinha/PE, 26 de 10 de 2026' is not. Cláusula Terceira §1: 12 months from signature, so start = 2026-10-23, end not written. Cláusula Quarta §1: R$ 66.000,00 in 12 monthly installments of R$ 5.500,00. The contract has no clause on taxes (no price-includes-taxes, withholding, Simples, invoice requirements or tax regularity), so taxClauses is empty. No place of service stated."
     },
     {
       "id": "c27",
       "file": "data/contracts/raw/c27.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
-        "serviceLocations": [],
-        "totalValue": null,
+        "contractNumber": "765741/2026-040/00",
+        "signatureDate": "2026-12-01",
+        "parties": [
+          {
+            "name": "União, por intermédio do LABORATÓRIO FARMACÊUTICO DA MARINHA",
+            "taxId": "11376952000120",
+            "role": "client"
+          },
+          {
+            "name": "RADIADORES REVELLES - PECAS E SERVICOS LTDA",
+            "taxId": "72400401000140",
+            "role": "provider"
+          }
+        ],
+        "subject": "Manutenção corretiva de um grupo diesel gerador de emergência de 450 kVA e manutenção preventiva de dois geradores (450 kVA e 260 kVA).",
+        "serviceLocations": [
+          {
+            "municipality": "Rio de Janeiro",
+            "uf": "RJ"
+          }
+        ],
+        "totalValue": {
+          "amount": 36029.9996,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-12-01",
         "endDate": null,
         "termMonths": null,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.5"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.5.2"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Scanned/image text; read from the page images. Page 1 shows 'Contrato 40/2026' (system label) and the body 'CONTRATO ADMINISTRATIVO Nº 765741/2026-040/00': the body number is used. Signatures: provider 26/11/2026, witnesses 26/11 and 27/11, authority (institutional digital signature) 01/12/2026 22:35 (last). Two terms: item 1 is 12 months, 01/12/2026 to 01/12/2027 (2.1); items 2 and 3 are 24 months, 01/12/2026 to 01/12/2028 (2.3). Since the contract states two end dates, endDate and termMonths are null and only the common start (01/12/2026) is given. 5.1 total reads 'R$ 36.029,9996' (words: trinta e seis mil e vinte e nove reais e noventa e nove centavos); the 4-decimal figure as written is used. The unit served is the Laboratório Farmacêutico da Marinha (Av. Dom Hélder Câmara 315, Rio de Janeiro/RJ); the contract has no clause on place of execution. Payment terms are in the TR (6.1), so no withholding or invoice clause."
     },
     {
       "id": "c28",
       "file": "data/contracts/raw/c28.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "133/SEPOL/2026",
+        "signatureDate": "2026-12-02",
+        "parties": [
+          {
+            "name": "Estado do Rio de Janeiro, por intermédio da Secretaria de Estado de Polícia Civil",
+            "taxId": "32855236000104",
+            "role": "client"
+          },
+          {
+            "name": "FXX SEGURANCA E TRANSPORTE DE VALORES LTDA",
+            "taxId": "02060306000169",
+            "role": "provider"
+          }
+        ],
+        "subject": "Prestação de serviços de vigilância patrimonial armada, com dedicação exclusiva de mão de obra, em 4 postos (2 diurnos e 2 noturnos, escala 12x36).",
         "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
+        "totalValue": {
+          "amount": 1497526.8,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 49917.56,
+          "currency": "BRL"
+        },
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 30,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "withholding",
+            "clause": "6.7"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "6.7.2"
+          },
+          {
+            "topic": "invoice",
+            "clause": "6.9"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1.7.1"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Scanned; read from page images. The provider's digital signatures, dated 02/12/2026, are the only dated signatures (the Secretary signed by hand, undated), so 02/12/2026 is used; the handwritten closing 'Rio de Janeiro, 07 de dezembro de 2026' is not. Term (2.1) is 30 months counted from PNCP publication, so no dates. Total and monthly (5.1) are estimates (30 installments). Withholding clause 6.7 is generic ('retenção tributária prevista na legislação aplicável'), so withholdings is empty. Places of execution are in the TR (item 3.1.2), not in the contract, so serviceLocations is empty."
     },
     {
       "id": "c29",
       "file": "data/contracts/raw/c29.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "0058/2026",
+        "signatureDate": "2026-10-07",
+        "parties": [
+          {
+            "name": "Governo do Estado da Paraíba, por intermédio da Polícia Militar do Estado da Paraíba - PMPB",
+            "taxId": "08907776000100",
+            "role": "client"
+          },
+          {
+            "name": "CLÍNICA VETERINÁRIA QUATRO PATAS LTDA",
+            "taxId": "34537160000196",
+            "role": "provider"
+          }
+        ],
+        "subject": "Contratação de clínica veterinária para prestação de serviços de atendimento médico-veterinário mensal, conforme o Termo de Referência.",
         "serviceLocations": [],
-        "totalValue": null,
-        "monthlyValue": null,
+        "totalValue": {
+          "amount": 650164.2,
+          "currency": "BRL"
+        },
+        "monthlyValue": {
+          "amount": 10836.07,
+          "currency": "BRL"
+        },
         "startDate": null,
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 60,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.8"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Scanned (CamScanner); read from page images and OCR. Signed in 'Cabedelo-PB, na data da assinatura eletrônica': digital signatures 07/10/2026 (10:56 and 11:27), so 2026-10-07. Term (2.1) is 60 months from PNCP publication, so no dates. Total and monthly (5.1) are estimates. Payment terms are in the TR (6.1), so no withholding or invoice clause. The contract does not say where the services are performed, so serviceLocations is empty. Tax_regularity 9.8 requires SICAF/SIREF-PB or the tax certificates (federal, state/municipal) with the invoice."
     },
     {
       "id": "c30",
       "file": "data/contracts/raw/c30.pdf",
-      "status": "todo",
+      "status": "done",
       "expected": {
-        "contractNumber": null,
-        "signatureDate": null,
-        "parties": [],
-        "subject": "",
+        "contractNumber": "168/2026",
+        "signatureDate": "2026-11-10",
+        "parties": [
+          {
+            "name": "Estado de São Paulo, por meio da Secretaria da Administração Penitenciária, Coordenadoria de Execução Penal da Região Noroeste, por intermédio do Complexo Penal de Álvaro de Carvalho",
+            "taxId": "96291141005491",
+            "role": "client"
+          },
+          {
+            "name": "KELLEN APARECIDA BARRO MARTINS DE OLIVEIRA",
+            "taxId": "20230867000140",
+            "role": "provider"
+          }
+        ],
+        "subject": "Prestação de serviços de dedetização, desinsetização e desratização.",
         "serviceLocations": [],
-        "totalValue": null,
+        "totalValue": {
+          "amount": 45000,
+          "currency": "BRL"
+        },
         "monthlyValue": null,
-        "startDate": null,
+        "startDate": "2026-11-10",
         "endDate": null,
-        "termMonths": null,
+        "termMonths": 30,
         "withholdings": [],
-        "taxClauses": []
+        "taxClauses": [
+          {
+            "topic": "price_includes_taxes",
+            "clause": "5.2"
+          },
+          {
+            "topic": "simples_nacional",
+            "clause": "5.4"
+          },
+          {
+            "topic": "tax_regularity",
+            "clause": "9.1.7"
+          }
+        ]
       },
-      "notes": ""
+      "notes": "Scanned/image PDF (Compras.gov.br export); read from page images. Signed electronically 10/11/2026 (15:14, 15:19, 15:22:44); the last is the signature date. Term (2.1) is 30 months from the date of the last digital signature, so startDate = 2026-11-10. 2.1.1 gives a 12-month initial term with a no-penalty termination right, not the term. Price 5.1 is R$ 45.000,00 (15 applications at R$ 3.000,00). Provider is an individual entrepreneur with CNPJ 20.230.867/0001-40 (and CPF 338.371.858-18 as owner); the CNPJ is used. Where the service is performed is not stated beyond the Complexo Penal's seat (Álvaro de Carvalho/SP), so serviceLocations is empty. No withholding or invoice clause (payment is in the TR, 6.1)."
     }
   ]
 }

@@ -12,3 +12,6 @@ logs
 
 # Contract PDFs are downloaded from PNCP by `npm run contracts -- fetch` (about 65 MB); sources.json holds their SHA-256
 data/contracts/raw/
+
+# Text read from those PDFs by `npm run contracts -- text` (OCR included)
+data/contracts/text/
