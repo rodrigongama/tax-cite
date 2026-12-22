@@ -4,10 +4,12 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AnswerModule } from './answer/answer.module.js';
+import { HealthController } from './health.controller.js';
 import { AppService } from './app.service.js';
 import { DbModule } from './db/db.module.js';
 import { parseThrottle } from './http-config.js';
 import { LlmModule } from './llm/llm.module.js';
+import { StorageModule } from './storage/storage.module.js';
 import { RetrievalModule } from './retrieval/retrieval.module.js';
 
 @Module({
@@ -22,11 +24,12 @@ import { RetrievalModule } from './retrieval/retrieval.module.js';
       },
     }),
     DbModule,
+    StorageModule,
     LlmModule,
     RetrievalModule,
     AnswerModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
