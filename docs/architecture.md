@@ -8,7 +8,6 @@ flowchart TB
     direction LR
     A1["planalto.gov.br<br/>CTN, LC 214/2025, LC 227/2026"] --> A2["data/raw/*.html<br/>saved as downloaded"]
     A2 --> A3["data/sources.json<br/>URL, date, SHA-256, encoding"]
-    A3 --> A4["scripts/verify-sources.mjs<br/>file unchanged?"]
   end
 
   subgraph S2["2 · Ingestion: npm run ingest (src/ingestion/)"]
@@ -47,11 +46,11 @@ flowchart TB
 
   subgraph S5["Measuring: npm run eval:retrieval · eval:answer"]
     direction LR
-    EV1["evals/retrieval/questions.json<br/>118 questions + answer key"] --> EV2["logs/*.json"]
+    EV1["evals/retrieval/questions.json<br/>100 questions + answer key"] --> EV2["logs/*.json"]
     EV3["evals/answer/negatives.json<br/>15 must refuse, report or ask"] --> EV2
   end
 
-  A4 --> B1
+  A3 --> B1
   B5 --> C1
   C3 --> R4
   B5 --> R2

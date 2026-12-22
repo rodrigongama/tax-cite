@@ -7,11 +7,9 @@ import {
 } from 'ai';
 import type { Price } from './llm-gateway.js';
 
-/** Fixed for now. The free list changes: openrouter.ai/models?variant=free */
+/** Fixed for now. */
 const OPENROUTER_MODELS = {
   'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
-  'gemma-4-31b': 'google/gemma-4-31b-it:free',
-  'nemotron-3-ultra': 'nvidia/nemotron-3-ultra-550b-a55b:free',
   // Answer-eval comparison (day 14): a frontier model and a cheap one from another family.
   'claude-sonnet-5.5': 'anthropic/claude-sonnet-5.5',
   'gpt-5.6-luna': 'openai/gpt-5.6-luna',
@@ -91,5 +89,5 @@ export function createModels(
   return models;
 }
 
-/** Price per 1M tokens for models that do not report their cost. Local and free models: zero. */
+/** Price per 1M tokens for models that do not report their cost. Local models: zero. */
 export const PRICES: Record<string, Price> = {};

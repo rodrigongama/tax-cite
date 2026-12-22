@@ -166,9 +166,9 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 
 ## Built with
 
-NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the extraction and faithfulness evals · Vitest, supertest and oxlint · React, Vite and Tailwind for the UI.
+NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the faithfulness eval · Vitest, supertest and oxlint · React, Vite and Tailwind for the UI.
 
-`npm test` runs 221 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
+`npm test` runs 182 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
 
 ```
 src/llm/         gateway: providers, structured output, call log
@@ -179,7 +179,7 @@ src/answer/      AnswerService, prompt, schema, checks, answer and faithfulness 
 src/db/          Drizzle schema
 src/storage/     Neon Object Storage client
 web/             Vite + React UI
-evals/           extraction, retrieval, answer, faithfulness
+evals/           retrieval, answer, faithfulness
 docs/            architecture, tables, question flow
 data/            raw legislation and sources.json (URL, date, SHA-256)
 drizzle/         migrations
@@ -219,12 +219,9 @@ npm run start:dev    # http://localhost:3000
 | `npm run eval:retrieval`             | recall@5 and MRR on 100 questions                                                      |
 | `npm run eval:answer`                | Full pipeline on 100 questions and 15 negatives (calls the model)                      |
 | `npm run eval:faithfulness`          | Judges the newest answer-eval log claim by claim (promptfoo)                           |
-| `npm run eval:extraction`            | Contract extraction eval (30 cases, promptfoo)                                         |
-| `npm run eval:structured`            | Measures which models return valid structured output                                   |
 | `npm run db:up` / `db:down`          | Starts and stops the local database                                                    |
 | `npm run db:generate` / `db:migrate` | Creates and applies Drizzle migrations                                                 |
 | `npm run smoke:storage`              | Round trip against Neon Object Storage: upload, download, presigned URL, delete        |
-| `scripts/with-local-db.sh <command>` | Runs a command against the local Docker database, ignoring any Neon `DATABASE_URL`     |
 
 The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed. A variable already set in the environment wins over `.env`.
 
@@ -243,17 +240,17 @@ For a deployed UI set `VITE_API_URL` at build time (see `web/.env.example`) and 
 
 ## API
 
-| Route                                                        | Does                                                                                                        |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `POST /answer`                                               | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
-| `POST /answer/stream`                                        | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
-| `GET /health`                                                | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
+| Route                 | Does                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `POST /answer`        | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
+| `POST /answer/stream` | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
+| `GET /health`         | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
 
 Every route shares the per-IP rate limit (429 with `Retry-After`). `/answer` answers 400 for an invalid question and 502 when the provider fails; `/answer/stream` answers 400 before it starts, and reports a failure after that as an `error` event.
 
 ## Deployment and operations
 
-- **Database.** `DATABASE_URL` points to any Postgres with pgvector; on Neon it is the pooled connection. `DATABASE_URL_UNPOOLED`, when set, is used by `npm run db:migrate` (`drizzle.config.ts`). To run the evals against the local Docker database while `.env` points to Neon, use `scripts/with-local-db.sh npm run eval:retrieval`.
+- **Database.** `DATABASE_URL` points to any Postgres with pgvector; on Neon it is the pooled connection. `DATABASE_URL_UNPOOLED`, when set, is used by `npm run db:migrate` (`drizzle.config.ts`). To run the evals against the local Docker database while `.env` points to Neon, set `DATABASE_URL` in `.env` to the local one (the default in `.env.example`); a value already in the environment wins over `.env`, so `DATABASE_URL=postgresql://taxcite:taxcite@localhost:5432/taxcite npm run eval:retrieval` also works for one run.
 - **Object storage.** `src/storage/` wraps Neon Object Storage (S3-compatible, private bucket `uploads`, declared in `neon.ts`; credentials in the `AWS_*` variables that `neon deploy` writes to `.env`). It is wired to `/health` and to `npm run smoke:storage`. The answer flow does not store anything yet.
 - **Public API.** The key to the models is the asset to protect: set a spending limit on the OpenRouter key before exposing the API, set `CORS_ORIGIN` to the UI's address, keep the rate limit (`THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`) and set `TRUST_PROXY=1` behind a proxy so the limit sees the real IP.
 - **UI.** A static site (`web/`): `VITE_API_URL` is read at build time, so it is set before `npm run build`, and its address goes to `CORS_ORIGIN` on the API.
@@ -280,28 +277,14 @@ A single layer between the app and the model providers (`src/llm/`). The rest of
 - `LlmGateway.generate(model, prompt)` returns `{ text, record }`.
 - `LlmGateway.compare(prompt)` calls every configured model with the same prompt; one failure does not affect the others.
 - `LlmGateway.generateStructured(model, prompt, schema)` asks for an object that matches a Zod schema and returns `{ data, attempts, record }`. If the response does not validate, it retries (up to 3 attempts), sending the previous answer and the error back to the model. A truncated (`length`) or blocked (`content-filter`) response is not retried and becomes a `StructuredOutputError` with `reason` `truncated` or `refused`; when attempts run out, `invalid`. Network errors and timeouts propagate. Options: `maxAttempts`, `reasoning` (reasoning level, sent as `reasoning_effort`) and `routing` (OpenRouter provider routing for that call only). Errors live in `src/llm/errors.ts`; `errorMessage` includes the status and body when a provider fails (for example a 429).
-- Example schema: `src/llm/contract-clause.ts` (parties, subject, monthly value, dates and withheld taxes of a contract; missing fields are `null`).
 - Every call is appended to `logs/llm-calls.jsonl` (or `LLM_LOG_FILE`): `timestamp`, `model`, `status`, `ms`, `promptChars`, `inputTokens`, `outputTokens`, `reasoningTokens`, `cost`, `error`, `provider` (who served it on OpenRouter) and, for structured output, `attempt` and `reasoning`. The prompt text is not stored, only its length. If writing the log fails, the response is still returned.
 - Each call has a 60-second timeout.
 - Cost: the value reported by the provider (OpenRouter returns `cost`); otherwise the `PRICES` table in `src/llm/models.ts`; otherwise zero.
-- Models are defined in `src/llm/models.ts`. With `OPENROUTER_API_KEY` set: `deepseek-v4-flash` (paid, very cheap), `gemma-4-31b` and `nemotron-3-ultra` (free, subject to shared rate limits). Without the key, only `qwen3-8b-local` (`qwen3:8b` on a running local Ollama).
-
-## Evals
-
-`evals/extraction/cases.json` holds 30 sample contracts (never real ones) with hand-written ground truth, including cases where the correct answer is `null` and 10 hard cases. `src/llm/extraction-score.ts` compares the output with the ground truth field by field (parties, roles, monthly value, dates and taxes; the contract subject is not scored). promptfoo runs the cases against DeepInfra only, with no fallback (`evals/promptfooconfig.yaml`).
-
-```bash
-npm run eval:extraction
-npx promptfoo@latest view   # results at http://localhost:15500
-```
-
-The `file://` paths in the YAML are relative to `evals/`. The provider (`evals/extraction/provider.mjs`) uses the code compiled to `dist/`, so the script builds first.
-
-`npm run eval:structured [-- runs [model]]` runs the same extraction (on a sample contract, never a real one) several times per model and counts valid outputs and first-attempt successes. It is used to find which free models support structured output.
+- Models are defined in `src/llm/models.ts`. With `OPENROUTER_API_KEY` set: `deepseek-v4-flash` (answers; paid, very cheap), and `claude-sonnet-5.5` and `gpt-5.6-luna` (answer comparisons and faithfulness judges). Without the key, only `qwen3-8b-local` (`qwen3:8b` on a running local Ollama).
 
 ## Data
 
-`data/` holds the official legislation used as the corpus, as downloaded from planalto.gov.br: the National Tax Code (Lei 5.172/1966), LC 214/2025 (IBS, CBS and IS) and LC 227/2026. `data/sources.json` records the URL, download date and SHA-256 of each file, and `data/NOTES.md` describes the quirks of the raw HTML that ingestion has to handle. Verify integrity with `node scripts/verify-sources.mjs`.
+`data/` holds the official legislation used as the corpus, as downloaded from planalto.gov.br: the National Tax Code (Lei 5.172/1966), LC 214/2025 (IBS, CBS and IS) and LC 227/2026. `data/sources.json` records the URL, download date and SHA-256 of each file, and `data/NOTES.md` describes the quirks of the raw HTML that ingestion has to handle. `npm run ingest` checks each file against that SHA-256 and fails if one differs.
 
 ## Database
 
@@ -354,7 +337,7 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 ## Design decisions
 
 - **One gateway for all model calls**, so cost, latency and failures are recorded in one place and providers can be swapped without touching callers.
-- **Provider routing for `deepseek-v4-flash`:** only DeepInfra and CoreWeave, in that order, requiring support for the parameters sent (`DEEPSEEK_ROUTING`). Wafer is excluded: in the extraction eval it did not receive the schema in the prompt and passed 2 of 20 cases (DeepInfra: 20 of 20).
+- **Provider routing for `deepseek-v4-flash`:** only DeepInfra and CoreWeave, in that order, requiring support for the parameters sent (`DEEPSEEK_ROUTING`). Wafer is excluded: in an early structured-output test it did not receive the schema in the prompt and passed 2 of 20 cases (DeepInfra: 20 of 20).
 - **Embedding model:** `baai/bge-m3` through OpenRouter (1024 dimensions, 8.2K-token context, US$ 0.01 per million tokens). It is multilingual, so it covers Portuguese legal text, and its weights are open, so it can also run locally. `qwen/qwen3-embedding-8b` and `openai/text-embedding-3-small` are the first candidates to compare in the retrieval eval; a model with a different native size needs its own column or an adjustable output size.
 - **Cited provisions are looked up, not searched.** When a question cites a provision ("art. 173 do CTN", "art. 11, § 9º, da LC 214"), a regex reads the citation and the provision is fetched by its key and put first; semantic search still runs and fills the rest (`routed`, the default method). Why a regex and not an LLM to classify the question:
   - It is free, deterministic and testable: there is a unit test per citation format.
@@ -370,7 +353,7 @@ The public API is limited to protect the OpenRouter key: `POST /answer` is rate 
 ## Roadmap
 
 1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
-2. Structured contract extraction (eval done; not part of the answer flow)
+2. Structured contract extraction (not started; the gateway already returns validated structured output)
 3. MCP server
 4. Analysis agent that drafts a preliminary opinion with sources, with human approval
 5. Observability (Langfuse), more questions in the negatives set (false premises)

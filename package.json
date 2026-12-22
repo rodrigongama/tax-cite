@@ -14,8 +14,6 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "eval:structured": "nest build && node --env-file-if-exists=.env dist/llm/structured-output-eval.js",
-    "eval:extraction": "nest build && npx promptfoo@latest eval -c evals/promptfooconfig.yaml",
     "eval:faithfulness": "nest build && npx promptfoo@latest eval -c evals/faithfulness.yaml",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",

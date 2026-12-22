@@ -16,8 +16,6 @@ describe('createModels', () => {
   it('uses the OpenRouter models when the key is set', () => {
     expect(modelIds({ OPENROUTER_API_KEY: 'key' })).toEqual({
       'deepseek-v4-flash': 'deepseek/deepseek-v4-flash-0731',
-      'gemma-4-31b': 'google/gemma-4-31b-it:free',
-      'nemotron-3-ultra': 'nvidia/nemotron-3-ultra-550b-a55b:free',
       'claude-sonnet-5.5': 'anthropic/claude-sonnet-5.5',
       'gpt-5.6-luna': 'openai/gpt-5.6-luna',
     });
@@ -75,7 +73,7 @@ describe('DeepSeek routing', () => {
     expect(bodies[0].response_format).toMatchObject({ type: 'json_schema' });
   });
 
-  it('does not add routing to the other models', async () => {
+  it("does not add DeepSeek's routing to the other models", async () => {
     const bodies: Array<Record<string, unknown>> = [];
     vi.stubGlobal(
       'fetch',
@@ -97,10 +95,12 @@ describe('DeepSeek routing', () => {
       }),
     );
 
-    const model = createModels({ OPENROUTER_API_KEY: 'key' })['gemma-4-31b'];
+    const model = createModels({ OPENROUTER_API_KEY: 'key' })[
+      'claude-sonnet-5.5'
+    ];
     await generateText({ model, prompt: 'hi' });
 
-    expect(bodies[0].provider).toBeUndefined();
+    expect(bodies[0].provider).toEqual({ require_parameters: true });
   });
 
   it('sends per-call routing and reasoning effort in the request', async () => {
