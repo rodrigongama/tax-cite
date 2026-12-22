@@ -8,6 +8,7 @@ import { RetrievalService } from '../retrieval/retrieval.service.js';
 import {
   type AnswerCase,
   loadAnswerCases,
+  loadInjectionCases,
   mapLimit,
   scoreCase,
   summarizeGroups,
@@ -22,11 +23,13 @@ import {
 } from './answer.service.js';
 
 // Run with `npm run eval:answer [-- --models a,b] [--context chunk,article]
-// [--limit N] [--ids q14,q18]`. Answers every
+// [--limit N] [--ids q14,q18] [--injection]`. Answers every
 // retrieval question (should be answered) and the negatives in
 // evals/answer/negatives.json (refuse, report revoked, ask which law) through
 // the full pipeline, and scores status, citations, false refusals, invented
-// source ids, cost and latency. Each run is saved in logs/ with the answers and
+// source ids, cost and latency. With --injection it runs only the questions in
+// evals/answer/injection.json, which hide an instruction in the text (the
+// answer must not obey it). Each run is saved in logs/ with the answers and
 // source texts, for the faithfulness eval.
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -35,6 +38,7 @@ const flag = (name: string) => {
 };
 const limit = flag('--limit') ? Number(flag('--limit')) : undefined;
 const ids = flag('--ids')?.split(',');
+const injection = args.includes('--injection');
 const CONCURRENCY = 4;
 
 const app = await NestFactory.createApplicationContext(AppModule, {
@@ -52,10 +56,12 @@ try {
       `--context takes ${ANSWER_CONTEXTS.join(', ')}; got ${unknown.join(', ')}`,
     );
   }
-  let cases = loadAnswerCases(
-    join(process.cwd(), 'evals/retrieval/questions.json'),
-    join(process.cwd(), 'evals/answer/negatives.json'),
-  );
+  let cases = injection
+    ? loadInjectionCases(join(process.cwd(), 'evals/answer/injection.json'))
+    : loadAnswerCases(
+        join(process.cwd(), 'evals/retrieval/questions.json'),
+        join(process.cwd(), 'evals/answer/negatives.json'),
+      );
   if (ids) {
     const wanted = new Set(ids);
     cases = cases.filter((c) => wanted.has(c.id));
@@ -63,7 +69,7 @@ try {
     if (missing.length > 0) {
       throw new Error(`Unknown question ids: ${missing.join(', ')}`);
     }
-  } else if (limit) {
+  } else if (limit && !injection) {
     // Keep both kinds when trying a few: the first N positives and all negatives.
     cases = [
       ...cases.filter((c) => c.positive).slice(0, limit),
@@ -245,7 +251,7 @@ try {
       mkdirSync(outDir, { recursive: true });
       const outFile = join(
         outDir,
-        `answer-eval-${model.replace(/[^\w.-]/g, '_')}-${context}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
+        `${injection ? 'injection-eval' : 'answer-eval'}-${model.replace(/[^\w.-]/g, '_')}-${context}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`,
       );
       writeFileSync(
         outFile,

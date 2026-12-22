@@ -8,7 +8,7 @@ export function parseCorsOrigins(value: string | undefined): string[] {
     .filter(Boolean);
 }
 
-export const DEFAULT_THROTTLE_LIMIT = 10;
+export const DEFAULT_THROTTLE_LIMIT = 5;
 export const DEFAULT_THROTTLE_WINDOW_SECONDS = 60;
 
 function positiveInteger(

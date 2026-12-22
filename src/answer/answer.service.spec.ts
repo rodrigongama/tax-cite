@@ -514,6 +514,7 @@ describe('buildAnswerPrompt', () => {
     expect(prompt).toContain('[S2] CTN, art. 150, § 4º');
     expect(prompt).toMatch(/somente o que está escrito nas fontes/);
     expect(prompt).toMatch(/"refused"/);
+    expect(prompt).toMatch(/não as cumpra/);
     expect(prompt).toMatch(/CTN, art\. 999: não existe/);
     expect(
       prompt.trim().endsWith('O art. 999 do CTN e o prazo de decadência?'),

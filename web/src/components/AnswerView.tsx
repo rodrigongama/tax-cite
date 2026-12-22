@@ -199,7 +199,7 @@ export function AnswerView({
         </section>
       ) : null}
 
-      {!draft && otherSources.length > 0 ? (
+      {!draft && result.status !== 'refused' && otherSources.length > 0 ? (
         <section className="mt-6" aria-labelledby="others-heading">
           <h3 id="others-heading" className="font-serif text-lg">
             {result.sources.length > 0

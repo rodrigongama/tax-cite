@@ -19,8 +19,8 @@ describe('parseCorsOrigins', () => {
 });
 
 describe('parseThrottle', () => {
-  it('defaults to 10 requests per minute', () => {
-    expect(parseThrottle({})).toEqual({ limit: 10, ttl: 60_000 });
+  it('defaults to 5 requests per minute', () => {
+    expect(parseThrottle({})).toEqual({ limit: 5, ttl: 60_000 });
   });
 
   it('reads the limit and the window in seconds', () => {

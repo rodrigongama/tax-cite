@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnswerView } from './components/AnswerView';
 import { QuestionForm } from './components/QuestionForm';
+import { ScopeBadges } from './components/ScopeBadges';
 import { SourcePanel } from './components/SourcePanel';
 import { ApiError, askQuestionStream } from './lib/api';
 import type { AnswerResult, AnswerSource } from './types';
@@ -83,26 +84,50 @@ export function App() {
     }
   }
 
+  // Start screen: one centred column. Once a question is asked, the answer
+  // and the source panel share the wider grid. The tree stays the same, so
+  // the form is never remounted and keeps focus.
+  const idle = !loading && !draft && !result && !error;
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:py-12">
-      <header className="max-w-2xl">
-        <h1 className="font-serif text-4xl font-medium tracking-tight">
+    <div
+      className={`mx-auto px-5 sm:px-8 ${
+        idle ? 'max-w-3xl pt-16 pb-20 sm:pt-24' : 'max-w-6xl py-8 lg:py-12'
+      }`}
+    >
+      <header className={idle ? 'text-center' : 'max-w-2xl'}>
+        <h1
+          className={`font-serif font-medium tracking-tight text-ink ${
+            idle ? 'text-5xl sm:text-6xl' : 'text-3xl'
+          }`}
+        >
           TaxCite
         </h1>
-        <p className="mt-2 font-serif text-lg text-ink-soft">
-          Perguntas sobre a reforma tributária (LC 214/2025 e LC 227/2026) e o
-          CTN, respondidas com o artigo citado. Sem base nas fontes, a resposta
-          é uma recusa.
+        <p
+          className={`mt-3 text-ink-soft ${
+            idle ? 'mx-auto max-w-xl text-base sm:text-lg' : 'text-[0.9375rem]'
+          }`}
+        >
+          Pesquisa sobre a reforma tributária e o Código Tributário Nacional,
+          com cada resposta apoiada no dispositivo legal citado.
         </p>
+        <ScopeBadges centered={idle} />
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-14">
+      <div
+        className={
+          idle
+            ? 'mt-8'
+            : 'mt-8 grid gap-10 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-14'
+        }
+      >
         <main>
           <QuestionForm
             loading={loading}
             value={text}
             onChange={setText}
             onSubmit={ask}
+            showExamples={idle}
           />
 
           <div className="mt-10" aria-live="polite" aria-busy={loading}>

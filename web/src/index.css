@@ -1,18 +1,23 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/newsreader';
-@import '@fontsource/ibm-plex-sans/400.css';
-@import '@fontsource/ibm-plex-sans/500.css';
-@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource-variable/inter';
 
 @theme {
   --font-serif: 'Newsreader Variable', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
 
-  --color-paper: #f3f4f1;
-  --color-sheet: #fbfbf9;
-  --color-ink: #18202b;
-  --color-ink-soft: #4a5565;
-  --color-rule: #ccd1d6;
+  /* Warm off-white page, white surfaces: easy on the eyes in long sessions. */
+  --color-paper: #f9f9f8;
+  --color-sheet: #ffffff;
+  /* Text. ink-soft is 7.5:1 on white, ink-faint 4.8:1 (both pass WCAG AA). */
+  --color-ink: #0f172a;
+  --color-ink-soft: #4b5563;
+  --color-ink-faint: #6b7280;
+  --color-rule: #e5e7eb;
+  --color-rule-strong: #cbd5e1;
+  /* Primary action: legal navy, not hyperlink blue. */
+  --color-action: #1e293b;
+  --color-action-hover: #0f172a;
   --color-marker: #f5d547;
   --color-link: #234e7d;
   --color-alert: #8e2b2b;
@@ -22,20 +27,32 @@ html {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   min-height: 100vh;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-link);
-  outline-offset: 2px;
+/* In a layer, so utilities such as outline-none can override them. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  /* Tailwind v4 no longer gives buttons a pointer cursor. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
     transition: none !important;
+    animation: none !important;
   }
 }
