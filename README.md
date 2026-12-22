@@ -47,6 +47,19 @@ npm run start:dev    # http://localhost:3000
 
 The port can be changed with the `PORT` variable. Variables from `.env` (such as `OPENROUTER_API_KEY`) are loaded by `@nestjs/config`; `.env` is never committed.
 
+## Web UI
+
+`web/` is a separate Vite + React + TypeScript + Tailwind project (a static site; it shares nothing with the Nest build). One screen: ask a question, read the answer with its `[S1]` markers, and click a marker to read the text of the provision the model was given. The sources appear as soon as they are read and the text is written as it streams. It also shows refusals, clarifying questions (pick the norm) and the review note.
+
+```bash
+cd web && npm install
+npm run dev     # http://localhost:5173, proxies /answer to localhost:3000 (run `npm run start:dev` in the root)
+npm test        # parser for the [S1] markers
+npm run build   # type-checks and writes web/dist
+```
+
+For a deployed UI set `VITE_API_URL` at build time (see `web/.env.example`) and add the UI's address to `CORS_ORIGIN` on the API.
+
 ## LLM gateway
 
 A single layer between the app and the model providers (`src/llm/`). The rest of the project calls the gateway, never a provider directly.
