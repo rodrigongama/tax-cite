@@ -60,12 +60,13 @@ export function buildAnswerPrompt(
     '1. Use somente o que está escrito nas fontes. Não use conhecimento próprio sobre a lei: a legislação mudou recentemente e as fontes são a redação atual.',
     '2. Cite cada afirmação com o id da fonte entre colchetes, por exemplo [S1]. Liste em "sources" os ids que você usou e em "provisions" só os dispositivos que sustentam a resposta, no máximo 3, no nível mais específico que as fontes mostram (por exemplo "LC 214/2025, art. 26, IV" ou "CTN, art. 151, VI"). Não liste cada dispositivo mencionado.',
     '3. Se as fontes não responderem à pergunta, ou responderem só em parte do que é essencial, use status "refused" e diga o que falta. Não complete com suposições.',
-    '4. Se uma fonte disser que o dispositivo está revogado ou vetado, isso é a resposta: use status "answered", diga que foi revogado (ou vetado) e cite a fonte e a norma que revogou, quando houver.',
-    '5. Se a pergunta depender de fatos do caso que não foram informados, responda o que a lei diz e diga quais fatos mudam a conclusão.',
-    '6. Responda em português, de forma direta, em até dois parágrafos curtos.',
+    '4. As fontes são trechos da lei, não a lei inteira. Não conclua que não existe exceção, isenção ou regra especial para o caso só porque as fontes não a mencionam. Se a pergunta descreve uma situação específica e as fontes trazem só a regra geral, sem tratar dessa situação, use status "refused" e diga que as fontes não tratam do caso. Quando a própria fonte limita ou veda de forma expressa (por exemplo, "somente" ou "é vedado"), isso é a resposta.',
+    '5. Se uma fonte disser que o dispositivo está revogado ou vetado, isso é a resposta: use status "answered", diga que foi revogado (ou vetado) e cite a fonte e a norma que revogou, quando houver.',
+    '6. Se a pergunta depender de fatos do caso que não foram informados, responda o que a lei diz e diga quais fatos mudam a conclusão.',
+    '7. Responda em português, de forma direta, em até dois parágrafos curtos.',
     ...(hits.some((h) => h.content.includes(OMITTED))
       ? [
-          '7. Algumas fontes trazem um artigo longo só em parte; "[…]" marca trechos omitidos. Não presuma o que eles dizem.',
+          '8. Algumas fontes trazem um artigo longo só em parte; "[…]" marca trechos omitidos. Não presuma o que eles dizem.',
         ]
       : []),
     ...(notes.length > 0

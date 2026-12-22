@@ -1,5 +1,5 @@
 import { APICallError } from 'ai';
-import { MockLanguageModelV4 } from 'ai/test';
+import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import { z } from 'zod';
 import { StructuredOutputError, UnknownModelError } from './errors.js';
 import { LlmGateway, type CallRecord } from './llm-gateway.js';
@@ -337,5 +337,126 @@ describe('provider in the call record', () => {
     await gateway.generate('m', 'hi');
 
     expect(records[0].provider).toBe('DeepInfra');
+  });
+});
+
+describe('LlmGateway.streamStructured', () => {
+  let records: CallRecord[];
+  const recordCall = async (record: CallRecord) => {
+    records.push(record);
+  };
+
+  beforeEach(() => {
+    records = [];
+  });
+
+  const schema = z.object({ answer: z.string() });
+  const usage = {
+    inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 30, text: 20, reasoning: 10 },
+  };
+
+  /** A model that streams `pieces` as the text of one answer. */
+  function streamingModel(...attempts: string[][]) {
+    let call = 0;
+    return new MockLanguageModelV4({
+      doStream: async () => {
+        const pieces = attempts[Math.min(call++, attempts.length - 1)];
+        return {
+          stream: simulateReadableStream({
+            chunks: [
+              { type: 'stream-start', warnings: [] },
+              { type: 'text-start', id: 't' },
+              ...pieces.map((delta) => ({
+                type: 'text-delta' as const,
+                id: 't',
+                delta,
+              })),
+              { type: 'text-end', id: 't' },
+              {
+                type: 'finish',
+                finishReason: { unified: 'stop', raw: 'stop' },
+                usage,
+              },
+            ],
+          }),
+        };
+      },
+    });
+  }
+
+  async function collect<T>(events: AsyncIterable<T>) {
+    const out: T[] = [];
+    for await (const event of events) out.push(event);
+    return out;
+  }
+
+  it('yields the answer as it grows, then the valid object', async () => {
+    const gateway = new LlmGateway(
+      { fake: streamingModel(['{"answer":"A ', 'lei ', 'diz"}']) },
+      { recordCall },
+    );
+
+    const events = await collect(gateway.streamStructured('fake', 'q', schema));
+
+    const partials = events
+      .filter((e) => e.type === 'partial')
+      .map((e) => e.partial.answer);
+    expect(partials.length).toBeGreaterThan(1);
+    expect(partials.at(-1)).toBe('A lei diz');
+    const done = events.at(-1);
+    expect(done).toMatchObject({
+      type: 'done',
+      result: { data: { answer: 'A lei diz' }, attempts: 1 },
+    });
+    expect(records).toHaveLength(1);
+    expect(records[0]).toMatchObject({ status: 'ok', outputTokens: 30 });
+  });
+
+  it('yields reset before a new attempt when the first one was invalid', async () => {
+    const gateway = new LlmGateway(
+      {
+        fake: streamingModel(
+          ['{"answer":"incompleto", "x":'],
+          ['{"answer":"certo"}'],
+        ),
+      },
+      { recordCall },
+    );
+
+    const events = await collect(gateway.streamStructured('fake', 'q', schema));
+
+    const types = events.map((e) => e.type);
+    expect(types).toContain('reset');
+    expect(types.indexOf('reset')).toBeLessThan(types.indexOf('done'));
+    expect(events.at(-1)).toMatchObject({
+      type: 'done',
+      result: { data: { answer: 'certo' }, attempts: 2 },
+    });
+    expect(records.map((r) => r.status)).toEqual(['error', 'ok']);
+  });
+
+  it('stops when the caller aborts', async () => {
+    const gateway = new LlmGateway(
+      { fake: streamingModel(['{"answer":"x"}']) },
+      { recordCall },
+    );
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      collect(
+        gateway.streamStructured('fake', 'q', schema, {
+          signal: controller.signal,
+        }),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it('rejects an unknown model', async () => {
+    const gateway = new LlmGateway({}, { recordCall });
+    await expect(
+      collect(gateway.streamStructured('nope', 'q', schema)),
+    ).rejects.toBeInstanceOf(UnknownModelError);
   });
 });

@@ -126,6 +126,14 @@ try {
         (sum, u) => sum + (u.inputTokens ?? 0),
         0,
       );
+      const outputTokens = usages.reduce(
+        (sum, u) => sum + (u.outputTokens ?? 0),
+        0,
+      );
+      const reasoningTokens = usages.reduce(
+        (sum, u) => sum + (u.reasoningTokens ?? 0),
+        0,
+      );
       const totals = usages
         .map((u) => u.retrievalMs + (u.modelMs ?? 0))
         .sort((a, b) => a - b);
@@ -135,7 +143,7 @@ try {
             0,
         );
       console.log(
-        `cost US$ ${cost.toFixed(4)} | input tokens ${inputTokens} | latency per question p50 ${at(0.5)} ms, p95 ${at(0.95)} ms`,
+        `cost US$ ${cost.toFixed(4)} | input tokens ${inputTokens} | output tokens ${outputTokens} (reasoning ${reasoningTokens}) | latency per question p50 ${at(0.5)} ms, p95 ${at(0.95)} ms`,
       );
 
       const failures = runs.filter(
@@ -242,7 +250,16 @@ try {
       writeFileSync(
         outFile,
         JSON.stringify(
-          { model, context, costUsd: cost, inputTokens, summary, runs },
+          {
+            model,
+            context,
+            costUsd: cost,
+            inputTokens,
+            outputTokens,
+            reasoningTokens,
+            summary,
+            runs,
+          },
           null,
           2,
         ),

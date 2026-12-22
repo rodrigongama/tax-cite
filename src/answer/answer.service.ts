@@ -59,10 +59,14 @@ export interface AnswerUsage {
   retrievalMs: number;
   /** Model call, when there was one. */
   modelMs?: number;
+  /** Streaming only: from the question to the first piece of the answer text. */
+  firstTextMs?: number;
   /** US$, as reported by the provider. */
   cost?: number;
   inputTokens?: number;
   outputTokens?: number;
+  /** Part of outputTokens spent reasoning. */
+  reasoningTokens?: number;
 }
 
 export interface AnswerResult {
@@ -90,6 +94,30 @@ export interface AnswerResult {
   usage?: AnswerUsage;
 }
 
+/** What `answerStream` yields, in this order (the first two are skipped when the model is not called). */
+export type AnswerStreamEvent =
+  /** Every source the model reads; the final result keeps only the ones it used. */
+  | { type: 'sources'; sources: AnswerSource[] }
+  /** More text of the answer. Provisional: the result may replace it. */
+  | { type: 'delta'; text: string }
+  /** Forget the text so far; the model is trying again. */
+  | { type: 'reset' }
+  /** Same as `answer()` returns. Always the last event. */
+  | { type: 'result'; result: AnswerResult };
+
+function toAnswerSource(id: string, hit: SearchHit): AnswerSource {
+  return {
+    id,
+    citation: hit.citation,
+    norm: hit.norm,
+    provisionKey: hit.provisionKey,
+    cited: hit.cited === true,
+    wholeArticle: hit.wholeArticle,
+    ...(hit.covers ? { covers: hit.covers } : {}),
+    content: hit.content,
+  };
+}
+
 /** Every answer is a draft for review, as the product promises. */
 export const REVIEW_NOTE =
   'Resposta preliminar gerada a partir da legislação; revise antes de usar em um parecer.';
@@ -114,27 +142,9 @@ export class AnswerService {
   ) {}
 
   async answer(question: string): Promise<AnswerResult> {
-    const text = question.trim();
-    if (!text) throw new Error('The question is empty.');
-    const started = performance.now();
-    const byArticle = this.context === 'article';
-    const retrieved = await this.retrieval.retrieve(
-      text,
-      byArticle ? ARTICLE_CANDIDATES : ANSWER_SOURCES,
-    );
-    const { citations } = retrieved;
-
-    const early = this.beforeModel(retrieved.hits, citations);
-    if (early) {
-      return { ...early, usage: { retrievalMs: performance.now() - started } };
-    }
-
-    const read = byArticle
-      ? await this.retrieval.expandToArticles(retrieved.hits, ANSWER_SOURCES)
-      : retrieved.hits;
-    const retrievalMs = performance.now() - started;
-    // Revoked or vetoed provisions the question cites come first, as sources.
-    const hits = [...statusSources(citations), ...read];
+    const prepared = await this.prepare(question);
+    if (prepared.early) return prepared.early;
+    const { text, hits, citations, retrievalMs } = prepared;
 
     const { data, record } = await this.gateway.generateStructured(
       this.model,
@@ -149,8 +159,116 @@ export class AnswerService {
         cost: record.cost,
         inputTokens: record.inputTokens,
         outputTokens: record.outputTokens,
+        reasoningTokens: record.reasoningTokens,
       },
     };
+  }
+
+  /**
+   * The same answer as `answer()`, told as it happens: the sources as soon as
+   * they are read, then the text as the model writes it, then the checked
+   * result. The text shown while streaming is provisional, because the checks
+   * can drop invalid sources or turn the answer into a refusal.
+   */
+  async *answerStream(
+    question: string,
+    signal?: AbortSignal,
+  ): AsyncGenerator<AnswerStreamEvent> {
+    const started = performance.now();
+    const prepared = await this.prepare(question);
+    if (prepared.early) {
+      yield { type: 'result', result: prepared.early };
+      return;
+    }
+    const { text, hits, citations, retrievalMs } = prepared;
+    yield {
+      type: 'sources',
+      sources: hits.map((hit, i) => toAnswerSource(sourceId(i), hit)),
+    };
+
+    let sent = '';
+    let firstTextMs: number | undefined;
+    for await (const event of this.gateway.streamStructured(
+      this.model,
+      buildAnswerPrompt(text, hits, citations),
+      modelAnswerSchema,
+      { signal },
+    )) {
+      if (event.type === 'partial') {
+        const answer = event.partial.answer;
+        // Partial JSON can briefly end mid-escape; only forward real growth.
+        if (
+          typeof answer === 'string' &&
+          answer.length > sent.length &&
+          answer.startsWith(sent)
+        ) {
+          firstTextMs ??= performance.now() - started;
+          yield { type: 'delta', text: answer.slice(sent.length) };
+          sent = answer;
+        }
+      } else if (event.type === 'reset') {
+        sent = '';
+        firstTextMs = undefined;
+        yield { type: 'reset' };
+      } else {
+        const { data, record } = event.result;
+        yield {
+          type: 'result',
+          result: {
+            ...this.checkModelAnswer(data, hits, citations),
+            usage: {
+              retrievalMs,
+              modelMs: record.ms,
+              ...(firstTextMs === undefined ? {} : { firstTextMs }),
+              cost: record.cost,
+              inputTokens: record.inputTokens,
+              outputTokens: record.outputTokens,
+              reasoningTokens: record.reasoningTokens,
+            },
+          },
+        };
+      }
+    }
+  }
+
+  /** Retrieval and the checks that need no model, shared by `answer` and `answerStream`. */
+  private async prepare(question: string): Promise<
+    | { early: AnswerResult }
+    | {
+        early?: undefined;
+        text: string;
+        hits: SearchHit[];
+        citations: ResolvedCitation[];
+        retrievalMs: number;
+      }
+  > {
+    const text = question.trim();
+    if (!text) throw new Error('The question is empty.');
+    const started = performance.now();
+    const byArticle = this.context === 'article';
+    const retrieved = await this.retrieval.retrieve(
+      text,
+      byArticle ? ARTICLE_CANDIDATES : ANSWER_SOURCES,
+    );
+    const { citations } = retrieved;
+
+    const early = this.beforeModel(retrieved.hits, citations);
+    if (early) {
+      return {
+        early: {
+          ...early,
+          usage: { retrievalMs: performance.now() - started },
+        },
+      };
+    }
+
+    const read = byArticle
+      ? await this.retrieval.expandToArticles(retrieved.hits, ANSWER_SOURCES)
+      : retrieved.hits;
+    const retrievalMs = performance.now() - started;
+    // Revoked or vetoed provisions the question cites come first, as sources.
+    const hits = [...statusSources(citations), ...read];
+    return { text, hits, citations, retrievalMs };
   }
 
   /** Cases decided without the model. */
@@ -296,19 +414,7 @@ export class AnswerService {
       ...(declared.invalid.length > 0
         ? { invalidProvisions: declared.invalid }
         : {}),
-      sources: used.map((id) => {
-        const h = valid.get(id)!;
-        return {
-          id,
-          citation: h.citation,
-          norm: h.norm,
-          provisionKey: h.provisionKey,
-          cited: h.cited === true,
-          wholeArticle: h.wholeArticle,
-          ...(h.covers ? { covers: h.covers } : {}),
-          content: h.content,
-        };
-      }),
+      sources: used.map((id) => toAnswerSource(id, valid.get(id)!)),
     };
   }
 }

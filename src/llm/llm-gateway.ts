@@ -6,6 +6,7 @@ import {
   NoObjectGeneratedError,
   NoOutputGeneratedError,
   Output,
+  streamText,
   type FlexibleSchema,
   type LanguageModel,
   type LanguageModelCallOptions,
@@ -63,7 +64,17 @@ export type StructuredOptions = {
    * It is merged over the model's default routing and ignored by other providers.
    */
   routing?: Record<string, JSONValue>;
+  /** Cancels the call, for instance when the client that asked for it went away. */
+  signal?: AbortSignal;
 };
+
+/** What `streamStructured` yields. */
+export type StructuredStreamEvent<T> =
+  /** The object so far; fields fill in as the model writes them. */
+  | { type: 'partial'; partial: Record<string, unknown> }
+  /** The attempt failed after partials were sent: forget them, a new attempt follows. */
+  | { type: 'reset' }
+  | { type: 'done'; result: StructuredResult<T> };
 
 export type CompareEntry =
   | ({ model: string; ok: true } & GenerateResult)
@@ -201,7 +212,7 @@ export class LlmGateway {
             : {}),
           output: Output.object({ schema }),
           include: { responseBody: true },
-          abortSignal: AbortSignal.timeout(this.timeoutMs),
+          abortSignal: this.abortSignal(options),
         });
         const { usage, finishReason } = result;
 
@@ -270,6 +281,127 @@ export class LlmGateway {
     throw new StructuredOutputError('invalid', maxAttempts, lastProblem);
   }
 
+  /**
+   * Like `generateStructured`, but yields the object while the model writes it.
+   * An attempt that fails after partials went out yields `reset` first, so the
+   * caller can drop what it showed. The last event is `done` with the valid
+   * object, or the method throws the same errors as `generateStructured`.
+   * The records do not name the upstream provider: a stream keeps no response body.
+   */
+  async *streamStructured<T>(
+    modelId: string,
+    prompt: string,
+    schema: FlexibleSchema<T>,
+    options: StructuredOptions = {},
+  ): AsyncGenerator<StructuredStreamEvent<T>> {
+    const model = this.models[modelId];
+    if (!model) throw new UnknownModelError(modelId, this.listModels());
+
+    const maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+    const messages: ModelMessage[] = [{ role: 'user', content: prompt }];
+    let lastProblem = '';
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const startedAt = Date.now();
+      const base = {
+        timestamp: new Date(startedAt).toISOString(),
+        model: modelId,
+        promptChars: prompt.length,
+        attempt,
+        ...(options.reasoning ? { reasoning: options.reasoning } : {}),
+      };
+      let sentPartials = false;
+
+      try {
+        const result = streamText({
+          model,
+          messages,
+          reasoning: options.reasoning,
+          ...(options.routing
+            ? { providerOptions: { openrouter: { provider: options.routing } } }
+            : {}),
+          output: Output.object({ schema }),
+          abortSignal: this.abortSignal(options),
+          // Failures reach the promises awaited below; without this the SDK logs them too.
+          onError: () => {},
+        });
+
+        for await (const partial of result.partialOutputStream) {
+          sentPartials = true;
+          yield {
+            type: 'partial',
+            partial: partial as Record<string, unknown>,
+          };
+        }
+        const finishReason = await result.finishReason;
+        const usage = await result.usage;
+
+        if (finishReason === 'length' || finishReason === 'content-filter') {
+          const reason = finishReason === 'length' ? 'truncated' : 'refused';
+          await this.writeRecord({
+            ...base,
+            status: 'error',
+            ms: Date.now() - startedAt,
+            ...this.usageFields(modelId, usage),
+            error: `finish reason: ${finishReason}`,
+          });
+          throw new StructuredOutputError(
+            reason,
+            attempt,
+            `the model finished with "${finishReason}"`,
+          );
+        }
+        const output = await result.output;
+
+        const record: CallRecord = {
+          ...base,
+          status: 'ok',
+          ms: Date.now() - startedAt,
+          ...this.usageFields(modelId, usage),
+        };
+        await this.writeRecord(record);
+        yield {
+          type: 'done',
+          result: { data: output, attempts: attempt, record },
+        };
+        return;
+      } catch (error) {
+        if (error instanceof StructuredOutputError) throw error;
+        const noObject = NoObjectGeneratedError.isInstance(error)
+          ? error
+          : undefined;
+        await this.writeRecord({
+          ...base,
+          status: 'error',
+          ms: Date.now() - startedAt,
+          ...this.usageFields(modelId, noObject?.usage),
+          error: errorMessage(error),
+        });
+
+        if (!noObject && !NoOutputGeneratedError.isInstance(error)) throw error;
+
+        lastProblem = describeInvalidOutput(error);
+        if (noObject?.finishReason === 'length') {
+          throw new StructuredOutputError('truncated', attempt, lastProblem);
+        }
+        if (noObject?.finishReason === 'content-filter') {
+          throw new StructuredOutputError('refused', attempt, lastProblem);
+        }
+
+        if (noObject?.text) {
+          messages.push({ role: 'assistant', content: noObject.text });
+        }
+        messages.push({
+          role: 'user',
+          content: `That answer was not valid: ${lastProblem} Answer again with only the corrected JSON.`,
+        });
+        if (sentPartials && attempt < maxAttempts) yield { type: 'reset' };
+      }
+    }
+
+    throw new StructuredOutputError('invalid', maxAttempts, lastProblem);
+  }
+
   /** Calls several models with the same prompt. One failure does not stop the others. */
   async compare(
     prompt: string,
@@ -288,6 +420,14 @@ export class LlmGateway {
             error: errorMessage(outcome.reason),
           },
     );
+  }
+
+  /** The call's time limit, plus the caller's own signal when there is one. */
+  private abortSignal(options: StructuredOptions): AbortSignal {
+    const timeout = AbortSignal.timeout(this.timeoutMs);
+    return options.signal
+      ? AbortSignal.any([timeout, options.signal])
+      : timeout;
   }
 
   /** A logging failure must never turn a good answer into an error. */
