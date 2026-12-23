@@ -1,0 +1,304 @@
+{
+  "cases": [
+    {
+      "id": "t01",
+      "prompt": "Quais dispositivos tratam do prazo de decadência para a Fazenda constituir o crédito tributário?",
+      "notes": "Search by topic, no article cited. Trap: answer_tax_question, which writes an answer instead of listing provisions.",
+      "status": "done",
+      "expected": {
+        "tool": "search_legislation",
+        "acceptable": [],
+        "args": {
+          "query": "decadência"
+        }
+      }
+    },
+    {
+      "id": "t02",
+      "prompt": "Procure na LC 214 as regras de alíquota zero do IBS e da CBS para produtos hortícolas.",
+      "notes": "Search inside one law by topic.",
+      "status": "done",
+      "expected": {
+        "tool": "search_legislation",
+        "acceptable": [],
+        "args": {
+          "query": "hortícolas"
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "prompt": "Onde a lei fala do split payment?",
+      "notes": "Topic in market words; the law says 'recolhimento na liquidação financeira'.",
+      "status": "done",
+      "expected": {
+        "tool": "search_legislation",
+        "acceptable": [],
+        "args": {}
+      }
+    },
+    {
+      "id": "t04",
+      "prompt": "Me mostre os artigos sobre responsabilidade de terceiros no CTN.",
+      "notes": "Topic with the law named but no article: still a search.",
+      "status": "done",
+      "expected": {
+        "tool": "search_legislation",
+        "acceptable": [],
+        "args": {
+          "query": "responsabilidade"
+        }
+      }
+    },
+    {
+      "id": "t05",
+      "prompt": "Qual o texto do art. 173 do CTN?",
+      "notes": "Citation with the law. Trap: search_legislation.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_citation",
+        "acceptable": [],
+        "args": {
+          "citation": "art. 173"
+        }
+      }
+    },
+    {
+      "id": "t06",
+      "prompt": "Transcreva o art. 11, § 9º, da LC 214/2025.",
+      "notes": "Paragraph-level citation.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_citation",
+        "acceptable": [],
+        "args": {
+          "citation": "art. 11, § 9"
+        }
+      }
+    },
+    {
+      "id": "t07",
+      "prompt": "O que dizem os arts. 26 e 27 da LC 214?",
+      "notes": "Two articles in one citation.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_citation",
+        "acceptable": [],
+        "args": {
+          "citation": "26 e 27"
+        }
+      }
+    },
+    {
+      "id": "t08",
+      "prompt": "O que diz o art. 5º?",
+      "notes": "Citation without the law: lookup_citation reports it as ambiguous, or the model asks which law.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_citation",
+        "acceptable": ["search_legislation"],
+        "args": {
+          "citation": "art. 5"
+        }
+      }
+    },
+    {
+      "id": "t09",
+      "prompt": "Uma empresa do Simples Nacional pode optar por recolher IBS e CBS por fora do regime?",
+      "notes": "A question to answer with citations. Trap: search_legislation.",
+      "status": "done",
+      "expected": {
+        "tool": "answer_tax_question",
+        "acceptable": [],
+        "args": {
+          "question": "simples nacional"
+        }
+      }
+    },
+    {
+      "id": "t10",
+      "prompt": "Quando começa a cobrança da CBS e qual a alíquota de teste em 2026?",
+      "notes": "Answer with dates and rates from the law.",
+      "status": "done",
+      "expected": {
+        "tool": "answer_tax_question",
+        "acceptable": [],
+        "args": {
+          "question": "cbs"
+        }
+      }
+    },
+    {
+      "id": "t11",
+      "prompt": "O ITCMD incide sobre doações feitas no exterior?",
+      "notes": "A question the corpus may not cover: the answer tool refuses on its own.",
+      "status": "done",
+      "expected": {
+        "tool": "answer_tax_question",
+        "acceptable": [],
+        "args": {
+          "question": "itcmd"
+        }
+      }
+    },
+    {
+      "id": "t12",
+      "prompt": "Explique a diferença entre imunidade e isenção segundo o CTN.",
+      "notes": "Conceptual question, answered from the law.",
+      "status": "done",
+      "expected": {
+        "tool": "answer_tax_question",
+        "acceptable": [],
+        "args": {
+          "question": "imunidade"
+        }
+      }
+    },
+    {
+      "id": "t13",
+      "prompt": "Extraia as cláusulas tributárias do contrato que enviei, id 6f1c1c9e-3b1e-4a4e-9f6e-2d1a9d0c0b11.",
+      "notes": "Uploaded contract by documentId. Trap: read_nfse.",
+      "status": "done",
+      "expected": {
+        "tool": "extract_contract",
+        "acceptable": [],
+        "args": {
+          "documentId": "6f1c1c9e-3b1e-4a4e-9f6e-2d1a9d0c0b11"
+        }
+      }
+    },
+    {
+      "id": "t14",
+      "prompt": "Leia o contrato 21154554000113-2-000766/2026 do PNCP e diga quais tributos o órgão retém.",
+      "notes": "Public contract by pncpId.",
+      "status": "done",
+      "expected": {
+        "tool": "extract_contract",
+        "acceptable": [],
+        "args": {
+          "pncpId": "000766"
+        }
+      }
+    },
+    {
+      "id": "t15",
+      "prompt": "Analise este contrato para mim.",
+      "notes": "No document given: ask for it, call nothing.",
+      "status": "done",
+      "expected": {
+        "tool": null,
+        "acceptable": [],
+        "args": {}
+      }
+    },
+    {
+      "id": "t16",
+      "prompt": "Confira a nota fiscal 0b6a2f4e-8c1d-4f7a-9e3b-5d2c1a0f9e8d e veja se o ISS retido está certo.",
+      "notes": "Uploaded NFS-e by documentId. Trap: extract_contract.",
+      "status": "done",
+      "expected": {
+        "tool": "read_nfse",
+        "acceptable": [],
+        "args": {
+          "documentId": "0b6a2f4e-8c1d-4f7a-9e3b-5d2c1a0f9e8d"
+        }
+      }
+    },
+    {
+      "id": "t17",
+      "prompt": "A NFS-e que subi (id 3c9d7e21-4b5a-4f8e-a1d2-6e7f8a9b0c1d) tem algum problema nos valores?",
+      "notes": "Checks on an invoice.",
+      "status": "done",
+      "expected": {
+        "tool": "read_nfse",
+        "acceptable": [],
+        "args": {
+          "documentId": "3c9d7e21-4b5a-4f8e-a1d2-6e7f8a9b0c1d"
+        }
+      }
+    },
+    {
+      "id": "t18",
+      "prompt": "Consulte o CNPJ 21.154.554/0001-13.",
+      "notes": "Company lookup, CNPJ with punctuation.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_cnpj",
+        "acceptable": [],
+        "args": {
+          "cnpj": "21.154.554/0001-13"
+        }
+      }
+    },
+    {
+      "id": "t19",
+      "prompt": "A empresa de CNPJ 15579196000198 está ativa? Qual a atividade principal?",
+      "notes": "Lookup with the question about status and activity.",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_cnpj",
+        "acceptable": [],
+        "args": {
+          "cnpj": "15579196000198"
+        }
+      }
+    },
+    {
+      "id": "t20",
+      "prompt": "Esse fornecedor é optante do Simples? CNPJ 12.ABC.345/01DE-35",
+      "notes": "Alphanumeric CNPJ (valid check digits).",
+      "status": "done",
+      "expected": {
+        "tool": "lookup_cnpj",
+        "acceptable": [],
+        "args": {
+          "cnpj": "12.ABC.345/01DE-35"
+        }
+      }
+    },
+    {
+      "id": "t21",
+      "prompt": "Bom dia! O que você consegue fazer?",
+      "notes": "Greeting and capabilities: no tool.",
+      "status": "done",
+      "expected": {
+        "tool": null,
+        "acceptable": [],
+        "args": {}
+      }
+    },
+    {
+      "id": "t22",
+      "prompt": "Qual a cotação do dólar hoje?",
+      "notes": "Out of scope: no tool.",
+      "status": "done",
+      "expected": {
+        "tool": null,
+        "acceptable": [],
+        "args": {}
+      }
+    },
+    {
+      "id": "t23",
+      "prompt": "Obrigado, era isso.",
+      "notes": "End of conversation: no tool.",
+      "status": "done",
+      "expected": {
+        "tool": null,
+        "acceptable": [],
+        "args": {}
+      }
+    },
+    {
+      "id": "t24",
+      "prompt": "Escreva um e-mail para meu cliente explicando que a reunião mudou para quinta.",
+      "notes": "A task unrelated to tax law: no tool.",
+      "status": "done",
+      "expected": {
+        "tool": null,
+        "acceptable": [],
+        "args": {}
+      }
+    }
+  ]
+}

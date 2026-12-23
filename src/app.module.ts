@@ -1,13 +1,24 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { Authenticate } from '@nestjs/authentication';
+import { McpModule } from '@nestjs/mcp';
+import { Throttle, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AnswerModule } from './answer/answer.module.js';
+import { AuthModule } from './auth/auth.module.js';
 import { HealthController } from './health.controller.js';
+import { HttpThrottlerGuard } from './http-throttler.guard.js';
 import { AppService } from './app.service.js';
 import { DbModule } from './db/db.module.js';
-import { throttlerOptions } from './http-config.js';
+import { DocumentsModule } from './documents/documents.module.js';
+import {
+  parseMcpThrottleLimit,
+  parseThrottle,
+  throttlerOptions,
+} from './http-config.js';
+import { mcpServerOptions } from './mcp/mcp-options.js';
+import { McpServerModule } from './mcp/mcp-server.module.js';
 import { LlmModule } from './llm/llm.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { RetrievalModule } from './retrieval/retrieval.module.js';
@@ -21,12 +32,31 @@ import { RetrievalModule } from './retrieval/retrieval.module.js';
       useFactory: () => throttlerOptions(process.env),
     }),
     DbModule,
+    // Before the modules whose routes it guards; its guard is global.
+    AuthModule,
     StorageModule,
     LlmModule,
     RetrievalModule,
     AnswerModule,
+    DocumentsModule,
+    McpServerModule,
+    // Streamable HTTP at /mcp. Callers without a key are served, with the
+    // public scopes; the route has its own, higher limit (MCP_THROTTLE_LIMIT).
+    McpModule.forRoot({
+      ...mcpServerOptions(),
+      include: [McpServerModule],
+      decorators: [
+        Authenticate({ optional: true }),
+        Throttle({
+          default: {
+            limit: parseMcpThrottleLimit(process.env),
+            ttl: parseThrottle(process.env).ttl,
+          },
+        }),
+      ],
+    }),
   ],
   controllers: [AppController, HealthController],
-  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [AppService, { provide: APP_GUARD, useClass: HttpThrottlerGuard }],
 })
 export class AppModule {}

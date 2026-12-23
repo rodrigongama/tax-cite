@@ -460,3 +460,125 @@ describe('LlmGateway.streamStructured', () => {
     ).rejects.toBeInstanceOf(UnknownModelError);
   });
 });
+
+describe('LlmGateway.generateWithTools', () => {
+  const usage = {
+    inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 5, text: 5, reasoning: 0 },
+  };
+  /** Answers each step in turn: a tool call, then text. */
+  function scriptedModel(
+    steps: Array<{ tool: string; input: unknown } | { text: string }>,
+  ) {
+    let i = 0;
+    return new MockLanguageModelV4({
+      doGenerate: async () => {
+        const step = steps[Math.min(i++, steps.length - 1)];
+        return 'tool' in step
+          ? {
+              content: [
+                {
+                  type: 'tool-call' as const,
+                  toolCallId: `call-${i}`,
+                  toolName: step.tool,
+                  input: JSON.stringify(step.input),
+                },
+              ],
+              finishReason: {
+                unified: 'tool-calls' as const,
+                raw: 'tool_calls',
+              },
+              usage,
+              warnings: [],
+            }
+          : {
+              content: [{ type: 'text' as const, text: step.text }],
+              finishReason: { unified: 'stop' as const, raw: 'stop' },
+              usage,
+              warnings: [],
+            };
+      },
+    });
+  }
+  const tools = (execute?: (input: unknown) => Promise<unknown>) => ({
+    lookup_citation: {
+      description: 'Reads a provision by its citation.',
+      inputSchema: z.object({ citation: z.string() }),
+      ...(execute ? { execute } : {}),
+    },
+  });
+
+  it('returns the tool the model chose in one step, run when it has execute', async () => {
+    const records: CallRecord[] = [];
+    const execute = vi.fn(async () => 'text of the article');
+    const gateway = new LlmGateway(
+      {
+        fake: scriptedModel([
+          { tool: 'lookup_citation', input: { citation: 'art. 3 CTN' } },
+        ]),
+      },
+      { recordCall: async (r) => void records.push(r) },
+    );
+
+    const result = await gateway.generateWithTools(
+      'fake',
+      'O que diz o art. 3 do CTN?',
+      tools(execute),
+    );
+
+    expect(result.toolCalls).toEqual([
+      {
+        name: 'lookup_citation',
+        input: { citation: 'art. 3 CTN' },
+        output: 'text of the article',
+      },
+    ]);
+    expect(records[0]).toMatchObject({
+      status: 'ok',
+      toolCalls: ['lookup_citation'],
+      steps: 1,
+    });
+    expect(JSON.stringify(records[0])).not.toContain('art. 3 CTN');
+  });
+
+  it('runs the tool and lets the model answer from its result', async () => {
+    const gateway = new LlmGateway(
+      {
+        fake: scriptedModel([
+          { tool: 'lookup_citation', input: { citation: 'art. 3 CTN' } },
+          { text: 'Tributo é toda prestação pecuniária compulsória.' },
+        ]),
+      },
+      { recordCall: async () => {} },
+    );
+
+    const result = await gateway.generateWithTools(
+      'fake',
+      'O que é tributo?',
+      tools(async () => 'Art. 3º Tributo é toda prestação...'),
+      { maxSteps: 3 },
+    );
+
+    expect(result.text).toBe(
+      'Tributo é toda prestação pecuniária compulsória.',
+    );
+    expect(result.toolCalls.map((c) => c.name)).toEqual(['lookup_citation']);
+    expect(result.record).toMatchObject({ steps: 2, inputTokens: 20 });
+  });
+
+  it('reports an input that does not match the schema', async () => {
+    const gateway = new LlmGateway(
+      {
+        fake: scriptedModel([{ tool: 'lookup_citation', input: { cite: 3 } }]),
+      },
+      { recordCall: async () => {} },
+    );
+
+    const result = await gateway.generateWithTools('fake', 'art. 3', tools());
+
+    expect(result.toolCalls[0].name).toBe('lookup_citation');
+    expect(result.toolCalls[0].output).toMatchObject({
+      error: expect.any(String),
+    });
+  });
+});

@@ -1,6 +1,6 @@
 # TaxCite
 
-An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). It also reads public service contracts into structured fields (parties, values, dates, withheld taxes, tax clauses), measured field by field on 30 contracts, and checks service invoices (NFS-e) without a model. Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
+An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). It also reads public service contracts into structured fields (parties, values, dates, withheld taxes, tax clauses), measured field by field on 30 contracts, and checks service invoices (NFS-e) without a model. All of it is also offered to other assistants and agents as six tools over MCP, with API keys, scopes and consent for a client's own documents. Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
 
 **Live demo:** https://tax-cite.vercel.app/
 
@@ -166,13 +166,15 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 - **The eval set is small and has one author.** It is 100 questions with keys at the provision level, kept in the repository, so the numbers compare versions of this system; they are not a benchmark of tax-law assistants.
 - **Time.** Median 6.6 s and p95 14.7 s, most of it the model reasoning. Turning the reasoning off made wrong answers pass (see "Design decisions").
 - **Invoices are read from the XML only.** The NFS-e reader was checked against the official layout, with XML built from it in the tests, and its access key rule against 8 real keys; it has not yet read a real invoice file. A PDF (DANFSe) is not read.
-- **Not built.** Drafting a full preliminary opinion, an MCP server and an analysis agent with human approval are the roadmap, not part of this repository yet. There is no authentication.
+- **Tool selection measured on 24 requests and two models.** Claude has not been run, and one request (whether a tax applies to gifts made abroad) goes to search instead of an answer in two of three DeepSeek runs.
+- **Keys are issued from the command line.** There is no sign-up or key management screen; `npm run keys` creates, lists and revokes them.
+- **Not built.** Drafting a full preliminary opinion and an analysis agent with human approval are the roadmap, not part of this repository yet.
 
 ## Built with
 
 NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the faithfulness eval · Vitest, supertest and oxlint · React, Vite and Tailwind for the UI.
 
-`npm test` runs 183 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
+`npm test` runs 350 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
 
 ```
 src/llm/         gateway: providers, structured output, call log
@@ -180,11 +182,15 @@ src/ingestion/   official HTML -> provisions -> chunks
 src/embeddings/  embedding CLI
 src/retrieval/   citation lookup, semantic search, rerank, article expansion, retrieval eval
 src/answer/      AnswerService, prompt, schema, checks, answer and faithfulness evals, controller (JSON and SSE)
+src/tools/       the six tools: definitions, what each one runs, CNPJ lookup
+src/mcp/         MCP server (HTTP and stdio), MCP client, tool selection eval
+src/auth/        API keys, scopes, consent, keys CLI
+src/documents/   a client's uploaded documents, with retention
 src/db/          Drizzle schema
 src/storage/     Neon Object Storage client
 web/             Vite + React UI
-evals/           retrieval, answer, faithfulness
-docs/            architecture, tables, question flow
+evals/           retrieval, answer, faithfulness, extraction, tool selection
+docs/            architecture, tables, question flow, integration guide
 data/            raw legislation and sources.json (URL, date, SHA-256)
 drizzle/         migrations
 ```
@@ -249,19 +255,24 @@ For a deployed UI set `VITE_API_URL` at build time (see `web/.env.example`) and 
 
 ## API
 
-| Route                 | Does                                                                                                        |
-| --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `POST /answer`        | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
-| `POST /answer/stream` | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
-| `GET /health`         | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
+| Route                   | Does                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `POST /answer`          | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
+| `POST /answer/stream`   | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
+| `GET /health`           | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
+| `POST /mcp`             | The MCP server (Streamable HTTP): six tools, a resource and a prompt (see "MCP server and tools")           |
+| `POST /documents`       | Uploads a contract (PDF) or an NFS-e (XML) as the body; needs a key with `documents:upload` and consent     |
+| `GET /documents`        | The key's documents                                                                                         |
+| `DELETE /documents/:id` | Deletes one of them (204, or 404 for any document the key does not own)                                     |
 
-Every route shares the per-IP rate limit (429 with `Retry-After`). `/answer` answers 400 for an invalid question and 502 when the provider fails; `/answer/stream` answers 400 before it starts, and reports a failure after that as an `error` event.
+Every route has a per-IP rate limit (429 with `Retry-After`); `/mcp` has its own, higher one (`MCP_THROTTLE_LIMIT`), as a client lists the tools before it calls one. `/answer` and `/mcp` take callers without a key; a key goes in `Authorization: Bearer taxcite_...`, and a wrong one is a 401, never a fallback to the public scopes. `/answer` answers 400 for an invalid question and 502 when the provider fails; `/answer/stream` answers 400 before it starts, and reports a failure after that as an `error` event.
 
 ## Deployment and operations
 
 - **Database.** `DATABASE_URL` points to any Postgres with pgvector; on Neon it is the pooled connection. `DATABASE_URL_UNPOOLED`, when set, is used by `npm run db:migrate` (`drizzle.config.ts`). To run the evals against the local Docker database while `.env` points to Neon, set `DATABASE_URL` in `.env` to the local one (the default in `.env.example`); a value already in the environment wins over `.env`, so `DATABASE_URL=postgresql://taxcite:taxcite@localhost:5432/taxcite npm run eval:retrieval` also works for one run.
-- **Object storage.** `src/storage/` wraps Neon Object Storage (S3-compatible, private bucket `uploads`, declared in `neon.ts`; credentials in the `AWS_*` variables that `neon deploy` writes to `.env`). It is wired to `/health` and to `npm run smoke:storage`. The answer flow does not store anything yet.
+- **Object storage.** `src/storage/` wraps Neon Object Storage (S3-compatible, private bucket `uploads`, declared in `neon.ts`; credentials in the `AWS_*` variables that `neon deploy` writes to `.env`). It holds the documents clients upload (`documents/<key id>/<document id>`) and is wired to `/health` and to `npm run smoke:storage`.
 - **Public API.** The key to the models is the asset to protect: set a spending limit on the OpenRouter key before exposing the API, set `CORS_ORIGIN` to the UI's address, and keep the rate limit (`THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`). Behind Cloudflare, as on Render, the limit counts by `CF-Connecting-IP` and needs no proxy setting; elsewhere set `TRUST_PROXY` to the exact number of proxies.
+- **Migrations on deploy.** The `api_key` and `document` tables come from a migration: run `npm run db:migrate` against the production database before a version that uses them goes live.
 - **UI.** A static site (`web/`): `VITE_API_URL` is read at build time, so it is set before `npm run build`, and its address goes to `CORS_ORIGIN` on the API.
 - **Privacy.** Legislation and public contracts may go to any provider. A client's documents go only to the production model, routed to endpoints with zero data retention (`zdr` in `DEEPSEEK_ROUTING`: OpenRouter refuses the call rather than send it to an endpoint that keeps or uses the data; DeepInfra and CoreWeave qualify), and only with the client's consent.
 
@@ -276,6 +287,8 @@ Every route shares the per-IP rate limit (429 with `Retry-After`). `/answer` ans
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED`          | Database; the second one for migrations                                                                      |
 | `CORS_ORIGIN`                                    | Origins allowed to call the API from a browser                                                               |
 | `THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`      | Rate limit per IP (default 5 per 60 s)                                                                       |
+| `MCP_THROTTLE_LIMIT`                             | Rate limit per IP on `/mcp`, in the same window (default 30)                                                 |
+| `TAXCITE_MCP_URL`                                | MCP server the tool selection eval lists the tools from (default `http://localhost:3000/mcp`)                |
 | `TRUST_PROXY`                                    | Number of proxies in front of the app, for `req.ip` (the rate limit uses it only without `CF-Connecting-IP`) |
 | `AWS_*`                                          | Neon Object Storage                                                                                          |
 | `VITE_API_URL` (web)                             | The API's address, at UI build time                                                                          |
@@ -286,6 +299,7 @@ A single layer between the app and the model providers (`src/llm/`). The rest of
 
 - `LlmGateway.generate(model, prompt)` returns `{ text, record }`.
 - `LlmGateway.compare(prompt)` calls every configured model with the same prompt; one failure does not affect the others.
+- `LlmGateway.generateWithTools(model, prompt, tools)` gives the model tools (a description and a JSON or Zod input schema each) and returns `{ text, toolCalls, record }`. With `maxSteps: 1`, the default, it returns the first calls; a tool with `execute` is run, and with more steps the model reads the results and goes on. Only the tool names and the number of steps go to the call log, never the arguments.
 - `LlmGateway.generateStructured(model, prompt, schema)` asks for an object that matches a Zod schema and returns `{ data, attempts, record }`. If the response does not validate, it retries (up to 3 attempts), sending the previous answer and the error back to the model. A truncated (`length`) or blocked (`content-filter`) response is not retried and becomes a `StructuredOutputError` with `reason` `truncated` or `refused`; when attempts run out, `invalid`. Network errors and timeouts propagate. Options: `maxAttempts`, `reasoning` (reasoning level, sent as `reasoning_effort`) and `routing` (OpenRouter provider routing for that call only). Errors live in `src/llm/errors.ts`; `errorMessage` includes the status and body when a provider fails (for example a 429).
 - Every call is appended to `logs/llm-calls.jsonl` (or `LLM_LOG_FILE`): `timestamp`, `model`, `status`, `ms`, `promptChars`, `inputTokens`, `outputTokens`, `reasoningTokens`, `cost`, `error`, `provider` (who served it on OpenRouter) and, for structured output, `attempt` and `reasoning`. The prompt text is not stored, only its length. If writing the log fails, the response is still returned.
 - Each call has a 60-second timeout.
@@ -425,6 +439,42 @@ A service contract is billed by NFS-e, and since 2026 the NFS-e has a national s
 
 There is no model here: every value has its own tag, so reading is parsing and a model would only add cost and a chance of a wrong digit. `nfseProblems` checks what arithmetic can check: the access key (50 characters: issuer's municipality, generator, CPF or CNPJ, number, year and month, then the random code or, in the NT 009 format in production since December 2026, the DPS series and a 4-character code; the check digit is modulo 11 over the first 49 characters, letters worth their ASCII code minus 48, a rule the CGNFS-e documents do not spell out but real keys follow) and the DPS id against the fields they are built from, a generated status (`cStat` 100 to 103), CNPJ and CPF check digits, issuer and provider being the same, ISS = base × rate, the withheld taxes against `vTotalRet` (INSS, IRRF and CSLL, plus ISS and PIS/COFINS when the NFS-e marks them withheld), `vLiq` = service value − discounts − withholdings, IBS and CBS = base × effective rate, `vIBSTot` = state + municipal part, and `vTotNF` as `vLiq` (2026) or `vLiq` + IBS + CBS (from 2027). Values are compared in cents, with one cent of rounding where a rate is applied. The XML signature is not verified. Files are read locally and sent nowhere.
 
+## MCP server and tools
+
+TaxCite is also a set of tools another assistant or agent can call, over the Model Context Protocol (`@nestjs/mcp`, Streamable HTTP at `/mcp`, and stdio). The tools are defined once (`src/tools/tool-definitions.ts`: name, description, Zod input schema, scope); the MCP server, the gateway's tool calling and the tool selection eval read the same definitions, so the eval measures what clients see.
+
+| Tool                  | Does                                                                                                                               | Scope              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `search_legislation`  | Provisions in force about a topic, with their text                                                                                 | `legislation:read` |
+| `lookup_citation`     | The articles behind a citation ("art. 11, § 9º, da LC 214/2025"), or why it cannot be read (revoked, vetoed, ambiguous, not found) | `legislation:read` |
+| `answer_tax_question` | An answer that cites the provisions, or a refusal: the same `AnswerService` as `/answer`                                           | `answer`           |
+| `extract_contract`    | The fields of a service contract, from an uploaded PDF (`documentId`) or a public one on PNCP (`pncpId`)                           | `extract`          |
+| `read_nfse`           | An uploaded NFS-e XML, read and checked by arithmetic, without a model                                                             | `extract`          |
+| `lookup_cnpj`         | A company in the public CNPJ registry (BrasilAPI): status, main activity, Simples Nacional; no partners or contacts                | `legislation:read` |
+
+Each description says what the tool is for, when to use it and which tool to use instead, since that is what a model chooses by. A tool that cannot do what was asked returns an error written for the model to act on ("No citation found... to search by topic, use search_legislation"), not a stack trace. The server also offers a resource, `taxcite://provision/{citation}` (the article behind a citation, as Markdown, for a client to attach), and a prompt, `review_contract`, that walks a model through a preliminary review of a contract with the tools.
+
+**Who can call what.** A caller without a key gets the same as the public web demo: legislation, answers and public contracts, within the rate limit. A key (`npm run keys`) carries scopes; `tools/list` shows a caller only the tools its scopes allow, and each tool checks the scope again when it runs. A client's own documents need a key with `documents:upload` and a consent recorded with it (who agreed, and when): they are uploaded to `POST /documents`, read by `extract_contract` or `read_nfse` by their id, and deleted right after the first read unless the upload asks to keep them (`retentionDays`, up to 30). Another key asking for a document gets "not found", so ids cannot be probed. Revoking a key stops it at once and deletes its documents.
+
+```bash
+npm run keys -- create --name "Escritório X" --scopes legislation:read,answer,extract,documents:upload --consent-by "Ana Souza, sócia"
+npm run keys -- list
+npm run keys -- revoke <id>
+npm run mcp:stdio         # the server over stdio, for Claude Desktop or Claude Code on this machine (public scopes)
+npm run eval:tools -- --models deepseek-v4-flash --runs 3
+```
+
+`docs/integration.md` shows how to connect Claude Desktop, Claude Code and an SDK client, and how to upload a document. `src/mcp/mcp-client.ts` is TaxCite's own client: it lists the tools of an MCP server and turns them into gateway tools, which is how the eval sees them.
+
+**Tool selection eval.** `evals/tools/cases.json` holds 24 requests in Portuguese: each tool, the nearby wrong tool (a citation that should not be searched, an invoice that is not a contract), requests with nothing to call (a greeting, the dollar rate) and one with a document missing. The expected call of each case is written by hand (`evals/tools/README.md`). `npm run eval:tools` lists the tools from a running server, asks the model for its first step and scores the right tool, the right arguments, no call when none is needed, and calls that were not needed; no tool runs.
+
+| Model                     | Right tool     | Right arguments | No call when none needed | Cost per run |
+| ------------------------- | -------------- | --------------- | ------------------------ | ------------ |
+| deepseek-v4-flash, 3 runs | 96%, 96%, 100% | 95%, 95%, 100%  | 5/5 each                 | US$ 0.0017   |
+| gpt-5.6-luna, 1 run       | 24/24          | 19/19           | 5/5                      | US$ 0.004    |
+
+In MCP the client's model picks the tool, not the production model, so the descriptions are measured on more than one. DeepSeek also makes 3 to 4 calls per run that were not needed (a second search, or a search after the answer tool); GPT makes none.
+
 ## Design decisions
 
 - **One gateway for all model calls**, so cost, latency and failures are recorded in one place and providers can be swapped without touching callers.
@@ -439,13 +489,17 @@ There is no model here: every value has its own tag, so reading is parsing and a
 - **Rerank pool of 40 semantic candidates.** On the earlier 118-question set (v4): 20 candidates → recall@5 0.93, MRR 0.81, rerank 580 ms (p50), about 15K characters sent; 40 → 0.95, 0.82, 703 ms, 30K; 60 → 0.93, 0.82, 739 ms, 45K. With 20, four plain-language questions whose answer semantic search ranked 21st–40th were lost (q03, q16, q71, q75); with 60, the extra candidates were distractors the reranker put above the answer (q72, q108).
 - **The answer model reasons at the provider's default.** Replaying the sources of four logged answers with the final prompt, 3 runs each (q059 and q073 must be refused, q037 and q063 answered): `none` spends no reasoning tokens but let wrong answers through (q059 refused in 1 of 3 runs, q073 in 2 of 3); `low` and `minimal` got all 12 right, like the default, and spent 20.7K and 21.9K reasoning tokens over the 24 calls against 24.8K at the default, 16% and 12% less, which one run cannot tell from noise. Lower effort also pushes the model toward refusing: with the old prompt, q073 was answered in 3 of 3 runs at the default but refused in 2 of 3 at `low` and 3 of 3 at `minimal`. Whether that makes it refuse questions it should answer needs the full eval (3 runs of 100 questions), which was not run because the saving is small. The option used to set the level was removed after the test; `reasoning` is still a gateway option (`StructuredOptions`).
 - **Versioned wordings:** an amendment adds a `provision_version` instead of overwriting text, so revoked and superseded wordings stay out of retrieval by default but remain traceable.
+- **Tools are thin and shared.** Each tool calls a service that already exists (`RetrievalService`, `AnswerService`, `ContractExtractor`, the NFS-e reader), so the deterministic rules (refusal without sources, citation checks, extraction checks) hold whether the call comes from the UI, an API client or an assistant over MCP.
+- **Scopes are checked by the tool, not by `@nestjs/authorization`.** There are four scopes and one rule (a tool needs its scope), so a 20-line helper (`src/auth/client.ts`) is enough; the authorization package's policies and its deny-by-default on every route would be more to keep than to gain. The MCP server's own `scopes` option needs OAuth, which this API does not use, so the server hides tools with its `filter` option instead.
+- **API keys, not OAuth.** The clients are firms and their scripts and agents, so a key per client, with scopes and the consent recorded on it, is enough; keys are stored as SHA-256 and looked up on every request, so revoking one takes effect at once. OAuth comes when a client's assistant has to sign in on behalf of a person.
+- **A client's document is kept until it is read.** The default leaves nothing behind after the tool runs; keeping it is the client's choice, up to 30 days, and expired documents are swept every 15 minutes.
 - **Privacy:** a client's documents go only to endpoints with zero data retention, enforced in the routing, and only with consent; public data may go to any provider. The OpenRouter key lives only in `.env`.
 
 ## Roadmap
 
 1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
 2. Structured contract extraction (done; see "Contract extraction"): 30 public service contracts from PNCP, OCR for scanned pages, an extractor with checks and a corrective retry, accuracy and cost per contract measured against a hand-written key; service invoices (NFS-e, national standard) read and checked without a model. Next for invoices, as most clients keep only the PDF: fetch the XML from the national environment (ADN) by the access key printed on the PDF, through its distribution to taxpayers with the client's digital certificate; and when only the PDF exists, read the DANFSe and run the same arithmetic checks on it, marked as less certain than the XML. A client's invoices follow the same privacy policy as its contracts
-3. MCP server
+3. MCP server (done; see "MCP server and tools"): six tools over HTTP and stdio, API keys with scopes and consent, uploaded documents with retention, a tool selection eval. Next: Claude in the tool selection eval, and OAuth for assistants that sign in on behalf of a person
 4. Analysis agent that drafts a preliminary opinion with sources, with human approval
 5. Observability (Langfuse), more questions in the negatives set (false premises)
 6. Hosted deployment

@@ -6,7 +6,9 @@ import {
   NoObjectGeneratedError,
   NoOutputGeneratedError,
   Output,
+  stepCountIs,
   streamText,
+  type ToolSet,
   type FlexibleSchema,
   type LanguageModel,
   type LanguageModelCallOptions,
@@ -42,6 +44,13 @@ export type CallRecord = {
   reasoning?: string;
   /** Upstream provider that served the call, when the API reports it (OpenRouter does). */
   provider?: string;
+  /**
+   * Tool calling only: the tools the model called, by name, in order. Their
+   * arguments are not recorded, for the same reason as the prompt.
+   */
+  toolCalls?: string[];
+  /** Tool calling only: model steps the call took. */
+  steps?: number;
 };
 
 export type GenerateResult = { text: string; record: CallRecord };
@@ -75,6 +84,42 @@ export type StructuredStreamEvent<T> =
   /** The attempt failed after partials were sent: forget them, a new attempt follows. */
   | { type: 'reset' }
   | { type: 'done'; result: StructuredResult<T> };
+
+/** A tool the model may call: what it is for, its input, and how to run it. */
+export type ToolDefinition = {
+  /** Read by the model to choose the tool: say when to use it and when not. */
+  description: string;
+  inputSchema: FlexibleSchema<unknown>;
+  /** Without it, the call is returned to the caller and not run. */
+  execute?: (input: unknown) => Promise<unknown>;
+};
+
+export type ToolCallResult = {
+  name: string;
+  input: unknown;
+  /** What the tool returned, when it was run. */
+  output?: unknown;
+};
+
+export type ToolsOptions = Omit<StructuredOptions, 'maxAttempts'> & {
+  /** Instructions sent as the system message. */
+  system?: string;
+  /**
+   * Model steps at most: 1 returns the first tool calls (run, when they have
+   * `execute`, but not read by the model); more lets the model read the
+   * results and go on. Default: 1.
+   */
+  maxSteps?: number;
+};
+
+export type ToolsResult = {
+  /** The model's last text, empty when it ended on a tool call. */
+  text: string;
+  /** Every tool call of every step, in order. */
+  toolCalls: ToolCallResult[];
+  /** Record of the whole call, usage summed over the steps. */
+  record: CallRecord;
+};
 
 export type CompareEntry =
   | ({ model: string; ok: true } & GenerateResult)
@@ -400,6 +445,104 @@ export class LlmGateway {
     }
 
     throw new StructuredOutputError('invalid', maxAttempts, lastProblem);
+  }
+
+  /**
+   * Lets the model call tools (function calling). With `maxSteps` 1 (the
+   * default) it returns the calls the model chose, which is what a tool
+   * selection eval needs (give tools without `execute` to skip running them);
+   * with more, the model reads the results of the tools it ran and goes on. Invalid inputs come back as
+   * calls with the error as output, so the caller sees them.
+   */
+  async generateWithTools(
+    modelId: string,
+    prompt: string | ModelMessage[],
+    tools: Record<string, ToolDefinition>,
+    options: ToolsOptions = {},
+  ): Promise<ToolsResult> {
+    const model = this.models[modelId];
+    if (!model) throw new UnknownModelError(modelId, this.listModels());
+
+    const messages: ModelMessage[] =
+      typeof prompt === 'string' ? [{ role: 'user', content: prompt }] : prompt;
+    const startedAt = Date.now();
+    const base = {
+      timestamp: new Date(startedAt).toISOString(),
+      model: modelId,
+      promptChars:
+        (options.system?.length ?? 0) +
+        messages.reduce(
+          (total, m) =>
+            total +
+            (typeof m.content === 'string'
+              ? m.content.length
+              : JSON.stringify(m.content).length),
+          0,
+        ),
+      ...(options.reasoning ? { reasoning: options.reasoning } : {}),
+    };
+    const toolSet: ToolSet = Object.fromEntries(
+      Object.entries(tools).map(([name, t]) => [
+        name,
+        // `tool()` only types its argument; the set is typed at runtime here.
+        {
+          description: t.description,
+          inputSchema: t.inputSchema,
+          ...(t.execute ? { execute: t.execute } : {}),
+        } as ToolSet[string],
+      ]),
+    );
+
+    try {
+      const result = await generateText({
+        model,
+        system: options.system,
+        messages,
+        tools: toolSet,
+        stopWhen: stepCountIs(options.maxSteps ?? 1),
+        reasoning: options.reasoning,
+        ...(options.routing
+          ? { providerOptions: { openrouter: { provider: options.routing } } }
+          : {}),
+        include: { responseBody: true },
+        abortSignal: this.abortSignal(options),
+      });
+      const toolCalls: ToolCallResult[] = result.steps.flatMap((step) =>
+        step.toolCalls.map((call) => {
+          const done = step.toolResults.find(
+            (r) => r.toolCallId === call.toolCallId,
+          );
+          const failed =
+            call.invalid === true
+              ? { output: { error: errorMessage(call.error) } }
+              : {};
+          return {
+            name: call.toolName,
+            input: call.input,
+            ...(done ? { output: done.output } : failed),
+          };
+        }),
+      );
+      const record: CallRecord = {
+        ...base,
+        status: 'ok',
+        ms: Date.now() - startedAt,
+        ...this.usageFields(modelId, result.totalUsage),
+        ...providerField(result.response.body),
+        toolCalls: toolCalls.map((c) => c.name),
+        steps: result.steps.length,
+      };
+      await this.writeRecord(record);
+      return { text: result.text, toolCalls, record };
+    } catch (error) {
+      await this.writeRecord({
+        ...base,
+        status: 'error',
+        ms: Date.now() - startedAt,
+        error: errorMessage(error),
+      });
+      throw error;
+    }
   }
 
   /** Calls several models with the same prompt. One failure does not stop the others. */

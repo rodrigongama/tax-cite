@@ -161,3 +161,53 @@ export const chunk = pgTable(
     index('chunk_tsv_gin_idx').using('gin', t.tsv),
   ],
 );
+
+/**
+ * An API key: one client of TaxCite (a firm, a partner system). The key itself
+ * is shown once, when created; only its SHA-256 is stored. `scopes` say which
+ * tools it may call; `documents:upload` also needs the client's consent to
+ * send its documents to the model's provider (zero data retention).
+ */
+export const apiKey = pgTable('api_key', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  hash: text('hash').notNull(),
+  scopes: text('scopes').array().notNull(),
+  consentBy: text('consent_by'),
+  consentAt: timestamp('consent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+});
+
+export const documentKind = pgEnum('document_kind', ['contract', 'nfse']);
+
+/**
+ * A file a client uploaded. The bytes are in object storage under
+ * `storageKey`; the row says whose it is and when it goes. A document with
+ * `deleteAfter` null is deleted as soon as a tool has read it.
+ */
+export const document = pgTable(
+  'document',
+  {
+    id: text('id').primaryKey(),
+    apiKeyId: text('api_key_id')
+      .notNull()
+      .references(() => apiKey.id, { onDelete: 'cascade' }),
+    kind: documentKind('kind').notNull(),
+    filename: text('filename').notNull(),
+    contentType: text('content_type').notNull(),
+    size: integer('size').notNull(),
+    storageKey: text('storage_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    deleteAfter: timestamp('delete_after', { withTimezone: true }),
+  },
+  (t) => [
+    index('document_api_key_idx').on(t.apiKeyId),
+    index('document_delete_after_idx').on(t.deleteAfter),
+  ],
+);

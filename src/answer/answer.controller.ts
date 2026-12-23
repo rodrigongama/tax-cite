@@ -6,19 +6,27 @@ import {
   Post,
   Res,
 } from '@nestjs/common';
+import { Authenticate, CurrentUser } from '@nestjs/authentication';
 import type { Response } from 'express';
+import { type Client, requireScope } from '../auth/client.js';
 import { errorMessage } from '../llm/errors.js';
 import { AnswerService, REVIEW_NOTE } from './answer.service.js';
 
 const MAX_QUESTION_LENGTH = 2000;
 
+// Open to callers without a key, as the public demo is; a key must have the scope.
+@Authenticate({ optional: true })
 @Controller('answer')
 export class AnswerController {
   constructor(private readonly answers: AnswerService) {}
 
   /** POST /answer { "question": "..." } */
   @Post()
-  async answer(@Body() body: { question?: unknown }) {
+  async answer(
+    @Body() body: { question?: unknown },
+    @CurrentUser() client: Client | null,
+  ) {
+    requireScope(client, 'answer');
     const question = this.validQuestion(body);
     try {
       return {
@@ -37,7 +45,12 @@ export class AnswerController {
    * logs, which means the browser reads it with fetch, not EventSource.
    */
   @Post('stream')
-  async stream(@Body() body: { question?: unknown }, @Res() res: Response) {
+  async stream(
+    @Body() body: { question?: unknown },
+    @CurrentUser() client: Client | null,
+    @Res() res: Response,
+  ) {
+    requireScope(client, 'answer');
     // Validated before any header goes out, so a bad question is a plain 400.
     const question = this.validQuestion(body);
 

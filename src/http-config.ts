@@ -1,6 +1,7 @@
 /** HTTP settings read from the environment, kept pure so they can be tested. */
 
 import type { ThrottlerModuleOptions } from '@nestjs/throttler';
+import { raw } from 'express';
 import { clientIp } from './client-ip.js';
 
 /** CORS_ORIGIN: comma-separated list of allowed origins. Unset or empty: no CORS. */
@@ -44,6 +45,17 @@ export function parseThrottle(env: Record<string, string | undefined>) {
   };
 }
 
+/**
+ * MCP_THROTTLE_LIMIT requests to /mcp per THROTTLE_WINDOW_SECONDS, per IP.
+ * Higher than the answer route's: a client lists the tools before it calls
+ * one, and most tools cost no model call. Default 30.
+ */
+export function parseMcpThrottleLimit(
+  env: Record<string, string | undefined>,
+): number {
+  return positiveInteger('MCP_THROTTLE_LIMIT', env.MCP_THROTTLE_LIMIT, 30);
+}
+
 /** Options of the global rate limit: per client IP (see `clientIp`), from the environment. */
 export function throttlerOptions(
   env: Record<string, string | undefined>,
@@ -69,3 +81,15 @@ export function parseTrustProxy(value: string | undefined): number {
   }
   return parsed;
 }
+
+/** Uploaded documents arrive as the raw body (PDF or XML), up to 20 MB: mounted on /documents. */
+export const documentBodyParser = () =>
+  raw({
+    type: [
+      'application/pdf',
+      'application/xml',
+      'text/xml',
+      'application/octet-stream',
+    ],
+    limit: '20mb',
+  });
