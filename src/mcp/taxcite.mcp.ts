@@ -85,6 +85,26 @@ export class TaxCiteMcp {
     return this.run(() => this.tools.lookupCnpj(input, this.auth.user));
   }
 
+  // Starts a workflow that writes a review: not read-only.
+  @Tool(
+    tool('start_contract_review', {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    }),
+  )
+  startReview(input: ToolInput<'start_contract_review'>) {
+    return this.run(() =>
+      this.tools.startContractReview(input, this.auth.user),
+    );
+  }
+
+  @Tool(tool('get_contract_review', readOnly))
+  getReview(input: ToolInput<'get_contract_review'>) {
+    return this.run(() => this.tools.getContractReview(input, this.auth.user));
+  }
+
   /** The text of a cited provision, for a client to attach to the context. */
   @ResourceTemplate({
     uriTemplate: 'taxcite://provision/{citation}',
@@ -130,10 +150,10 @@ export class TaxCiteMcp {
       : `pncpId "${contract}"`;
     return `Prepare a preliminary tax review of the service contract with ${arg}, in Portuguese.
 
-1. Read it with extract_contract. List the fields in its warnings as points to check by hand.
+1. Start it with start_contract_review, then read it with get_contract_review until its stage is awaiting_review (a minute or two). If it failed, say why.
 2. Check each party's CNPJ with lookup_cnpj: registration status, main activity, Simples Nacional.
-3. For each withheld tax and each tax clause, find the provision that governs it with search_legislation or lookup_citation, and say whether the contract agrees with it. Cite the provision; when the law is not in TaxCite (state or municipal rules, case law), say so instead of guessing.
-4. End with the open points and a note that this is a draft for review, not legal advice.`;
+3. Present each point of the draft with its answer and the provisions it cites. Say which points TaxCite could not answer (out_of_scope, refused, skipped, failed) and list the extraction warnings as fields to check by hand.
+4. Tell the user that a person approves, edits or discards each point in TaxCite, which then writes the final report; you cannot approve it. End with a note that this is a draft for review, not legal advice.`;
   }
 
   /** A `ToolError` goes back to the model as the tool's error; anything else is logged and stays internal. */

@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "id": "r01",
+      "contract": "c01",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r02",
+      "contract": "c02",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r03",
+      "contract": "c03",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r04",
+      "contract": "c04",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r05",
+      "contract": "c05",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r06",
+      "contract": "c06",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r07",
+      "contract": "c07",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r08",
+      "contract": "c08",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r09",
+      "contract": "c09",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r10",
+      "contract": "c10",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r11",
+      "contract": "c11",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r12",
+      "contract": "c12",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r13",
+      "contract": "c13",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r14",
+      "contract": "c14",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r15",
+      "contract": "c15",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r16",
+      "contract": "c16",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r17",
+      "contract": "c17",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r18",
+      "contract": "c18",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r19",
+      "contract": "c19",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r20",
+      "contract": "c20",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r21",
+      "contract": "c21",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r22",
+      "contract": "c22",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r23",
+      "contract": "c23",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r24",
+      "contract": "c24",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r25",
+      "contract": "c25",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r26",
+      "contract": "c26",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r27",
+      "contract": "c27",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r28",
+      "contract": "c28",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r29",
+      "contract": "c29",
+      "status": "todo",
+      "expected": null
+    },
+    {
+      "id": "r30",
+      "contract": "c30",
+      "status": "todo",
+      "expected": null
+    }
+  ]
+}

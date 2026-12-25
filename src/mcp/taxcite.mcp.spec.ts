@@ -1,3 +1,4 @@
+import { ReviewsService } from '../review/reviews.service.js';
 import { type INestApplication, Injectable } from '@nestjs/common';
 import {
   ApiKeyProvider,
@@ -140,6 +141,7 @@ describe('TaxCite over MCP (Streamable HTTP)', () => {
         },
         { provide: PNCP_CLIENT, useValue: {} },
         { provide: OCR_ENGINE_FACTORY, useValue: () => ({}) },
+        { provide: ReviewsService, useValue: {} },
       ],
     }).compile();
     app = moduleRef.createNestApplication();

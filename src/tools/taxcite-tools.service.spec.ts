@@ -6,6 +6,7 @@ import type { PncpClient } from '../contracts/pncp-client.js';
 import type { DocumentsService } from '../documents/documents.service.js';
 import type { ContractExtractor } from '../extraction/contract-extractor.js';
 import type { RetrievalService } from '../retrieval/retrieval.service.js';
+import type { ReviewsService } from '../review/reviews.service.js';
 import type { CnpjLookup } from './cnpj-lookup.js';
 import { TaxCiteTools } from './taxcite-tools.service.js';
 import { ToolError } from './tool-error.js';
@@ -34,6 +35,12 @@ function tools(overrides: { open?: unknown; pncp?: Partial<PncpClient> } = {}) {
         release,
       })),
   };
+  const reviews = {
+    start: vi.fn(async () => ({ id: 'r1', stage: 'reading' })),
+    get: vi.fn(async () => {
+      throw new Error('not found');
+    }),
+  };
   const answer = vi.fn(async () => ({
     status: 'answered',
     text: 'ok',
@@ -48,8 +55,9 @@ function tools(overrides: { open?: unknown; pncp?: Partial<PncpClient> } = {}) {
     {} as CnpjLookup,
     (overrides.pncp ?? {}) as PncpClient,
     () => ({ recognize: vi.fn(), close: vi.fn(async () => {}) }),
+    reviews as unknown as ReviewsService,
   );
-  return { service, release, documents, answer };
+  return { service, release, documents, answer, reviews };
 }
 
 describe('TaxCiteTools', () => {
@@ -123,5 +131,22 @@ describe('TaxCiteTools', () => {
       broken.service.extractContract({ documentId: DOC }, FIRM),
     ).rejects.toThrow();
     expect(release).toHaveBeenCalledOnce();
+  });
+
+  it('starts a review and hides one the key does not own', async () => {
+    const { service, reviews } = tools();
+    await expect(
+      service.startContractReview({ pncpId: 'x' }, READER),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.startContractReview({ pncpId: 'x' }, null),
+    ).resolves.toMatchObject({ reviewId: 'r1', stage: 'reading' });
+    expect(reviews.start).toHaveBeenCalledWith({ pncpId: 'x' }, null);
+    await expect(
+      service.getContractReview(
+        { reviewId: '00000000-0000-4000-8000-000000000000' },
+        null,
+      ),
+    ).rejects.toThrow(ToolError);
   });
 });

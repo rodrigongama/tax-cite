@@ -145,7 +145,7 @@ describe('API keys over HTTP', () => {
       consentBy: 'Bruno',
     });
     await upload(own.key).expect(201);
-    expect(await keys.revoke(own.id)).toEqual({ documents: 1 });
+    expect(await keys.revoke(own.id)).toEqual({ documents: 1, reviews: 0 });
     await upload(own.key).expect(401);
     expect([...blobs.keys()].some((k) => k.includes(own.id))).toBe(false);
   });

@@ -23,12 +23,12 @@ claude mcp add --transport http taxcite "$TAXCITE_API/mcp" \
   --header "Authorization: Bearer taxcite_..."
 ```
 
-| Scope              | Tools                                                  |
-| ------------------ | ------------------------------------------------------ |
-| `legislation:read` | `search_legislation`, `lookup_citation`, `lookup_cnpj` |
-| `answer`           | `answer_tax_question`                                  |
-| `extract`          | `extract_contract`, `read_nfse`                        |
-| `documents:upload` | uploading your own documents (`/documents`)            |
+| Scope              | Tools                                                                           |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `legislation:read` | `search_legislation`, `lookup_citation`, `lookup_cnpj`                          |
+| `answer`           | `answer_tax_question`                                                           |
+| `extract`          | `extract_contract`, `read_nfse`, `start_contract_review`, `get_contract_review` |
+| `documents:upload` | uploading your own documents (`/documents`)                                     |
 
 The client lists only the tools the key allows. A key that is wrong, expired or revoked gets 401.
 
@@ -46,6 +46,24 @@ curl -X POST "$TAXCITE_API/documents?filename=contrato.pdf" \
 Send a contract as `application/pdf` and an NFS-e of the national standard as `application/xml`, up to 20 MB. Then ask the assistant to read it by its id ("extract the contract 24807bc0-..."), which calls `extract_contract` or `read_nfse`.
 
 By default the document is deleted as soon as a tool has read it. To keep it for later calls, add `&retentionDays=7` (1 to 30) to the upload. `GET /documents` lists the key's documents and `DELETE /documents/<id>` deletes one. Revoking the key deletes all of them.
+
+## Contract reviews
+
+A review reads a contract, answers each of its tax points from the law, and waits for a person to approve, correct or discard each answer before it writes the report. An assistant can start and read one (`start_contract_review`, `get_contract_review`, or the `review_contract` prompt); only a person decides, over HTTP or on the review screen of the web UI.
+
+```bash
+curl -X POST "$TAXCITE_API/reviews" -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" -d '{"documentId":"24807bc0-..."}'
+# {"id":"6a81424b-...","stage":"reading",...}
+curl "$TAXCITE_API/reviews/6a81424b-..." -H "Authorization: Bearer $KEY"
+# stage: reading -> planning -> answering -> awaiting_review, with the draft's points
+curl -X POST "$TAXCITE_API/reviews/6a81424b-.../decision" -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"reviewer":"Ana Souza","decisions":[{"pointId":"invoice","decision":"approve"},{"pointId":"withholding-iss","decision":"discard"}]}'
+curl "$TAXCITE_API/reviews/6a81424b-.../report.md" -H "Authorization: Bearer $KEY"
+```
+
+A decision lists every point of the draft: `approve`, `discard`, or `edit` with the corrected `text`, and an optional `note`. A public contract can be reviewed without a key, with `{"pncpId":"..."}`. A draft not decided in 14 days expires.
 
 ## From code
 

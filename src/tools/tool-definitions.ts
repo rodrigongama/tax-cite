@@ -14,6 +14,8 @@ export const TOOL_NAMES = [
   'extract_contract',
   'read_nfse',
   'lookup_cnpj',
+  'start_contract_review',
+  'get_contract_review',
 ] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
@@ -33,6 +35,8 @@ export const TOOL_SCOPES: Record<ToolName, Scope> = {
   extract_contract: 'extract',
   read_nfse: 'extract',
   lookup_cnpj: 'legislation:read',
+  start_contract_review: 'extract',
+  get_contract_review: 'extract',
 };
 
 /**
@@ -110,6 +114,25 @@ export const toolInputs = {
         'The CNPJ, with or without punctuation; letters allowed (alphanumeric CNPJ)',
       ),
   }),
+  start_contract_review: z.object({
+    documentId: z
+      .string()
+      .uuid()
+      .optional()
+      .describe('Id of a contract PDF the user uploaded (POST /documents)'),
+    pncpId: z
+      .string()
+      .optional()
+      .describe(
+        'Control number of a public contract on PNCP: "49942422000175-2-000467/2026"',
+      ),
+  }),
+  get_contract_review: z.object({
+    reviewId: z
+      .string()
+      .uuid()
+      .describe('Id that start_contract_review returned'),
+  }),
 } satisfies Record<ToolName, z.ZodType>;
 
 export type ToolInput<N extends ToolName> = z.infer<(typeof toolInputs)[N]>;
@@ -121,6 +144,8 @@ export const toolTitles: Record<ToolName, string> = {
   extract_contract: 'Extract a service contract',
   read_nfse: 'Read and check an NFS-e',
   lookup_cnpj: 'Look up a CNPJ',
+  start_contract_review: 'Start a tax review of a contract',
+  get_contract_review: 'Read a contract review',
 };
 
 export const toolDescriptions: Record<ToolName, string> = {
@@ -130,4 +155,6 @@ export const toolDescriptions: Record<ToolName, string> = {
   extract_contract: `Reads a service contract into fields: parties with CNPJ or CPF and role, subject, places of service, total and monthly value, dates, term, withheld taxes with rates, and tax clauses. Give exactly one of documentId (a PDF the user uploaded) or pncpId (a public contract on PNCP). Scanned pages are read by OCR. Fields that fail a check come back in warnings: review those first. Use it for contracts, not for invoices (use read_nfse). Takes up to a minute and costs a model call.`,
   read_nfse: `Reads a service invoice (NFS-e, national standard) from its XML, without a model: provider and client, service code, values, ISS, withheld taxes (INSS, IRRF, CSLL, PIS, COFINS, ISS), net value, IBS and CBS. Also checks it by arithmetic (access key and check digit, CNPJ and CPF, ISS, withholdings, net value, IBS and CBS) and lists what does not add up. Use it for invoices uploaded as XML; a PDF (DANFSe) is not read. Do not use it for contracts (use extract_contract).`,
   lookup_cnpj: `Looks up a company by CNPJ in the public registry of the Receita Federal: legal and trade name, registration status, main activity (CNAE), legal nature, municipality and UF, start date, and whether it opted for Simples Nacional or MEI. Use it to check a company named in a contract or invoice. It does not return partners or contacts. Do not use it to read a contract or an invoice.`,
+  start_contract_review: `Starts a tax review of a service contract: reads it, finds its tax points (withheld taxes, tax clauses, place of service) and answers each from ${NORMS}, cited, or refused when those texts do not cover it. Give exactly one of documentId (a PDF the user uploaded) or pncpId (a public contract on PNCP). It runs in the background for a minute or two and returns the review id: read the draft with get_contract_review. The draft then waits for a person to approve, edit or discard each point in TaxCite; no tool can do that. Use it when the user wants a contract reviewed for taxes; to only read the contract's fields, use extract_contract. Costs several model calls.`,
+  get_contract_review: `Reads a contract review started with start_contract_review: its stage (reading, planning, answering, awaiting_review, finishing, done, expired, failed), the points of the draft with their answers and sources, and, once a person has reviewed it, the final report. It cannot approve or change the draft: a person does that in TaxCite.`,
 };

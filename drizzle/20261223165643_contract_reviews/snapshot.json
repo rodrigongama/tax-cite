@@ -1,0 +1,427 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ebaace6d-0d5d-4804-906d-2753b623615e",
+  "prevIds": [
+    "4c4ddd44-1428-4862-b111-0a4e8658237a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "review_stage"
+      ],
+      "writes": [
+        "s|enum|public.review_stage",
+        "n|enum|public.review_stage",
+        "e|enum|public.review_stage",
+        "n|type|public.review_stage"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "contract_review"
+      ],
+      "writes": [
+        "s|tbl|public.contract_review",
+        "n|tbl|public.contract_review",
+        "e|tbl|public.contract_review",
+        "n|rel|public.contract_review",
+        "n|type|public.contract_review",
+        "n|rel|public.contract_review_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.review_stage"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "contract_review",
+        "contract_review_api_key_idx"
+      ],
+      "writes": [
+        "s|idx|public.contract_review_api_key_idx",
+        "n|idx|public.contract_review_api_key_idx",
+        "e|idx|public.contract_review_api_key_idx",
+        "n|rel|public.contract_review_api_key_idx"
+      ],
+      "reads": [
+        "n|tbl|public.contract_review",
+        "n|sch|public",
+        "n|col|public.contract_review.api_key_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "contract_review",
+        "contract_review_delete_after_idx"
+      ],
+      "writes": [
+        "s|idx|public.contract_review_delete_after_idx",
+        "n|idx|public.contract_review_delete_after_idx",
+        "e|idx|public.contract_review_delete_after_idx",
+        "n|rel|public.contract_review_delete_after_idx"
+      ],
+      "reads": [
+        "n|tbl|public.contract_review",
+        "n|sch|public",
+        "n|col|public.contract_review.delete_after"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "contract_review"
+      ],
+      "writes": [
+        "s|fk|public.contract_review.contract_review_api_key_id_api_key_id_fkey",
+        "n|fk|public.contract_review.contract_review_api_key_id_api_key_id_fkey",
+        "e|fk|public.contract_review.contract_review_api_key_id_api_key_id_fkey",
+        "n|con|public.contract_review.contract_review_api_key_id_api_key_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.contract_review",
+        "n|sch|public",
+        "n|tbl|public.api_key",
+        "n|sch|public",
+        "n|col|public.contract_review.api_key_id",
+        "n|col|public.api_key.id",
+        "e|uniqueness|public.api_key.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "contract_review",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "review_stage",
+        "values": [
+          "reading",
+          "planning",
+          "answering",
+          "awaiting_review",
+          "finishing",
+          "done",
+          "expired",
+          "failed"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "api_key_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "source",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "stage",
+        "type": "review_stage",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "draft",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "decision",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "report",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "error",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "cost",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "calls",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "delete_after",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "contract_review_api_key_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "api_key_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "contract_review_delete_after_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "delete_after",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "contract_review_api_key_id_api_key_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "api_key_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "api_key",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "contract_review",
+        "name": "contract_review_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

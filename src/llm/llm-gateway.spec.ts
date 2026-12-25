@@ -1,7 +1,11 @@
 import { APICallError } from 'ai';
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import { z } from 'zod';
-import { StructuredOutputError, UnknownModelError } from './errors.js';
+import {
+  RunBudgetExceededError,
+  StructuredOutputError,
+  UnknownModelError,
+} from './errors.js';
 import { LlmGateway, type CallRecord } from './llm-gateway.js';
 
 function fakeModel(
@@ -144,6 +148,76 @@ describe('LlmGateway', () => {
     expect(results).toHaveLength(2);
     expect(results.find((r) => r.model === 'good')?.ok).toBe(true);
     expect(results.find((r) => r.model === 'broken')?.ok).toBe(false);
+  });
+});
+
+describe('LlmGateway.withRun', () => {
+  let records: CallRecord[];
+  const recordCall = async (record: CallRecord) => {
+    records.push(record);
+  };
+  beforeEach(() => {
+    records = [];
+  });
+  const priced = () =>
+    new LlmGateway(
+      { fake: fakeModel({ raw: { cost: 0.01 } }) },
+      { recordCall },
+    );
+
+  it('tags the calls with the run id and sums what they spent', async () => {
+    const gateway = priced();
+    const { value, spent } = await gateway.withRun(
+      { runId: 'r1' },
+      async () => {
+        await gateway.generate('fake', 'a');
+        await gateway.generate('fake', 'b');
+        return 'done';
+      },
+    );
+    expect(value).toBe('done');
+    expect(spent.calls).toBe(2);
+    expect(spent.cost).toBeCloseTo(0.02);
+    expect(records.map((r) => r.runId)).toEqual(['r1', 'r1']);
+    await gateway.generate('fake', 'outside');
+    expect(records[2].runId).toBeUndefined();
+  });
+
+  it('stops a run at its call limit before calling the model', async () => {
+    const gateway = priced();
+    const run = gateway.withRun({ runId: 'r2', maxCalls: 1 }, async () => {
+      await gateway.generate('fake', 'a');
+      await gateway.generate('fake', 'b');
+    });
+    await expect(run).rejects.toBeInstanceOf(RunBudgetExceededError);
+    await expect(run).rejects.toMatchObject({
+      limit: 'calls',
+      spent: { calls: 1 },
+    });
+    expect(records).toHaveLength(1);
+  });
+
+  it('stops a run at its cost limit', async () => {
+    const gateway = priced();
+    await expect(
+      gateway.withRun({ runId: 'r3', maxCost: 0.015 }, async () => {
+        for (let i = 0; i < 5; i++) await gateway.generate('fake', 'x');
+      }),
+    ).rejects.toMatchObject({ limit: 'cost' });
+    expect(records).toHaveLength(2);
+  });
+
+  it('keeps parallel runs apart', async () => {
+    const gateway = priced();
+    const [a, b] = await Promise.all([
+      gateway.withRun({ runId: 'a' }, () => gateway.generate('fake', 'x')),
+      gateway.withRun({ runId: 'b' }, async () => {
+        await gateway.generate('fake', 'y');
+        await gateway.generate('fake', 'z');
+      }),
+    ]);
+    expect(a.spent.calls).toBe(1);
+    expect(b.spent.calls).toBe(2);
   });
 });
 

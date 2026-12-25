@@ -35,6 +35,22 @@ export class StructuredOutputError extends Error {
  * The useful part (status code and body) sits on the APICallError, or on the
  * `lastError` of the RetryError the SDK throws after giving up, so it is added here.
  */
+/** A run (`LlmGateway.withRun`) reached its cost or call limit: no more model calls in it. */
+export class RunBudgetExceededError extends Error {
+  constructor(
+    readonly runId: string,
+    readonly limit: 'cost' | 'calls',
+    readonly spent: { cost: number; calls: number },
+  ) {
+    super(
+      limit === 'cost'
+        ? `Run ${runId} reached its cost limit (US$ ${spent.cost.toFixed(4)} spent).`
+        : `Run ${runId} reached its limit of ${spent.calls} model calls.`,
+    );
+    this.name = 'RunBudgetExceededError';
+  }
+}
+
 export function errorMessage(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   const inner = RetryError.isInstance(error) ? error.lastError : error;

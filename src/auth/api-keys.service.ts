@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { desc, eq } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
-import { apiKey } from '../db/schema.js';
+import { apiKey, contractReview } from '../db/schema.js';
 import { DocumentsService } from '../documents/documents.service.js';
 import type { Scope } from '../tools/tool-definitions.js';
 import { ApiKeyAuth } from './api-key.auth.js';
@@ -66,13 +66,20 @@ export class ApiKeysService {
   }
 
   /** Stops the key at once and deletes the documents it uploaded. */
-  async revoke(id: string): Promise<{ documents: number }> {
+  /** Stops the key at once and deletes its documents and reviews. */
+  async revoke(id: string): Promise<{ documents: number; reviews: number }> {
     const [row] = await this.db
       .update(apiKey)
       .set({ revokedAt: new Date() })
       .where(eq(apiKey.id, id))
       .returning({ id: apiKey.id });
     if (!row) throw new Error(`No API key with id ${id}.`);
-    return { documents: await this.documents.deleteAll(id) };
+    const documents = await this.documents.deleteAll(id);
+    // A review still running stops at its next step, when it finds its record gone.
+    const reviews = await this.db
+      .delete(contractReview)
+      .where(eq(contractReview.apiKeyId, id))
+      .returning({ id: contractReview.id });
+    return { documents, reviews: reviews.length };
   }
 }

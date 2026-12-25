@@ -1,6 +1,6 @@
 # TaxCite
 
-An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). It also reads public service contracts into structured fields (parties, values, dates, withheld taxes, tax clauses), measured field by field on 30 contracts, and checks service invoices (NFS-e) without a model. All of it is also offered to other assistants and agents as six tools over MCP, with API keys, scopes and consent for a client's own documents. Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
+An assistant for Brazilian tax law that answers **only from the text of the law, citing the provision**, and refuses when the sources do not answer. It reads the National Tax Code (CTN) and the two complementary laws of the tax reform (LC 214/2025 and LC 227/2026). It also reads public service contracts into structured fields (parties, values, dates, withheld taxes, tax clauses), measured field by field on 30 contracts, and checks service invoices (NFS-e) without a model. A contract review puts the two together: it finds a contract's tax points, answers each from the law with its provision, and waits for a person to approve, correct or discard each one before it writes the report. All of it is also offered to other assistants and agents as eight tools over MCP, with API keys, scopes and consent for a client's own documents. Backend in NestJS (TypeScript), UI in React. Every answer is a preliminary draft for human review, not legal advice.
 
 **Live demo:** https://tax-cite.vercel.app/
 
@@ -168,13 +168,15 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 - **Invoices are read from the XML only.** The NFS-e reader was checked against the official layout, with XML built from it in the tests, and its access key rule against 8 real keys; it has not yet read a real invoice file. A PDF (DANFSe) is not read.
 - **Tool selection measured on 24 requests and two models.** Claude has not been run, and one request (whether a tax applies to gifts made abroad) goes to search instead of an answer in two of three DeepSeek runs.
 - **Keys are issued from the command line.** There is no sign-up or key management screen; `npm run keys` creates, lists and revokes them.
-- **Not built.** Drafting a full preliminary opinion and an analysis agent with human approval are the roadmap, not part of this repository yet.
+- **Contract reviews are not measured yet.** The review eval (`npm run eval:review`) runs, but its answer key (`evals/review/cases.json`) is still to be written by hand, so there is no accuracy to report. One review of a real contract (c02) raised 9 points for US$ 0.005 and 9 model calls.
+- **A review answers only what the three laws hold.** The withholding of ISS, INSS, IRRF and the other federal taxes follows other laws, so those points come back "fora das normas" for the reviewer, never answered from the model's memory. That is most of what a service contract withholds today.
+- **A review of a public contract started without a key is visible to whoever has its id** (a random UUID, never listed). A review of an uploaded document belongs to its key.
 
 ## Built with
 
-NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the faithfulness eval · Vitest, supertest and oxlint · React, Vite and Tailwind for the UI.
+NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the faithfulness eval · Vitest, supertest and oxlint · `@nestjs/workflows` for the contract review (durable steps, a wait for a person) · React, Vite and Tailwind for the UI.
 
-`npm test` runs 350 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 8.
+`npm test` runs 381 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 10.
 
 ```
 src/llm/         gateway: providers, structured output, call log
@@ -182,14 +184,15 @@ src/ingestion/   official HTML -> provisions -> chunks
 src/embeddings/  embedding CLI
 src/retrieval/   citation lookup, semantic search, rerank, article expansion, retrieval eval
 src/answer/      AnswerService, prompt, schema, checks, answer and faithfulness evals, controller (JSON and SSE)
-src/tools/       the six tools: definitions, what each one runs, CNPJ lookup
+src/tools/       the eight tools: definitions, what each one runs, CNPJ lookup, contract reading
+src/review/      contract review: workflow, steps, records, API, report, review eval
 src/mcp/         MCP server (HTTP and stdio), MCP client, tool selection eval
 src/auth/        API keys, scopes, consent, keys CLI
 src/documents/   a client's uploaded documents, with retention
 src/db/          Drizzle schema
 src/storage/     Neon Object Storage client
 web/             Vite + React UI
-evals/           retrieval, answer, faithfulness, extraction, tool selection
+evals/           retrieval, answer, faithfulness, extraction, tool selection, contract review
 docs/            architecture, tables, question flow, integration guide
 data/            raw legislation and sources.json (URL, date, SHA-256)
 drizzle/         migrations
@@ -242,11 +245,11 @@ The port can be changed with the `PORT` variable. Variables from `.env` (such as
 
 ## Web UI
 
-`web/` is a separate Vite + React + TypeScript + Tailwind project (a static site; it shares nothing with the Nest build). One screen: ask a question, read the answer with its `[S1]` markers, and click a marker to read the text of the provision the model was given. The sources appear as soon as they are read and the text is written as it streams. It also shows refusals, clarifying questions (pick the norm) and the review note. While the model reasons, the UI cycles through the sources it found ("Lendo CTN, art. 185-A…", one every 0.8 s). The model reads them all at once, so the order is only a progress cue, not what the model is doing. After an answer, sources that were read but not cited stay visible under "Outras fontes lidas, não citadas". A refusal shows no sources: the search found them, but a list next to "Sem base nas fontes" reads as if they were the basis.
+`web/` is a separate Vite + React + TypeScript + Tailwind project (a static site; it shares nothing with the Nest build). Two screens. The first: ask a question, read the answer with its `[S1]` markers, and click a marker to read the text of the provision the model was given. The sources appear as soon as they are read and the text is written as it streams. It also shows refusals, clarifying questions (pick the norm) and the review note. While the model reasons, the UI cycles through the sources it found ("Lendo CTN, art. 185-A…", one every 0.8 s). The model reads them all at once, so the order is only a progress cue, not what the model is doing. After an answer, sources that were read but not cited stay visible under "Outras fontes lidas, não citadas". A refusal shows no sources: the search found them, but a list next to "Sem base nas fontes" reads as if they were the basis. The second (`#revisao`): start a review of a public contract by its PNCP number, follow its stages, approve, correct or discard each point, sign with a name, and read the report as Markdown or formatted, or download it.
 
 ```bash
 cd web && npm install
-npm run dev     # http://localhost:5173, proxies /answer to localhost:3000 (run `npm run start:dev` in the root)
+npm run dev     # http://localhost:5173, proxies /answer and /reviews to localhost:3000 (run `npm run start:dev` in the root)
 npm test        # parser for the [S1] markers
 npm run build   # type-checks and writes web/dist
 ```
@@ -255,15 +258,19 @@ For a deployed UI set `VITE_API_URL` at build time (see `web/.env.example`) and 
 
 ## API
 
-| Route                   | Does                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `POST /answer`          | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON |
-| `POST /answer/stream`   | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")             |
-| `GET /health`           | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails     |
-| `POST /mcp`             | The MCP server (Streamable HTTP): six tools, a resource and a prompt (see "MCP server and tools")           |
-| `POST /documents`       | Uploads a contract (PDF) or an NFS-e (XML) as the body; needs a key with `documents:upload` and consent     |
-| `GET /documents`        | The key's documents                                                                                         |
-| `DELETE /documents/:id` | Deletes one of them (204, or 404 for any document the key does not own)                                     |
+| Route                        | Does                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `POST /answer`               | `{ "question": "..." }` (up to 2,000 characters) returns the answer, refusal or clarifying question as JSON  |
+| `POST /answer/stream`        | The same, as server-sent events: `sources`, `delta`, `reset`, `result`, `error` (see "Answers")              |
+| `GET /health`                | Checks Postgres (`select 1`) and Neon Object Storage; answers 503 with the failing part if either fails      |
+| `POST /mcp`                  | The MCP server (Streamable HTTP): eight tools, a resource and a prompt (see "MCP server and tools")          |
+| `POST /documents`            | Uploads a contract (PDF) or an NFS-e (XML) as the body; needs a key with `documents:upload` and consent      |
+| `GET /documents`             | The key's documents                                                                                          |
+| `DELETE /documents/:id`      | Deletes one of them (204, or 404 for any document the key does not own)                                      |
+| `POST /reviews`              | Starts a contract review: `{ "pncpId": "..." }` or `{ "documentId": "..." }` (scope `extract`; 2 per minute) |
+| `GET /reviews/:id`           | The review: stage, spend, the draft and, once decided, the report (404 for a review of another key)          |
+| `POST /reviews/:id/decision` | The person's decision on each point (409 before the draft or once decided)                                   |
+| `GET /reviews/:id/report.md` | The report as Markdown                                                                                       |
 
 Every route has a per-IP rate limit (429 with `Retry-After`); `/mcp` has its own, higher one (`MCP_THROTTLE_LIMIT`), as a client lists the tools before it calls one. `/answer` and `/mcp` take callers without a key; a key goes in `Authorization: Bearer taxcite_...`, and a wrong one is a 401, never a fallback to the public scopes. `/answer` answers 400 for an invalid question and 502 when the provider fails; `/answer/stream` answers 400 before it starts, and reports a failure after that as an `error` event.
 
@@ -272,7 +279,8 @@ Every route has a per-IP rate limit (429 with `Retry-After`); `/mcp` has its own
 - **Database.** `DATABASE_URL` points to any Postgres with pgvector; on Neon it is the pooled connection. `DATABASE_URL_UNPOOLED`, when set, is used by `npm run db:migrate` (`drizzle.config.ts`). To run the evals against the local Docker database while `.env` points to Neon, set `DATABASE_URL` in `.env` to the local one (the default in `.env.example`); a value already in the environment wins over `.env`, so `DATABASE_URL=postgresql://taxcite:taxcite@localhost:5432/taxcite npm run eval:retrieval` also works for one run.
 - **Object storage.** `src/storage/` wraps Neon Object Storage (S3-compatible, private bucket `uploads`, declared in `neon.ts`; credentials in the `AWS_*` variables that `neon deploy` writes to `.env`). It holds the documents clients upload (`documents/<key id>/<document id>`) and is wired to `/health` and to `npm run smoke:storage`.
 - **Public API.** The key to the models is the asset to protect: set a spending limit on the OpenRouter key before exposing the API, set `CORS_ORIGIN` to the UI's address, and keep the rate limit (`THROTTLE_LIMIT`, `THROTTLE_WINDOW_SECONDS`). Behind Cloudflare, as on Render, the limit counts by `CF-Connecting-IP` and needs no proxy setting; elsewhere set `TRUST_PROXY` to the exact number of proxies.
-- **Migrations on deploy.** The `api_key` and `document` tables come from a migration: run `npm run db:migrate` against the production database before a version that uses them goes live.
+- **Migrations on deploy.** Tables come from migrations: run `npm run db:migrate` against the production database before a version that uses them goes live. The review's workflow tables (schema `nest_workflows`) are a migration too, and the app does not start until they exist.
+- **Review history.** The workflow keeps each step's result in Postgres, contract fields included. Set `WORKFLOWS_PAYLOAD_KEY` (32 random bytes, base64: `openssl rand -base64 32`) to encrypt it; without it the app starts and warns.
 - **UI.** A static site (`web/`): `VITE_API_URL` is read at build time, so it is set before `npm run build`, and its address goes to `CORS_ORIGIN` on the API.
 - **Privacy.** Legislation and public contracts may go to any provider. A client's documents go only to the production model, routed to endpoints with zero data retention (`zdr` in `DEEPSEEK_ROUTING`: OpenRouter refuses the call rather than send it to an endpoint that keeps or uses the data; DeepInfra and CoreWeave qualify), and only with the client's consent.
 
@@ -291,6 +299,7 @@ Every route has a per-IP rate limit (429 with `Retry-After`); `/mcp` has its own
 | `TAXCITE_MCP_URL`                                | MCP server the tool selection eval lists the tools from (default `http://localhost:3000/mcp`)                |
 | `TRUST_PROXY`                                    | Number of proxies in front of the app, for `req.ip` (the rate limit uses it only without `CF-Connecting-IP`) |
 | `AWS_*`                                          | Neon Object Storage                                                                                          |
+| `WORKFLOWS_PAYLOAD_KEY`                          | Encrypts the review workflow's stored step results (AES-GCM, 32 bytes base64)                                |
 | `VITE_API_URL` (web)                             | The API's address, at UI build time                                                                          |
 
 ## LLM gateway
@@ -439,20 +448,67 @@ A service contract is billed by NFS-e, and since 2026 the NFS-e has a national s
 
 There is no model here: every value has its own tag, so reading is parsing and a model would only add cost and a chance of a wrong digit. `nfseProblems` checks what arithmetic can check: the access key (50 characters: issuer's municipality, generator, CPF or CNPJ, number, year and month, then the random code or, in the NT 009 format in production since December 2026, the DPS series and a 4-character code; the check digit is modulo 11 over the first 49 characters, letters worth their ASCII code minus 48, a rule the CGNFS-e documents do not spell out but real keys follow) and the DPS id against the fields they are built from, a generated status (`cStat` 100 to 103), CNPJ and CPF check digits, issuer and provider being the same, ISS = base × rate, the withheld taxes against `vTotalRet` (INSS, IRRF and CSLL, plus ISS and PIS/COFINS when the NFS-e marks them withheld), `vLiq` = service value − discounts − withholdings, IBS and CBS = base × effective rate, `vIBSTot` = state + municipal part, and `vTotNF` as `vLiq` (2026) or `vLiq` + IBS + CBS (from 2027). Values are compared in cents, with one cent of rounding where a rate is applied. The XML signature is not verified. Files are read locally and sent nowhere.
 
+## Contract reviews
+
+A review takes one service contract, finds its tax points and answers each one from the law, then stops until a person decides on each answer. Only then is the report written, with the reviewer's name and only what they kept. It is a fixed workflow, not an agent that chooses its own steps: the model writes the questions and the answers, and code decides everything else.
+
+```mermaid
+flowchart LR
+  R["Read the contract<br/>PDF text or OCR, extraction"] --> P["Points<br/>one per withheld tax,<br/>clause topic, place of service"]
+  P --> Q["Plan<br/>the model writes a question<br/>per point; none for ISS, IRRF..."]
+  Q --> A["Answer each point<br/>AnswerService: cited or refused"]
+  A --> D["Draft<br/>awaiting_review"]
+  D -- "approve, correct or discard<br/>each point (HTTP only)" --> F["Report<br/>Markdown, with the reviewer"]
+  D -- "14 days without a decision" --> E["Expired"]
+```
+
+| Stage             | What happens                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reading`         | The contract is read as `extract_contract` reads it (an uploaded PDF is released after this step). The fields that fail a check go to the draft as warnings.                                                                                                                                                                                                                                                                                                                                    |
+| `planning`        | Points come from the extraction, not from the model: each withheld tax, each tax clause topic, the place of service. The model writes one question per point (it may leave one empty only for the withholding of ISS, INSS or IRRF; any other empty question gets the default one) and up to two more on regimes of the reform that may apply to what the contract buys. It sees the subject and the points, never the contract's text or the parties. If it fails, default questions are used. |
+| `answering`       | Each question goes through `AnswerService`, with its rules and checks. A point outside the three laws is marked `out_of_scope` without a model call.                                                                                                                                                                                                                                                                                                                                            |
+| `awaiting_review` | The draft waits, durably, for `POST /reviews/:id/decision`: every point approved, corrected (with the new text) or discarded, and the reviewer's name. A second decision is a 409.                                                                                                                                                                                                                                                                                                              |
+| `done`            | The report: the contract's summary, the points kept, the provisions of each, the count discarded, the note, and the disclaimer.                                                                                                                                                                                                                                                                                                                                                                 |
+
+**Limits.** At most 12 points, US$ 0.05 and 40 model calls per review: every call of a review goes through the gateway with the review's id (`LlmGateway.withRun`), so it is logged with that id and refused once the review reaches a limit. The points not yet answered are then marked as skipped, and the draft says so. A step that fails is retried (reading 3 times, planning and each answer twice); a point that still fails is marked failed and the review goes on. Reviews and their history are deleted 30 days after the window to decide closes, and with the key that started them.
+
+**Risks and what limits each one.**
+
+| Risk                                                  | What limits it                                                                                                                                        |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The contract's text carries instructions to the model | The planner never sees the text, only the subject and the points; the answers come from the law, through `AnswerService`; nothing a model writes runs |
+| A wrong answer reaches the report                     | Nothing reaches the report without a person's decision on that point; answers without a valid source are refused before the draft                     |
+| The model answers outside the corpus from memory      | Points of other laws are marked out of scope by code, with no call; answers keep only provisions of the sources read                                  |
+| A review runs up cost                                 | Limits per review on cost and calls, checked before every call; 2 starts per minute per IP                                                            |
+| A model approves its own work                         | Deciding is an HTTP route for a person, not an MCP tool                                                                                               |
+| A client's contract leaks                             | Same policy as extraction: consent, the production model on zero-retention endpoints, the upload released after reading, step results encryptable     |
+| The process restarts mid-review                       | Each step's result is stored; the workflow resumes after the last finished step, and the wait survives restarts                                       |
+| Nobody decides                                        | The review expires after 14 days, and is deleted 30 days later                                                                                        |
+
+```bash
+curl -X POST localhost:3000/reviews -H 'content-type: application/json' -d '{"pncpId":"27080605001915-2-000019/2026"}'
+curl localhost:3000/reviews/<id>
+npm run eval:review                # the done cases of evals/review/cases.json
+```
+
+**Review eval.** `npm run eval:review` runs the same steps on the extracted text of each contract, without the wait, and scores the points found, the answers citing an expected provision, the refusals where the three laws do not answer, the answers given without basis, and cost, calls and time per contract (`evals/review/README.md`). The answer key is written by hand from each contract and the law.
+
 ## MCP server and tools
 
 TaxCite is also a set of tools another assistant or agent can call, over the Model Context Protocol (`@nestjs/mcp`, Streamable HTTP at `/mcp`, and stdio). The tools are defined once (`src/tools/tool-definitions.ts`: name, description, Zod input schema, scope); the MCP server, the gateway's tool calling and the tool selection eval read the same definitions, so the eval measures what clients see.
 
-| Tool                  | Does                                                                                                                               | Scope              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `search_legislation`  | Provisions in force about a topic, with their text                                                                                 | `legislation:read` |
-| `lookup_citation`     | The articles behind a citation ("art. 11, § 9º, da LC 214/2025"), or why it cannot be read (revoked, vetoed, ambiguous, not found) | `legislation:read` |
-| `answer_tax_question` | An answer that cites the provisions, or a refusal: the same `AnswerService` as `/answer`                                           | `answer`           |
-| `extract_contract`    | The fields of a service contract, from an uploaded PDF (`documentId`) or a public one on PNCP (`pncpId`)                           | `extract`          |
-| `read_nfse`           | An uploaded NFS-e XML, read and checked by arithmetic, without a model                                                             | `extract`          |
-| `lookup_cnpj`         | A company in the public CNPJ registry (BrasilAPI): status, main activity, Simples Nacional; no partners or contacts                | `legislation:read` |
+| Tool                    | Does                                                                                                                               | Scope              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `search_legislation`    | Provisions in force about a topic, with their text                                                                                 | `legislation:read` |
+| `lookup_citation`       | The articles behind a citation ("art. 11, § 9º, da LC 214/2025"), or why it cannot be read (revoked, vetoed, ambiguous, not found) | `legislation:read` |
+| `answer_tax_question`   | An answer that cites the provisions, or a refusal: the same `AnswerService` as `/answer`                                           | `answer`           |
+| `extract_contract`      | The fields of a service contract, from an uploaded PDF (`documentId`) or a public one on PNCP (`pncpId`)                           | `extract`          |
+| `read_nfse`             | An uploaded NFS-e XML, read and checked by arithmetic, without a model                                                             | `extract`          |
+| `lookup_cnpj`           | A company in the public CNPJ registry (BrasilAPI): status, main activity, Simples Nacional; no partners or contacts                | `legislation:read` |
+| `start_contract_review` | Starts a contract review (see "Contract reviews") and returns its id                                                               | `extract`          |
+| `get_contract_review`   | A review's stage, draft and report; it cannot approve: a person does that over HTTP                                                | `extract`          |
 
-Each description says what the tool is for, when to use it and which tool to use instead, since that is what a model chooses by. A tool that cannot do what was asked returns an error written for the model to act on ("No citation found... to search by topic, use search_legislation"), not a stack trace. The server also offers a resource, `taxcite://provision/{citation}` (the article behind a citation, as Markdown, for a client to attach), and a prompt, `review_contract`, that walks a model through a preliminary review of a contract with the tools.
+Each description says what the tool is for, when to use it and which tool to use instead, since that is what a model chooses by. A tool that cannot do what was asked returns an error written for the model to act on ("No citation found... to search by topic, use search_legislation"), not a stack trace. The server also offers a resource, `taxcite://provision/{citation}` (the article behind a citation, as Markdown, for a client to attach), and a prompt, `review_contract`, that walks a model through a review: start it, read the draft, check the companies, and tell the user that a person approves it in TaxCite.
 
 **Who can call what.** A caller without a key gets the same as the public web demo: legislation, answers and public contracts, within the rate limit. A key (`npm run keys`) carries scopes; `tools/list` shows a caller only the tools its scopes allow, and each tool checks the scope again when it runs. A client's own documents need a key with `documents:upload` and a consent recorded with it (who agreed, and when): they are uploaded to `POST /documents`, read by `extract_contract` or `read_nfse` by their id, and deleted right after the first read unless the upload asks to keep them (`retentionDays`, up to 30). Another key asking for a document gets "not found", so ids cannot be probed. Revoking a key stops it at once and deletes its documents.
 
@@ -473,7 +529,7 @@ npm run eval:tools -- --models deepseek-v4-flash --runs 3
 | deepseek-v4-flash, 3 runs | 96%, 96%, 100% | 95%, 95%, 100%  | 5/5 each                 | US$ 0.0017   |
 | gpt-5.6-luna, 1 run       | 24/24          | 19/19           | 5/5                      | US$ 0.004    |
 
-In MCP the client's model picks the tool, not the production model, so the descriptions are measured on more than one. DeepSeek also makes 3 to 4 calls per run that were not needed (a second search, or a search after the answer tool); GPT makes none.
+In MCP the client's model picks the tool, not the production model, so the descriptions are measured on more than one. These runs had six tools; the two review tools were added after them. DeepSeek also makes 3 to 4 calls per run that were not needed (a second search, or a search after the answer tool); GPT makes none.
 
 ## Design decisions
 
@@ -493,13 +549,17 @@ In MCP the client's model picks the tool, not the production model, so the descr
 - **Scopes are checked by the tool, not by `@nestjs/authorization`.** There are four scopes and one rule (a tool needs its scope), so a 20-line helper (`src/auth/client.ts`) is enough; the authorization package's policies and its deny-by-default on every route would be more to keep than to gain. The MCP server's own `scopes` option needs OAuth, which this API does not use, so the server hides tools with its `filter` option instead.
 - **API keys, not OAuth.** The clients are firms and their scripts and agents, so a key per client, with scopes and the consent recorded on it, is enough; keys are stored as SHA-256 and looked up on every request, so revoking one takes effect at once. OAuth comes when a client's assistant has to sign in on behalf of a person.
 - **A client's document is kept until it is read.** The default leaves nothing behind after the tool runs; keeping it is the client's choice, up to 30 days, and expired documents are swept every 15 minutes.
+- **The review is a fixed workflow, not an agent.** Its steps are always the same (read, plan, answer, wait, report), so code decides the order, the limits and what the model sees, and the model only writes questions and answers. An agent that picks its own next step would add a loop to bound and a planner that reads untrusted text, for a task with no step to choose.
+- **`@nestjs/workflows`, not LangGraph.** The review needs durable steps, retries, a wait of days for a person and a resume after a restart, in the same Nest app and Postgres. The workflow package does that with the app's own providers; LangGraph would bring a second runtime and its checkpointer for the same graph, which has no branches for a model to choose.
+- **Approval is not a tool.** A person approves a review over HTTP; the MCP tools can start and read one. An assistant that could approve would review its own work.
+- **The planner never reads the contract.** Points come from the extraction, which is checked by code; the planner gets the subject and the points, so an instruction written in a contract has no way to the planner and, through it, to the questions.
 - **Privacy:** a client's documents go only to endpoints with zero data retention, enforced in the routing, and only with consent; public data may go to any provider. The OpenRouter key lives only in `.env`.
 
 ## Roadmap
 
 1. RAG over legislation: pgvector, reranking, answers citing the provision, refusal without evidence (done; see "Results")
 2. Structured contract extraction (done; see "Contract extraction"): 30 public service contracts from PNCP, OCR for scanned pages, an extractor with checks and a corrective retry, accuracy and cost per contract measured against a hand-written key; service invoices (NFS-e, national standard) read and checked without a model. Next for invoices, as most clients keep only the PDF: fetch the XML from the national environment (ADN) by the access key printed on the PDF, through its distribution to taxpayers with the client's digital certificate; and when only the PDF exists, read the DANFSe and run the same arithmetic checks on it, marked as less certain than the XML. A client's invoices follow the same privacy policy as its contracts
-3. MCP server (done; see "MCP server and tools"): six tools over HTTP and stdio, API keys with scopes and consent, uploaded documents with retention, a tool selection eval. Next: Claude in the tool selection eval, and OAuth for assistants that sign in on behalf of a person
-4. Analysis agent that drafts a preliminary opinion with sources, with human approval
+3. MCP server (done; see "MCP server and tools"): tools over HTTP and stdio, API keys with scopes and consent, uploaded documents with retention, a tool selection eval. Next: Claude in the tool selection eval, and OAuth for assistants that sign in on behalf of a person
+4. Contract review with a person in the loop (done; see "Contract reviews"): a durable workflow that reads a contract, answers its tax points from the law, waits for a person's decision on each one and writes the report; limits on cost and calls per review, a review screen, and an end-to-end eval whose key is still to be written. Next: write the key and measure, and the regimes of the reform by what the contract buys
 5. Observability (Langfuse), more questions in the negatives set (false premises)
 6. Hosted deployment

@@ -8,6 +8,7 @@ import { AppController } from './app.controller.js';
 import { AnswerModule } from './answer/answer.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { HealthController } from './health.controller.js';
+import { ReviewModule } from './review/review.module.js';
 import { HttpThrottlerGuard } from './http-throttler.guard.js';
 import { AppService } from './app.service.js';
 import { DbModule } from './db/db.module.js';
@@ -39,6 +40,7 @@ import { RetrievalModule } from './retrieval/retrieval.module.js';
     RetrievalModule,
     AnswerModule,
     DocumentsModule,
+    ReviewModule,
     McpServerModule,
     // Streamable HTTP at /mcp. Callers without a key are served, with the
     // public scopes; the route has its own, higher limit (MCP_THROTTLE_LIMIT).

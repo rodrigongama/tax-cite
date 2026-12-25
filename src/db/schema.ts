@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   customType,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -209,5 +210,53 @@ export const document = pgTable(
   (t) => [
     index('document_api_key_idx').on(t.apiKeyId),
     index('document_delete_after_idx').on(t.deleteAfter),
+  ],
+);
+
+export const reviewStage = pgEnum('review_stage', [
+  'reading',
+  'planning',
+  'answering',
+  'awaiting_review',
+  'finishing',
+  'done',
+  'expired',
+  'failed',
+]);
+
+/**
+ * A contract review: the read model of its durable workflow (same id). The
+ * workflow writes the stage, the draft and the report; the API reads them
+ * here. A review started without a key has no `api_key_id`.
+ */
+export const contractReview = pgTable(
+  'contract_review',
+  {
+    id: text('id').primaryKey(),
+    apiKeyId: text('api_key_id').references(() => apiKey.id, {
+      onDelete: 'cascade',
+    }),
+    /** `{ documentId }` or `{ pncpId }`. */
+    source: jsonb('source').notNull(),
+    stage: reviewStage('stage').notNull(),
+    draft: jsonb('draft'),
+    decision: jsonb('decision'),
+    report: jsonb('report'),
+    error: text('error'),
+    /** US$ spent on model calls, failed attempts included. */
+    cost: doublePrecision('cost').notNull().default(0),
+    calls: integer('calls').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Deleted after this, with its workflow history. */
+    deleteAfter: timestamp('delete_after', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index('contract_review_api_key_idx').on(t.apiKeyId),
+    index('contract_review_delete_after_idx').on(t.deleteAfter),
   ],
 );

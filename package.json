@@ -38,7 +38,8 @@
     "nfse": "nest build && node dist/nfse/nfse.cli.js",
     "mcp:stdio": "nest build && node --env-file-if-exists=.env dist/mcp-stdio.js",
     "keys": "nest build && node --env-file-if-exists=.env dist/auth/keys.cli.js",
-    "eval:tools": "nest build && node --env-file-if-exists=.env dist/mcp/tool-eval.cli.js"
+    "eval:tools": "nest build && node --env-file-if-exists=.env dist/mcp/tool-eval.cli.js",
+    "eval:review": "nest build && node --env-file-if-exists=.env dist/review/review-eval.cli.js"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.105",
@@ -58,6 +59,7 @@
     "@nestjs/mcp": "^1.1.0",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/throttler": "^6.8.0",
+    "@nestjs/workflows": "^1.0.1",
     "@tesseract.js-data/por": "^1.0.0",
     "ai": "^7.1.5",
     "drizzle-orm": "1.0.0-rc.6",

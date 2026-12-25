@@ -46,8 +46,10 @@ try {
       })),
     );
   } else if (command === 'revoke' && args[0]) {
-    const { documents } = await keys.revoke(args[0]);
-    console.log(`Key ${args[0]} revoked; ${documents} document(s) deleted.`);
+    const { documents, reviews } = await keys.revoke(args[0]);
+    console.log(
+      `Key ${args[0]} revoked; ${documents} document(s) and ${reviews} review(s) deleted.`,
+    );
   } else {
     console.error(
       'Usage: npm run keys -- create --name N --scopes a,b [--consent-by WHO] [--expires YYYY-MM-DD] | list | revoke <id>',

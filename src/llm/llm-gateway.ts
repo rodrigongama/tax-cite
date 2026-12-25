@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { Logger } from '@nestjs/common';
@@ -17,6 +18,7 @@ import {
   type JSONValue,
 } from 'ai';
 import {
+  RunBudgetExceededError,
   StructuredOutputError,
   UnknownModelError,
   describeInvalidOutput,
@@ -51,7 +53,23 @@ export type CallRecord = {
   toolCalls?: string[];
   /** Tool calling only: model steps the call took. */
   steps?: number;
+  /** The run the call belongs to (`withRun`), such as a contract review. */
+  runId?: string;
 };
+
+/** Limits of a run (`withRun`). Calls that failed count too: they cost tokens. */
+export type RunLimits = {
+  runId: string;
+  /** US$. No new call starts once the run has spent this much. */
+  maxCost?: number;
+  /** No new call starts once the run has made this many. */
+  maxCalls?: number;
+};
+
+/** What a run spent: every recorded call, failed attempts included. */
+export type RunSpend = { cost: number; calls: number };
+
+type RunScope = RunLimits & RunSpend;
 
 export type GenerateResult = { text: string; record: CallRecord };
 
@@ -164,6 +182,7 @@ export class LlmGateway {
   private readonly prices: Record<string, Price>;
   private readonly recordCall: (record: CallRecord) => Promise<void>;
   private readonly timeoutMs: number;
+  private readonly runs = new AsyncLocalStorage<RunScope>();
 
   constructor(
     private readonly models: Record<string, LanguageModel>,
@@ -178,9 +197,47 @@ export class LlmGateway {
     return Object.keys(this.models);
   }
 
+  /**
+   * Runs `fn` as part of a run: every call it makes is recorded with the
+   * run's id and counted, and a call that would start past `maxCost` or
+   * `maxCalls` throws `RunBudgetExceededError` instead. Returns what `fn`
+   * returned and what its calls spent.
+   */
+  async withRun<T>(
+    limits: RunLimits,
+    fn: () => Promise<T>,
+  ): Promise<{ value: T; spent: RunSpend }> {
+    const scope: RunScope = { ...limits, cost: 0, calls: 0 };
+    try {
+      const value = await this.runs.run(scope, fn);
+      return { value, spent: { cost: scope.cost, calls: scope.calls } };
+    } catch (error) {
+      if (error instanceof Error) {
+        Object.assign(error, {
+          spent: { cost: scope.cost, calls: scope.calls },
+        });
+      }
+      throw error;
+    }
+  }
+
+  /** Throws when the current run has no budget left for another call. */
+  private checkRun(): void {
+    const run = this.runs.getStore();
+    if (!run) return;
+    const spent = { cost: run.cost, calls: run.calls };
+    if (run.maxCost !== undefined && run.cost >= run.maxCost) {
+      throw new RunBudgetExceededError(run.runId, 'cost', spent);
+    }
+    if (run.maxCalls !== undefined && run.calls >= run.maxCalls) {
+      throw new RunBudgetExceededError(run.runId, 'calls', spent);
+    }
+  }
+
   async generate(modelId: string, prompt: string): Promise<GenerateResult> {
     const model = this.models[modelId];
     if (!model) throw new UnknownModelError(modelId, this.listModels());
+    this.checkRun();
 
     const startedAt = Date.now();
     const base = {
@@ -238,6 +295,7 @@ export class LlmGateway {
     let lastProblem = '';
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      this.checkRun();
       const startedAt = Date.now();
       const base = {
         timestamp: new Date(startedAt).toISOString(),
@@ -347,6 +405,7 @@ export class LlmGateway {
     let lastProblem = '';
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      this.checkRun();
       const startedAt = Date.now();
       const base = {
         timestamp: new Date(startedAt).toISOString(),
@@ -463,6 +522,7 @@ export class LlmGateway {
     const model = this.models[modelId];
     if (!model) throw new UnknownModelError(modelId, this.listModels());
 
+    this.checkRun();
     const messages: ModelMessage[] =
       typeof prompt === 'string' ? [{ role: 'user', content: prompt }] : prompt;
     const startedAt = Date.now();
@@ -575,6 +635,12 @@ export class LlmGateway {
 
   /** A logging failure must never turn a good answer into an error. */
   private async writeRecord(record: CallRecord): Promise<void> {
+    const run = this.runs.getStore();
+    if (run) {
+      record = { ...record, runId: run.runId };
+      run.cost += record.cost ?? 0;
+      run.calls += 1;
+    }
     try {
       await this.recordCall(record);
     } catch (error) {
