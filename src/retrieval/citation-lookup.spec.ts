@@ -26,7 +26,8 @@ describe('resolveCitations on the real corpus', () => {
   beforeAll(async () => {
     await migrate(db, { migrationsFolder: './drizzle' });
     await ingestCorpus(db, './data');
-  });
+    // Loads the three real laws: well under 10 s locally, slower on CI runners.
+  }, 60_000);
 
   afterAll(async () => {
     await client.close();
