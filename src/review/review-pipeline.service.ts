@@ -24,6 +24,7 @@ import {
   planSchema,
   type Plan,
   type PlannedPoint,
+  PLAN_PROMPT,
 } from './review-points.js';
 import type { PointSeed, ReviewInput, ReviewPoint } from './review-types.js';
 
@@ -134,7 +135,7 @@ export class ReviewPipeline {
         this.model,
         buildPlanPrompt(extraction, seeds),
         planSchema,
-        { maxAttempts: 2 },
+        { maxAttempts: 2, prompt: PLAN_PROMPT },
       );
       return data;
     });

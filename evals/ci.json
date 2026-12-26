@@ -1,0 +1,10 @@
+{
+  "description": "Questions the pull request check answers: 5 of each style of the answer eval (every fifth, from the third) and 5 of the negatives (every third, from the second). The baseline reads the same questions out of its full run, so both are compared on the same set. Change the list and the baseline together.",
+  "answer": [
+    "q010", "q032", "q058", "q073", "q088",
+    "q008", "q027", "q047", "q067", "q093",
+    "q011", "q029", "q054", "q071", "q094",
+    "q014", "q033", "q044", "q070", "q082",
+    "n02", "n05", "n08", "n11", "n14"
+  ]
+}

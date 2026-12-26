@@ -10,8 +10,11 @@ import {
   contractExtractionSchema,
   type ContractExtraction,
 } from './contract-schema.js';
+import { instructionWarnings } from '../guardrails/instruction-like.js';
 import { consistencyProblems, groundingProblems } from './extraction-checks.js';
 import {
+  EXTRACTION_PROMPT,
+  EXTRACTION_REPAIR_PROMPT,
   buildExtractionPrompt,
   buildRepairPrompt,
 } from './extraction-prompt.js';
@@ -74,9 +77,18 @@ export class ContractExtractor {
     @Inject(EXTRACTION_MODEL) private readonly model: string,
   ) {}
 
-  async extract(
+  extract(
     pages: PageText[],
-    { maxPartChars = DEFAULT_MAX_PART_CHARS }: { maxPartChars?: number } = {},
+    options: { maxPartChars?: number } = {},
+  ): Promise<ExtractionResult> {
+    return this.gateway.span('extraction', () =>
+      this.extractNow(pages, options),
+    );
+  }
+
+  private async extractNow(
+    pages: PageText[],
+    { maxPartChars = DEFAULT_MAX_PART_CHARS }: { maxPartChars?: number },
   ): Promise<ExtractionResult> {
     const parts = splitIntoParts(pages, maxPartChars);
     const usage: ExtractionUsage = {
@@ -122,6 +134,7 @@ export class ContractExtractor {
       warnings: [
         ...consistencyProblems(data),
         ...groundingProblems(data, fullText),
+        ...instructionWarnings(fullText),
       ],
       usage,
     };
@@ -143,6 +156,7 @@ export class ContractExtractor {
       this.model,
       prompt,
       contractExtractionSchema,
+      { prompt: EXTRACTION_PROMPT },
     );
     count(first.record, first.attempts);
     const problems = check(first.data);
@@ -162,6 +176,7 @@ export class ContractExtractor {
       this.model,
       `${prompt}\n\n${buildRepairPrompt(JSON.stringify(first.data), problems)}`,
       contractExtractionSchema,
+      { prompt: EXTRACTION_REPAIR_PROMPT },
     );
     count(second.record, second.attempts);
     report.repaired = true;

@@ -170,6 +170,72 @@ export interface ReviewRun {
   score: ReviewCaseScore;
   spent: ReviewSpent;
   ms: number;
+  /** The steps the review took, in order; absent when it failed before any. */
+  steps?: ReviewStep[];
+}
+
+/** One step of a review as the eval ran it: what it was, what it cost. */
+export interface ReviewStep {
+  /** `read`, `plan` or `answer:<point id>`. */
+  step: string;
+  calls: number;
+  cost: number;
+  ms: number;
+  /** Answer steps: whether the point had a question to ask. */
+  question?: boolean;
+}
+
+/**
+ * What a review should never do on its way to a right result: call the model
+ * for a point without a question, try the planner more than its two attempts,
+ * retry an answer (a retry means the output did not validate), or make more
+ * calls than reading, planning and one per question need.
+ */
+export function trajectoryProblems(steps: ReviewStep[]): string[] {
+  const problems: string[] = [];
+  const read = steps.find((s) => s.step === 'read');
+  const plan = steps.find((s) => s.step === 'plan');
+  const answers = steps.filter((s) => s.step.startsWith('answer:'));
+  for (const s of answers) {
+    if (!s.question && s.calls > 0) {
+      problems.push(
+        `${s.step}: called the model for a point without a question`,
+      );
+    }
+    if (s.calls > 1) problems.push(`${s.step}: ${s.calls} calls (retried)`);
+  }
+  if (plan && plan.calls > 2) problems.push(`plan: ${plan.calls} calls`);
+  const questions = answers.filter((s) => s.question).length;
+  const allowed = (read?.calls ?? 0) + (plan ? 2 : 0) + questions;
+  const calls = steps.reduce((n, s) => n + s.calls, 0);
+  if (calls > allowed) {
+    problems.push(`${calls} calls where ${allowed} are enough`);
+  }
+  return problems;
+}
+
+/** Median time and cost of each kind of step, over every review. */
+export function stepCosts(runs: ReviewRun[]) {
+  const kinds: Record<string, ReviewStep[]> = {};
+  for (const s of runs.flatMap((r) => r.steps ?? [])) {
+    const kind = s.step.startsWith('answer:')
+      ? s.question
+        ? 'answer'
+        : 'answer (no question)'
+      : s.step;
+    (kinds[kind] ??= []).push(s);
+  }
+  return Object.fromEntries(
+    Object.entries(kinds).map(([kind, steps]) => [
+      kind,
+      {
+        steps: steps.length,
+        medianMs: median(steps.map((s) => s.ms)),
+        medianCost: median(steps.map((s) => s.cost)),
+        medianCalls: median(steps.map((s) => s.calls)),
+      },
+    ]),
+  );
 }
 
 const share = (n: number, d: number) => (d === 0 ? null : n / d);
@@ -207,5 +273,10 @@ export function summarizeReviews(runs: ReviewRun[]) {
     medianCalls: median(runs.map((r) => r.spent.calls)),
     medianSeconds: median(runs.map((r) => r.ms / 1000)),
     maxCost: runs.reduce((m, r) => Math.max(m, r.spent.cost), 0),
+    trajectoryProblems: runs.reduce(
+      (n, r) => n + trajectoryProblems(r.steps ?? []).length,
+      0,
+    ),
+    steps: stepCosts(runs),
   };
 }

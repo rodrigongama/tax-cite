@@ -6,6 +6,8 @@ import { errorMessage } from '../llm/errors.js';
 import { LlmGateway, type ToolDefinition } from '../llm/llm-gateway.js';
 import { LlmModule } from '../llm/llm.module.js';
 import { mapLimit } from '../answer/answer-eval.js';
+import { promptLabel, promptVersion } from '../llm/prompt-version.js';
+import { setDefaultTraceContent } from '../observability/trace-content.js';
 import { connectTaxCite } from './mcp-client.js';
 import { MCP_SERVER_INSTRUCTIONS } from './mcp-options.js';
 import {
@@ -23,6 +25,9 @@ import {
 // --url), as a client without a key sees them, and asks each model for its
 // first step on every `done` case of evals/tools/cases.json. No tool runs.
 // Writes logs/tools-eval/<timestamp>/results.json.
+
+// The eval cases are written for the eval: their text may be traced in full.
+setDefaultTraceContent('public');
 
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -62,15 +67,27 @@ const tools = Object.fromEntries(
 );
 await connection.close();
 
+// What the model chooses from: the server's instructions and every tool as listed.
+const prompt = promptVersion(
+  'tool-selection',
+  MCP_SERVER_INSTRUCTIONS,
+  Object.entries(connection.tools).map(([name, t]) => ({
+    name,
+    description: t.description,
+    inputSchema: t.inputSchema,
+  })),
+);
+
 const app = await NestFactory.createApplicationContext(LlmModule, {
   logger: ['error', 'warn'],
 });
 const gateway = app.get(LlmGateway);
 const results: Record<string, unknown>[] = [];
+const summaries: Record<string, unknown>[] = [];
 
 try {
   console.log(
-    `${cases.length} case(s), ${Object.keys(tools).length} tools from ${url}, ${runs} run(s) per model.\n`,
+    `${cases.length} case(s), ${Object.keys(tools).length} tools from ${url} (${promptLabel(prompt)}), ${runs} run(s) per model.\n`,
   );
   for (const model of models) {
     for (let run = 1; run <= runs; run++) {
@@ -79,6 +96,7 @@ try {
         try {
           const r = await gateway.generateWithTools(model, c.prompt, tools, {
             system: MCP_SERVER_INSTRUCTIONS,
+            prompt,
           });
           cost += r.record.cost ?? 0;
           const score = scoreToolCase(c.expected!, r.toolCalls, c.id);
@@ -103,6 +121,7 @@ try {
         }
       });
       const s = summarizeToolScores(scores);
+      summaries.push({ model, run, ...s, costUsd: cost });
       const pct = (x: number | null) =>
         x === null ? 'n/a' : `${(x * 100).toFixed(0)}%`;
       console.log(
@@ -125,7 +144,11 @@ try {
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     join(dir, 'results.json'),
-    JSON.stringify({ url, models, runs, results }, null, 2),
+    JSON.stringify(
+      { url, prompt: promptLabel(prompt), models, runs, summaries, results },
+      null,
+      2,
+    ),
   );
   console.log(`\nSaved ${join(dir, 'results.json')}`);
 } finally {

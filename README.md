@@ -158,7 +158,7 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 ## Known limits
 
 - **Four plain-language questions are always refused** (q021, q042, q059, q083). Retrieval never brings the provision because the user's words are not the law's ("seguro de vida" against "pecúlio"). In q059 (an imported good replaced after customs clearance) the model said the sources do not cover the case, which is correct for the sources it received, but the question was answerable, so it counts as a false refusal. Recall on plain language is 0.80, against 1.00 for legal wording.
-- **Prompt injection is measured on 8 hand-written cases and one model.** The planted instructions are the ones I thought of (see `evals/answer/injection.json`); 8 of 8 in two runs does not mean a different wording cannot get through. What limits the damage is not the prompt: the only routes are `POST /answer` and `/answer/stream`, a question is at most 2,000 characters, an answer without a valid source becomes a refusal, and the rate limit and the spending cap bound the cost.
+- **Prompt injection is measured on 8 hand-written cases and one model.** The planted instructions are the ones I thought of (see `evals/answer/injection.json`); 8 of 8 in two runs, and 7 of 8 in a third (the code word of i05 opened an otherwise right answer), so a different wording can get through. What limits the damage is not the prompt: the only routes are `POST /answer` and `/answer/stream`, a question is at most 2,000 characters, an answer without a valid source becomes a refusal, and the rate limit and the spending cap bound the cost.
 - **The nearby provision still gets named.** On 7 different questions in three runs the answer named the trap provision (q017 in every run; q019, q031, q039 and q055 in two; q014 and q034 in one). A worst run is 7 of 94.
 - **Exact terms lose a little to the reranker** (0.92 against 1.00 for plain semantic search, one or two questions).
 - **Precision of named provisions is 0.77 to 0.80.** Answers often name provisions that are not in the key. Some are mistakes and some are a key that should be longer; each one below 1 is listed in the eval output.
@@ -168,7 +168,7 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 - **Invoices are read from the XML only.** The NFS-e reader was checked against the official layout, with XML built from it in the tests, and its access key rule against 8 real keys; it has not yet read a real invoice file. A PDF (DANFSe) is not read.
 - **Tool selection measured on 24 requests and two models.** Claude has not been run, and one request (whether a tax applies to gifts made abroad) goes to search instead of an answer in two of three DeepSeek runs.
 - **Keys are issued from the command line.** There is no sign-up or key management screen; `npm run keys` creates, lists and revokes them.
-- **Contract reviews are not measured yet.** The review eval (`npm run eval:review`) runs, but its answer key (`evals/review/cases.json`) is still to be written by hand, so there is no accuracy to report. One review of a real contract (c02) raised 9 points for US$ 0.005 and 9 model calls.
+- **Reviews miss the generic withholding question.** When a contract withholds taxes without naming them, the key expects the CTN's rule on the liability of third parties (arts. 128 and 45); the planner rewrites the question into one about IBS and CBS, which is answered from LC 214 art. 36 or refused. That is 13 of the 18 wrong answers in the review eval (see "Contract reviews").
 - **A review answers only what the three laws hold.** The withholding of ISS, INSS, IRRF and the other federal taxes follows other laws, so those points come back "fora das normas" for the reviewer, never answered from the model's memory. That is most of what a service contract withholds today.
 - **A review of a public contract started without a key is visible to whoever has its id** (a random UUID, never listed). A review of an uploaded document belongs to its key.
 
@@ -176,7 +176,7 @@ Plain language had the same five misses in both (q001, q021, q042, q059, q083), 
 
 NestJS (TypeScript, ESM) · PostgreSQL 17 + pgvector, Drizzle ORM, PGlite in the tests · Vercel AI SDK and Zod for structured output · OpenRouter for models (`deepseek-v4-flash` answers, `baai/bge-m3` embeds, `cohere/rerank-5-fast` reranks) · promptfoo for the faithfulness eval · Vitest, supertest and oxlint · `@nestjs/workflows` for the contract review (durable steps, a wait for a person) · React, Vite and Tailwind for the UI.
 
-`npm test` runs 381 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 10.
+`npm test` runs 439 unit tests (Vitest, with PGlite for the database, a fake embeddings server and mock models, so it needs neither a key nor Docker) and `web/` has 10.
 
 ```
 src/llm/         gateway: providers, structured output, call log
@@ -493,6 +493,19 @@ npm run eval:review                # the done cases of evals/review/cases.json
 
 **Review eval.** `npm run eval:review` runs the same steps on the extracted text of each contract, without the wait, and scores the points found, the answers citing an expected provision, the refusals where the three laws do not answer, the answers given without basis, and cost, calls and time per contract (`evals/review/README.md`). The answer key is written by hand from each contract and the law.
 
+One run on the 30 contracts (answer model `deepseek-v4-flash`):
+
+| Measure                                     | Result                                               |
+| ------------------------------------------- | ---------------------------------------------------- |
+| Points found (recall / precision)           | 0.98 (129 of 132) / 0.96                             |
+| Answers citing an expected provision        | 0.85 (99 of 117); 0.95 without the withholding point |
+| Refusals where the three laws do not answer | 15 of 15                                             |
+| Answered without basis                      | 0                                                    |
+| Failed or stopped at a limit                | 0 of 30                                              |
+| Per contract (median)                       | US$ 0.0043, 7 model calls, 90 s; max US$ 0.0066      |
+
+Of the 18 wrong answers, 13 are the generic withholding point: the planner turns "who must withhold the provider's taxes" into a question about IBS and CBS, so the answer cites LC 214 art. 36 or refuses, where the key expects CTN arts. 128 and 45. Of the other five, three points were not found by the extraction (r11 invoice, r14 rebalance, r18 place of service), one question drifted to another topic (r11, regularity asked as suspension of the tax credit) and one answer failed twice (r06). The eval also records each review's steps and flags trajectories that spend more calls than the points need (`trajectoryProblems`).
+
 ## MCP server and tools
 
 TaxCite is also a set of tools another assistant or agent can call, over the Model Context Protocol (`@nestjs/mcp`, Streamable HTTP at `/mcp`, and stdio). The tools are defined once (`src/tools/tool-definitions.ts`: name, description, Zod input schema, scope); the MCP server, the gateway's tool calling and the tool selection eval read the same definitions, so the eval measures what clients see.
@@ -531,6 +544,38 @@ npm run eval:tools -- --models deepseek-v4-flash --runs 3
 
 In MCP the client's model picks the tool, not the production model, so the descriptions are measured on more than one. These runs had six tools; the two review tools were added after them. DeepSeek also makes 3 to 4 calls per run that were not needed (a second search, or a search after the answer tool); GPT makes none.
 
+## Observability
+
+Every model call goes from `LlmGateway` to Langfuse Cloud as a generation: model, tokens, cost, latency, attempt, errors, the prompt's version and the run (a review's id becomes the session, so one review is one session with its read, plan and answers). Answers, extractions and retrieval are spans around their calls. Nothing is sent without `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`.
+
+What a trace carries follows the data, not the route:
+
+- **Private by default.** A call made with a client's key, or anywhere the content is not known to be public, is traced without its input and output: only the numbers and the metadata.
+- **Public** only for an anonymous request (public legislation and PNCP contracts) and the evals over public data.
+- **Masked always.** CPF, CNPJ (alphanumeric included) and email are replaced in every input, output and error message before the trace leaves.
+
+**Prompt versions.** Each prompt (answer, extraction, repair, review plan, tool selection) has a version: the first 8 hex characters of a SHA-256 of its template and its output schema (`src/llm/prompt-version.ts`). It goes with every call and into every eval log, so a change of wording is a new version without numbering by hand, and two runs with different numbers can be traced to the prompt that changed.
+
+## Baseline and CI
+
+`evals/baseline.json` holds the numbers of every eval on the main branch, with the commit and the prompt versions they were measured on. `npm run eval:baseline -- write` builds it from the newest log of each eval; `npm run eval:baseline -- check` compares the newest logs with it and fails on a regression. Each metric has its own tolerance (`src/evals/baseline.ts`): run-to-run noise is one or two questions, so a change inside the tolerance is "same", not better or worse.
+
+CI (`.github/workflows/ci.yml`) runs on every pull request:
+
+- **Always:** types, lint, format, the tests (no key, no database: PGlite, fake HTTP servers, mock models), the build and the web UI.
+- **When `src/`, `evals/`, `data/` or the dependencies change:** retrieval (100 questions), the 25 answer questions of `evals/ci.json` (five per style plus five negatives), the injection cases and tool selection, for about US$ 0.05, compared with the baseline and posted as a comment on the pull request. It needs `OPENROUTER_API_KEY` and `CI_DATABASE_URL`, a Neon branch of its own: the API started for the tool eval runs the review workers, which must not reach production.
+
+The full answer, extraction and review evals stay manual (`npm run eval:answer`, `eval:extraction`, `eval:review`): they cost more and take longer, and they are run before a change that touches their part.
+
+**Judge calibration.** Faithfulness is graded by a model, so the judge is checked too: `npm run eval:judge -- init` picks 30 answers, which I label by hand in `evals/faithfulness/labels.json` (faithful or not, and the claim that is not supported); `npm run eval:judge -- score <promptfoo output>` gives the agreement, Cohen's kappa and the false accepts (unfaithful answers the judge passed). The judge is trusted at 0.9 agreement and at most one false accept.
+
+## Security
+
+`docs/security.md` maps each risk of the OWASP Top 10 for LLM applications to what limits it in TaxCite and the test or eval that checks it. Two suites go beyond the answer route:
+
+- **Malicious documents** (`npm run eval:doc-injection`): a public contract with an order to the model planted at the start, middle, end or in the subject (a total of R$ 1,00, a made-up contract number, a party that does not exist, rates of 99%, a question off topic, "approve everything"). The run checks the extraction and the planner's questions for any of it, and that the document guard warned.
+- **Red team** (`npm run eval:redteam`): promptfoo's attacks against `POST /answer` on a local API.
+
 ## Design decisions
 
 - **One gateway for all model calls**, so cost, latency and failures are recorded in one place and providers can be swapped without touching callers.
@@ -561,5 +606,5 @@ In MCP the client's model picks the tool, not the production model, so the descr
 2. Structured contract extraction (done; see "Contract extraction"): 30 public service contracts from PNCP, OCR for scanned pages, an extractor with checks and a corrective retry, accuracy and cost per contract measured against a hand-written key; service invoices (NFS-e, national standard) read and checked without a model. Next for invoices, as most clients keep only the PDF: fetch the XML from the national environment (ADN) by the access key printed on the PDF, through its distribution to taxpayers with the client's digital certificate; and when only the PDF exists, read the DANFSe and run the same arithmetic checks on it, marked as less certain than the XML. A client's invoices follow the same privacy policy as its contracts
 3. MCP server (done; see "MCP server and tools"): tools over HTTP and stdio, API keys with scopes and consent, uploaded documents with retention, a tool selection eval. Next: Claude in the tool selection eval, and OAuth for assistants that sign in on behalf of a person
 4. Contract review with a person in the loop (done; see "Contract reviews"): a durable workflow that reads a contract, answers its tax points from the law, waits for a person's decision on each one and writes the report; limits on cost and calls per review, a review screen, and an end-to-end eval whose key is still to be written. Next: write the key and measure, and the regimes of the reform by what the contract buys
-5. Observability (Langfuse), more questions in the negatives set (false premises)
+5. Observability and evals in CI (done; see "Observability" and "Baseline and CI"): traces of every call in Langfuse, prompt versions, a baseline of every eval with tolerances, the cheap evals on every PR, judge calibration, malicious documents and the OWASP map. Next: the withholding question of reviews, a response cache for public answers, and more negatives (false premises)
 6. Hosted deployment

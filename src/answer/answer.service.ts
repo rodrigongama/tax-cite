@@ -5,7 +5,12 @@ import { extractCitations } from '../retrieval/citations.js';
 import { articleKey } from '../retrieval/provision-keys.js';
 import { RetrievalService } from '../retrieval/retrieval.service.js';
 import type { SearchHit } from '../retrieval/search-methods.js';
-import { buildAnswerPrompt, sourceId, statusSources } from './answer-prompt.js';
+import {
+  ANSWER_PROMPT,
+  buildAnswerPrompt,
+  sourceId,
+  statusSources,
+} from './answer-prompt.js';
 import { type ModelAnswer, modelAnswerSchema } from './answer-schema.js';
 
 /** Model that writes the answer. Override with ANSWER_MODEL. */
@@ -141,7 +146,11 @@ export class AnswerService {
     readonly context: AnswerContext = DEFAULT_ANSWER_CONTEXT,
   ) {}
 
-  async answer(question: string): Promise<AnswerResult> {
+  answer(question: string): Promise<AnswerResult> {
+    return this.gateway.span('answer', () => this.answerNow(question));
+  }
+
+  private async answerNow(question: string): Promise<AnswerResult> {
     const prepared = await this.prepare(question);
     if (prepared.early) return prepared.early;
     const { text, hits, citations, retrievalMs } = prepared;
@@ -150,6 +159,7 @@ export class AnswerService {
       this.model,
       buildAnswerPrompt(text, hits, citations),
       modelAnswerSchema,
+      { prompt: ANSWER_PROMPT },
     );
     return {
       ...this.checkModelAnswer(data, hits, citations),
@@ -192,7 +202,7 @@ export class AnswerService {
       this.model,
       buildAnswerPrompt(text, hits, citations),
       modelAnswerSchema,
-      { signal },
+      { signal, prompt: ANSWER_PROMPT },
     )) {
       if (event.type === 'partial') {
         const answer = event.partial.answer;
@@ -246,9 +256,11 @@ export class AnswerService {
     if (!text) throw new Error('The question is empty.');
     const started = performance.now();
     const byArticle = this.context === 'article';
-    const retrieved = await this.retrieval.retrieve(
-      text,
-      byArticle ? ARTICLE_CANDIDATES : ANSWER_SOURCES,
+    const retrieved = await this.gateway.span('retrieval', () =>
+      this.retrieval.retrieve(
+        text,
+        byArticle ? ARTICLE_CANDIDATES : ANSWER_SOURCES,
+      ),
     );
     const { citations } = retrieved;
 

@@ -64,6 +64,7 @@ function service(
         result: { data: modelAnswer, attempts: 1, record: {} },
       };
     },
+    span: (_name: string, fn: () => unknown) => fn(),
   } as unknown as LlmGateway;
   // These tests are about the rules around the model, so the sources are read
   // as retrieved (chunks); the article context has its own test.
@@ -409,6 +410,7 @@ describe('AnswerService', () => {
           record: {},
         };
       },
+      span: (_name: string, fn: () => unknown) => fn(),
     } as unknown as LlmGateway;
     const svc = new AnswerService(retrieval, gateway, 'test-model', 'article');
 

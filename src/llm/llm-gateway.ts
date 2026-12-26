@@ -24,6 +24,8 @@ import {
   describeInvalidOutput,
   errorMessage,
 } from './errors.js';
+import { noTracer, type CallTracer } from '../observability/call-tracer.js';
+import { promptLabel, type PromptVersion } from './prompt-version.js';
 
 /** Price in US dollars per 1 million tokens. */
 export type Price = { input: number; output: number };
@@ -55,6 +57,8 @@ export type CallRecord = {
   steps?: number;
   /** The run the call belongs to (`withRun`), such as a contract review. */
   runId?: string;
+  /** The prompt and its version (`answer@1a2b3c4d`), when the caller named it. */
+  prompt?: string;
 };
 
 /** Limits of a run (`withRun`). Calls that failed count too: they cost tokens. */
@@ -81,7 +85,13 @@ export type StructuredResult<T> = {
   record: CallRecord;
 };
 
-export type StructuredOptions = {
+/** Options every call takes. */
+export type CallOptions = {
+  /** The prompt the call used, for the log and the trace (see `promptVersion`). */
+  prompt?: PromptVersion;
+};
+
+export type StructuredOptions = CallOptions & {
   /** Total tries, the first one included. Default: 3. */
   maxAttempts?: number;
   /** How much the model reasons before answering (sent as reasoning_effort). Default: the provider's. */
@@ -150,7 +160,15 @@ export type GatewayOptions = {
   recordCall?: (record: CallRecord) => Promise<void>;
   /** Abort a call that takes longer than this. Default: 60 seconds. */
   timeoutMs?: number;
+  /** Where each call goes besides the log, such as Langfuse. Default: nowhere. */
+  tracer?: CallTracer;
 };
+
+/** What the trace may receive of a call, besides its record. */
+type CallTrace = { prompt?: PromptVersion; input?: unknown; output?: unknown };
+
+const promptField = (prompt?: PromptVersion) =>
+  prompt ? { prompt: promptLabel(prompt) } : {};
 
 export const DEFAULT_LOG_FILE = 'logs/llm-calls.jsonl';
 export const DEFAULT_TIMEOUT_MS = 60_000;
@@ -182,6 +200,7 @@ export class LlmGateway {
   private readonly prices: Record<string, Price>;
   private readonly recordCall: (record: CallRecord) => Promise<void>;
   private readonly timeoutMs: number;
+  private readonly tracer: CallTracer;
   private readonly runs = new AsyncLocalStorage<RunScope>();
 
   constructor(
@@ -191,6 +210,20 @@ export class LlmGateway {
     this.prices = options.prices ?? {};
     this.recordCall = options.recordCall ?? logToFile();
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.tracer = options.tracer ?? noTracer;
+  }
+
+  /**
+   * Groups the calls `fn` makes, and the spans it opens, under one named
+   * observation in the trace (an answer: its retrieval and its model call).
+   */
+  span<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    return this.tracer.span(name, fn);
+  }
+
+  /** Sends what the tracer still holds; called when the app shuts down. */
+  async flush(): Promise<void> {
+    await this.tracer.flush();
   }
 
   listModels(): string[] {
@@ -234,7 +267,11 @@ export class LlmGateway {
     }
   }
 
-  async generate(modelId: string, prompt: string): Promise<GenerateResult> {
+  async generate(
+    modelId: string,
+    prompt: string,
+    options: CallOptions = {},
+  ): Promise<GenerateResult> {
     const model = this.models[modelId];
     if (!model) throw new UnknownModelError(modelId, this.listModels());
     this.checkRun();
@@ -244,7 +281,9 @@ export class LlmGateway {
       timestamp: new Date(startedAt).toISOString(),
       model: modelId,
       promptChars: prompt.length,
+      ...promptField(options.prompt),
     };
+    const trace = { prompt: options.prompt, input: prompt };
 
     try {
       const { text, usage, response } = await generateText({
@@ -263,15 +302,18 @@ export class LlmGateway {
       };
 
       // writeRecord never throws, so the catch below only sees model errors.
-      await this.writeRecord(record);
+      await this.writeRecord(record, { ...trace, output: text });
       return { text, record };
     } catch (error) {
-      await this.writeRecord({
-        ...base,
-        status: 'error',
-        ms: Date.now() - startedAt,
-        error: errorMessage(error),
-      });
+      await this.writeRecord(
+        {
+          ...base,
+          status: 'error',
+          ms: Date.now() - startedAt,
+          error: errorMessage(error),
+        },
+        trace,
+      );
       throw error;
     }
   }
@@ -303,7 +345,10 @@ export class LlmGateway {
         promptChars: prompt.length,
         attempt,
         ...(options.reasoning ? { reasoning: options.reasoning } : {}),
+        ...promptField(options.prompt),
       };
+      // A copy: the retries below add to `messages`.
+      const trace = { prompt: options.prompt, input: [...messages] };
 
       try {
         const result = await generateText({
@@ -323,13 +368,16 @@ export class LlmGateway {
         // finish reason is checked first to tell truncated and blocked answers apart.
         if (finishReason === 'length' || finishReason === 'content-filter') {
           const reason = finishReason === 'length' ? 'truncated' : 'refused';
-          await this.writeRecord({
-            ...base,
-            status: 'error',
-            ms: Date.now() - startedAt,
-            ...this.usageFields(modelId, usage),
-            error: `finish reason: ${finishReason}`,
-          });
+          await this.writeRecord(
+            {
+              ...base,
+              status: 'error',
+              ms: Date.now() - startedAt,
+              ...this.usageFields(modelId, usage),
+              error: `finish reason: ${finishReason}`,
+            },
+            trace,
+          );
           throw new StructuredOutputError(
             reason,
             attempt,
@@ -345,20 +393,23 @@ export class LlmGateway {
           ...this.usageFields(modelId, usage),
           ...providerField(result.response.body),
         };
-        await this.writeRecord(record);
+        await this.writeRecord(record, { ...trace, output });
         return { data: output, attempts: attempt, record };
       } catch (error) {
         if (error instanceof StructuredOutputError) throw error;
         const noObject = NoObjectGeneratedError.isInstance(error)
           ? error
           : undefined;
-        await this.writeRecord({
-          ...base,
-          status: 'error',
-          ms: Date.now() - startedAt,
-          ...this.usageFields(modelId, noObject?.usage),
-          error: errorMessage(error),
-        });
+        await this.writeRecord(
+          {
+            ...base,
+            status: 'error',
+            ms: Date.now() - startedAt,
+            ...this.usageFields(modelId, noObject?.usage),
+            error: errorMessage(error),
+          },
+          { ...trace, output: noObject?.text },
+        );
 
         // Network errors and timeouts are not the model's fault: do not retry here.
         if (!noObject && !NoOutputGeneratedError.isInstance(error)) throw error;
@@ -413,7 +464,10 @@ export class LlmGateway {
         promptChars: prompt.length,
         attempt,
         ...(options.reasoning ? { reasoning: options.reasoning } : {}),
+        ...promptField(options.prompt),
       };
+      // A copy: the retries below add to `messages`.
+      const trace = { prompt: options.prompt, input: [...messages] };
       let sentPartials = false;
 
       try {
@@ -442,13 +496,16 @@ export class LlmGateway {
 
         if (finishReason === 'length' || finishReason === 'content-filter') {
           const reason = finishReason === 'length' ? 'truncated' : 'refused';
-          await this.writeRecord({
-            ...base,
-            status: 'error',
-            ms: Date.now() - startedAt,
-            ...this.usageFields(modelId, usage),
-            error: `finish reason: ${finishReason}`,
-          });
+          await this.writeRecord(
+            {
+              ...base,
+              status: 'error',
+              ms: Date.now() - startedAt,
+              ...this.usageFields(modelId, usage),
+              error: `finish reason: ${finishReason}`,
+            },
+            trace,
+          );
           throw new StructuredOutputError(
             reason,
             attempt,
@@ -463,7 +520,7 @@ export class LlmGateway {
           ms: Date.now() - startedAt,
           ...this.usageFields(modelId, usage),
         };
-        await this.writeRecord(record);
+        await this.writeRecord(record, { ...trace, output });
         yield {
           type: 'done',
           result: { data: output, attempts: attempt, record },
@@ -474,13 +531,16 @@ export class LlmGateway {
         const noObject = NoObjectGeneratedError.isInstance(error)
           ? error
           : undefined;
-        await this.writeRecord({
-          ...base,
-          status: 'error',
-          ms: Date.now() - startedAt,
-          ...this.usageFields(modelId, noObject?.usage),
-          error: errorMessage(error),
-        });
+        await this.writeRecord(
+          {
+            ...base,
+            status: 'error',
+            ms: Date.now() - startedAt,
+            ...this.usageFields(modelId, noObject?.usage),
+            error: errorMessage(error),
+          },
+          { ...trace, output: noObject?.text },
+        );
 
         if (!noObject && !NoOutputGeneratedError.isInstance(error)) throw error;
 
@@ -540,6 +600,11 @@ export class LlmGateway {
           0,
         ),
       ...(options.reasoning ? { reasoning: options.reasoning } : {}),
+      ...promptField(options.prompt),
+    };
+    const trace = {
+      prompt: options.prompt,
+      input: { system: options.system, messages },
     };
     const toolSet: ToolSet = Object.fromEntries(
       Object.entries(tools).map(([name, t]) => [
@@ -592,15 +657,21 @@ export class LlmGateway {
         toolCalls: toolCalls.map((c) => c.name),
         steps: result.steps.length,
       };
-      await this.writeRecord(record);
+      await this.writeRecord(record, {
+        ...trace,
+        output: { text: result.text, toolCalls },
+      });
       return { text: result.text, toolCalls, record };
     } catch (error) {
-      await this.writeRecord({
-        ...base,
-        status: 'error',
-        ms: Date.now() - startedAt,
-        error: errorMessage(error),
-      });
+      await this.writeRecord(
+        {
+          ...base,
+          status: 'error',
+          ms: Date.now() - startedAt,
+          error: errorMessage(error),
+        },
+        trace,
+      );
       throw error;
     }
   }
@@ -633,8 +704,11 @@ export class LlmGateway {
       : timeout;
   }
 
-  /** A logging failure must never turn a good answer into an error. */
-  private async writeRecord(record: CallRecord): Promise<void> {
+  /** A logging or tracing failure must never turn a good answer into an error. */
+  private async writeRecord(
+    record: CallRecord,
+    trace: CallTrace = {},
+  ): Promise<void> {
     const run = this.runs.getStore();
     if (run) {
       record = { ...record, runId: run.runId };
@@ -645,6 +719,11 @@ export class LlmGateway {
       await this.recordCall(record);
     } catch (error) {
       this.logger.error(`Could not record LLM call: ${errorMessage(error)}`);
+    }
+    try {
+      this.tracer.generation({ record, ...trace });
+    } catch (error) {
+      this.logger.error(`Could not trace LLM call: ${errorMessage(error)}`);
     }
   }
 

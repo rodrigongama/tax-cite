@@ -97,15 +97,13 @@ describe('createPncpClient', () => {
         return;
       }
       if (req.url?.startsWith('/consulta/contratos')) {
-        res
-          .writeHead(200, { 'content-type': 'application/json' })
-          .end(
-            JSON.stringify({
-              data: [contract],
-              totalPaginas: 3,
-              totalRegistros: 21,
-            }),
-          );
+        res.writeHead(200, { 'content-type': 'application/json' }).end(
+          JSON.stringify({
+            data: [contract],
+            totalPaginas: 3,
+            totalRegistros: 21,
+          }),
+        );
       } else if (req.url?.endsWith('/arquivos')) {
         res.writeHead(200, { 'content-type': 'application/json' }).end(
           JSON.stringify([

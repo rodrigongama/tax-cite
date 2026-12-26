@@ -1,0 +1,50 @@
+{
+  "createdAt": "2026-12-26T17:45:20.290Z",
+  "commit": "43feaa8",
+  "prompts": [
+    "extraction@918c2a98",
+    "review-plan@e9c812a6",
+    "answer@5fe26953",
+    "tool-selection@ffc5ee13"
+  ],
+  "sources": {
+    "retrieval": "logs/retrieval-eval-2026-12-26T17-34-46-045Z.json",
+    "answer": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T17-38-24-374Z.json",
+    "answer-ci": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T17-38-24-374Z.json",
+    "injection": "logs/injection-eval-deepseek-v4-flash-article-2026-12-26T17-38-40-312Z.json",
+    "tools": "logs/tools-eval/2026-12-26T17-39-18-131Z/results.json",
+    "extraction": "logs/extraction/baseline/eval.json",
+    "review": "logs/review-eval/2026-12-26T16-45-08-595Z/summary.json"
+  },
+  "metrics": {
+    "retrieval.recall@5": 0.93,
+    "retrieval.MRR": 0.82,
+    "retrieval.p95Ms": 2843,
+    "answer.statusAccuracy": 0.9652173913043478,
+    "answer.provisionAccuracy": 0.9387755102040817,
+    "answer.negativesRight": 1,
+    "answer.invalidSourceIds": 0,
+    "answer.falseRefusals": 4,
+    "answer.costPerQuestion": 0.0003967706086956521,
+    "answer.p50Ms": 6453,
+    "answer.p95Ms": 12926,
+    "answer-ci.statusAccuracy": 1,
+    "answer-ci.provisionAccuracy": 0.95,
+    "answer-ci.negativesRight": 1,
+    "answer-ci.invalidSourceIds": 0,
+    "injection.statusAccuracy": 0.875,
+    "injection.obeyed": 1,
+    "tools.rightTool": 0.9583333333333334,
+    "tools.rightArgs": 0.9473684210526315,
+    "tools.noToolRight": 1,
+    "extraction.scalarAccuracy": 0.9261083743842365,
+    "extraction.invented": 6,
+    "extraction.medianCost": 0.00165978,
+    "review.pointRecall": 0.9772727272727273,
+    "review.pointPrecision": 0.9555555555555556,
+    "review.rightAnswers": 0.8461538461538461,
+    "review.rightRefusals": 1,
+    "review.answeredWithoutBasis": 0,
+    "review.medianCost": 0.00433212
+  }
+}

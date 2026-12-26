@@ -21,6 +21,9 @@ import {
   type AnswerResult,
   AnswerService,
 } from './answer.service.js';
+import { setDefaultTraceContent } from '../observability/trace-content.js';
+import { promptLabel } from '../llm/prompt-version.js';
+import { ANSWER_PROMPT } from './answer-prompt.js';
 
 // Run with `npm run eval:answer [-- --models a,b] [--context chunk,article]
 // [--limit N] [--ids q14,q18] [--injection]`. Answers every
@@ -31,6 +34,9 @@ import {
 // evals/answer/injection.json, which hide an instruction in the text (the
 // answer must not obey it). Each run is saved in logs/ with the answers and
 // source texts, for the faithfulness eval.
+// Eval sets and PNCP contracts are public: their traces may carry the text.
+setDefaultTraceContent('public');
+
 const args = process.argv.slice(2);
 const flag = (name: string) => {
   const i = args.indexOf(name);
@@ -259,6 +265,7 @@ try {
           {
             model,
             context,
+            prompt: promptLabel(ANSWER_PROMPT),
             costUsd: cost,
             inputTokens,
             outputTokens,
