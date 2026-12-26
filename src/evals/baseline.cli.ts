@@ -178,6 +178,8 @@ if (command === 'write') {
     throw new Error(`Unknown eval: ${unknown.join(', ')}`);
   const baseline = read<Baseline>(baselinePath);
   const { sources, metrics } = measureAll(only);
+  // An eval asked for with no log did not run: that is a failure, not "same".
+  const missing = only.filter((n) => !(n in sources));
   const rows = compare(baseline.metrics, metrics);
   const regressions = rows.filter((r) => r.verdict === 'regression');
   const markdown = [
@@ -185,16 +187,18 @@ if (command === 'write') {
     '',
     comparisonMarkdown(rows),
     '',
-    regressions.length === 0
-      ? 'No metric got worse past its tolerance.'
-      : `${regressions.length} metric(s) got worse past their tolerance.`,
+    missing.length > 0
+      ? `No log for ${missing.join(', ')}: those evals did not run, so nothing was compared for them.`
+      : regressions.length === 0
+        ? 'No metric got worse past its tolerance.'
+        : `${regressions.length} metric(s) got worse past their tolerance.`,
     '',
     `Logs: ${Object.values(sources).join(', ')}`,
   ].join('\n');
   console.log(markdown);
   const out = flag('markdown');
   if (out) writeFileSync(out, `${markdown}\n`);
-  if (regressions.length > 0) process.exitCode = 1;
+  if (regressions.length > 0 || missing.length > 0) process.exitCode = 1;
 } else {
   console.error(
     'Usage: npm run eval:baseline -- write | check [--only a,b] [--markdown file]',

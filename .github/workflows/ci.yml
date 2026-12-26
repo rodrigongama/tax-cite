@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# bash with pipefail, so an eval piped into tee still fails its step.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
