@@ -3,182 +3,441 @@
     {
       "id": "r01",
       "contract": "c01",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:ISS": null,
+          "withholding:INSS": null,
+          "withholding:IRRF": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r02",
       "contract": "c02",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:ISS": null,
+          "withholding:IRRF": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r03",
       "contract": "c03",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:IRRF": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "invoice": ["LC 214/2025:art60"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r04",
       "contract": "c04",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:ISS": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r05",
       "contract": "c05",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r06",
       "contract": "c06",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:ISS": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r07",
       "contract": "c07",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "invoice": ["LC 214/2025:art60"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r08",
       "contract": "c08",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:IRRF": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r09",
       "contract": "c09",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:IRPJ": null,
+          "withholding:CSLL": null,
+          "withholding:COFINS": null,
+          "withholding:PIS": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r10",
       "contract": "c10",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r11",
       "contract": "c11",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:IRRF": null,
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r12",
       "contract": "c12",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r13",
       "contract": "c13",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r14",
       "contract": "c14",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "tax_reform": [
+            "LC 214/2025:art4",
+            "LC 214/2025:art472",
+            "LC 214/2025:art473"
+          ],
+          "tax_change_rebalance": [
+            "LC 214/2025:art373",
+            "LC 214/2025:art374",
+            "LC 214/2025:art375",
+            "LC 214/2025:art376"
+          ],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Contract cites LC 214/2025 itself; keys are the incidence rule and the public-administration purchases rule (arts. 472-473). Rebalancing chapter of LC 214/2025 (arts. 373-376)."
     },
     {
       "id": "r15",
       "contract": "c15",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r16",
       "contract": "c16",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "tax_change_rebalance": [
+            "LC 214/2025:art373",
+            "LC 214/2025:art374",
+            "LC 214/2025:art375",
+            "LC 214/2025:art376"
+          ],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope. Rebalancing chapter of LC 214/2025 (arts. 373-376)."
     },
     {
       "id": "r17",
       "contract": "c17",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r18",
       "contract": "c18",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r19",
       "contract": "c19",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r20",
       "contract": "c20",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "invoice": ["LC 214/2025:art60"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r21",
       "contract": "c21",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r22",
       "contract": "c22",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      }
     },
     {
       "id": "r23",
       "contract": "c23",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      }
     },
     {
       "id": "r24",
       "contract": "c24",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"]
+        }
+      }
     },
     {
       "id": "r25",
       "contract": "c25",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "withholding:IRRF": null
+        }
+      },
+      "notes": "Named withholdings (ISS, IRRF, INSS, IRPJ, PIS, COFINS, CSLL) follow other laws, not the CTN, LC 214 or LC 227: null."
     },
     {
       "id": "r26",
       "contract": "c26",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {}
+      },
+      "notes": "Extraction key has no tax clause, withholding or place of service: no points expected."
     },
     {
       "id": "r27",
       "contract": "c27",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"],
+          "service_location": ["LC 214/2025:art11"]
+        }
+      }
     },
     {
       "id": "r28",
       "contract": "c28",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "withholding": ["CTN:art128", "CTN:art45"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "invoice": ["LC 214/2025:art60"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      },
+      "notes": "Generic withholding clause (no tax named): answered from the CTN rules on third-party responsibility and the withholding agent; may also be judged out of scope."
     },
     {
       "id": "r29",
       "contract": "c29",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      }
     },
     {
       "id": "r30",
       "contract": "c30",
-      "status": "todo",
-      "expected": null
+      "status": "done",
+      "expected": {
+        "points": {
+          "price_includes_taxes": ["LC 214/2025:art12"],
+          "simples_nacional": ["LC 214/2025:art41§2", "LC 214/2025:art41§3"],
+          "tax_regularity": ["CTN:art193", "CTN:art205", "CTN:art206"]
+        }
+      }
     }
   ]
 }
