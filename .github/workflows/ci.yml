@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# bash with pipefail, so an eval piped into tee still fails its step.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests, types, lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.json
+      - run: npm run lint
+      - run: npx prettier --check "src/**/*.ts" "test/**/*.ts"
+      # No key and no Docker: PGlite, fake HTTP servers and mock models.
+      - run: npm test
+      - run: npm run build
+      - name: Web
+        working-directory: web
+        run: |
+          npm ci
+          npx vitest run
+          npm run build
+
+  evals:
+    name: Evals against the baseline
+    needs: test
+    # Pull requests from this repository only: forks get no secrets.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      # A Neon branch of its own (corpus and embeddings, no client data): the
+      # API started below runs the review workers, which must not reach production.
+      DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+      LANGFUSE_TRACING_ENVIRONMENT: ci
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Changes that can move the numbers
+        id: changes
+        run: |
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -qE '^(src/|evals/|data/|package(-lock)?\.json$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No change in src/, evals/, data/ or the dependencies: evals skipped."
+          fi
+      - uses: actions/setup-node@v5
+        if: steps.changes.outputs.run == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.changes.outputs.run == 'true'
+        run: npm ci && npm run build
+      - name: Check the secrets
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          node -e '
+            const fail = (m) => { console.log(`::error title=Secrets::${m}`); process.exitCode = 1; };
+            const url = process.env.DATABASE_URL ?? "";
+            if (!url) fail("CI_DATABASE_URL is empty or missing.");
+            else if (!/^postgres(ql)?:\/\//.test(url))
+              fail("CI_DATABASE_URL must start with postgresql:// (no quotes, no psql prefix).");
+            else {
+              try { new URL(url); } catch { fail("CI_DATABASE_URL is not a valid URL."); }
+            }
+            if (!process.env.OPENROUTER_API_KEY) fail("OPENROUTER_API_KEY is empty or missing.");
+          '
+      - name: Retrieval (100 questions)
+        if: steps.changes.outputs.run == 'true'
+        run: node dist/retrieval/retrieval-eval.cli.js 2>&1 | tee retrieval.log
+      - name: Answers (the evals/ci.json subset) and injection
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          node dist/answer/answer-eval.cli.js --ids "$(jq -r '.answer | join(",")' evals/ci.json)" 2>&1 | tee answer.log
+          node dist/answer/answer-eval.cli.js --injection 2>&1 | tee injection.log
+      - name: Tool selection
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          node dist/main.js > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/health > /dev/null && break
+            sleep 2
+          done
+          node dist/mcp/tool-eval.cli.js 2>&1 | tee tools.log
+      - name: Compare with evals/baseline.json
+        id: check
+        if: steps.changes.outputs.run == 'true'
+        run: node dist/evals/baseline.cli.js check --only retrieval,answer-ci,injection,tools --markdown eval-report.md
+      - name: Comment on the pull request
+        if: always() && steps.changes.outputs.run == 'true' && hashFiles('eval-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file eval-report.md --edit-last \
+            || gh pr comment "${{ github.event.pull_request.number }}" --body-file eval-report.md
+      - name: Report the error
+        if: failure() && steps.changes.outputs.run == 'true'
+        run: |
+          # The first error line of each eval as an annotation (secrets are masked by Actions).
+          for f in *.log; do
+            [ -f "$f" ] || continue
+            line=$(grep -m1 -E 'Error|error:|ENOTFOUND|ECONN|failed' "$f" | cut -c1-300)
+            [ -n "$line" ] && echo "::error title=$f::$line"
+          done
+          true
+      - name: Keep the logs
+        if: always() && steps.changes.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-logs
+          path: |
+            logs/
+            *.log
+            eval-report.md
+          retention-days: 14

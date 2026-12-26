@@ -80,13 +80,29 @@ export function normalizePageText(text: string): string {
     .trim();
 }
 
+/**
+ * The most pages a contract may have. The longest in the corpus has 43; past
+ * this a file is not a contract to review, and every scanned page costs local
+ * OCR time and model tokens.
+ */
+export const MAX_PDF_PAGES = 150;
+
+export class PdfTooLongError extends Error {
+  constructor(readonly pages: number) {
+    super(`The PDF has ${pages} pages; at most ${MAX_PDF_PAGES} are read.`);
+  }
+}
+
 export async function extractPdfText(
   bytes: Uint8Array,
   ocr: OcrEngine,
+  maxPages = MAX_PDF_PAGES,
 ): Promise<PageText[]> {
   // PDF.js takes ownership of the buffer it is given, so it gets a copy.
   const pdf = await getDocumentProxy(bytes.slice(), { verbosity: 0 });
   try {
+    // Checked before any page is read, so a long file costs nothing.
+    if (pdf.numPages > maxPages) throw new PdfTooLongError(pdf.numPages);
     const { pages } = await inspectPages(pdf);
     const { text } = await extractText(pdf, { mergePages: false });
     const result: PageText[] = [];

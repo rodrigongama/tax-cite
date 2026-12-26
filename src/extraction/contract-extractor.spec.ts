@@ -61,7 +61,10 @@ function fakeGateway(...answers: ContractExtraction[]) {
       record: record(0.001 * (i + 1)),
     });
   }
-  const gateway = { generateStructured } as unknown as LlmGateway;
+  const gateway = {
+    generateStructured,
+    span: (_name: string, fn: () => unknown) => fn(),
+  } as unknown as LlmGateway;
   return { gateway, generateStructured };
 }
 

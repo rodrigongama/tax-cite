@@ -16,6 +16,8 @@ try {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // SIGTERM (a deploy) runs the shutdown hooks, which send the last traces.
+  app.enableShutdownHooks();
   // Behind proxies, req.ip comes from X-Forwarded-For. The rate limit prefers
   // CF-Connecting-IP (src/client-ip.ts) and uses req.ip only without it.
   app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));

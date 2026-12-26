@@ -1,4 +1,7 @@
+import { z } from 'zod';
+import { promptVersion } from '../llm/prompt-version.js';
 import type { ContractPart } from './contract-parts.js';
+import { contractExtractionSchema } from './contract-schema.js';
 
 /**
  * The extraction prompt. The field descriptions in contract-schema.ts reach the
@@ -48,3 +51,23 @@ export function buildExtractionPrompt(
 export function buildRepairPrompt(previous: string, problems: string[]) {
   return `Your extraction was:\n${previous}\n\nThese values failed a check:\n${problems.map((p) => `- ${p}`).join('\n')}\n\nRead the contract again and answer with the corrected JSON. A value must be copied from the text: if the text really states it as you wrote it, keep it; if you cannot find it, use null.`;
 }
+
+/** The extraction prompt's version: its rules and the schema (whose descriptions are prompt too). */
+export const EXTRACTION_PROMPT = promptVersion(
+  'extraction',
+  buildExtractionPrompt(
+    { text: '{contract}', pages: [1, 1] },
+    {
+      index: 0,
+      total: 1,
+    },
+  ),
+  z.toJSONSchema(contractExtractionSchema),
+);
+
+/** The correction asked after an extraction that broke a check. */
+export const EXTRACTION_REPAIR_PROMPT = promptVersion(
+  'extraction-repair',
+  EXTRACTION_PROMPT.version,
+  buildRepairPrompt('{previous}', ['{problem}']),
+);

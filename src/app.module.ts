@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { Authenticate } from '@nestjs/authentication';
 import { McpModule } from '@nestjs/mcp';
 import { Throttle, ThrottlerModule } from '@nestjs/throttler';
@@ -23,6 +23,7 @@ import { McpServerModule } from './mcp/mcp-server.module.js';
 import { LlmModule } from './llm/llm.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { RetrievalModule } from './retrieval/retrieval.module.js';
+import { TraceContentInterceptor } from './observability/trace-content.interceptor.js';
 
 @Module({
   // Loads .env into process.env before the providers are created.
@@ -59,6 +60,11 @@ import { RetrievalModule } from './retrieval/retrieval.module.js';
     }),
   ],
   controllers: [AppController, HealthController],
-  providers: [AppService, { provide: APP_GUARD, useClass: HttpThrottlerGuard }],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: HttpThrottlerGuard },
+    // Anonymous requests' model calls may be traced with their text; keyed ones never.
+    { provide: APP_INTERCEPTOR, useClass: TraceContentInterceptor },
+  ],
 })
 export class AppModule {}

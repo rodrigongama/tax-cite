@@ -13,6 +13,7 @@ import type {
 import {
   createOcrEngine,
   extractPdfText,
+  PdfTooLongError,
   type OcrEngine,
 } from '../extraction/pdf-text.js';
 import { ToolError } from './tool-error.js';
@@ -63,9 +64,12 @@ export async function readContractPdf(
   extractor: ContractExtractor,
 ): Promise<ReadContract> {
   const engine = ocr();
-  const pages = await extractPdfText(bytes, engine).finally(() =>
-    engine.close(),
-  );
+  const pages = await extractPdfText(bytes, engine)
+    .catch((error: unknown) => {
+      if (error instanceof PdfTooLongError) throw new ToolError(error.message);
+      throw error;
+    })
+    .finally(() => engine.close());
   if (pages.every((p) => p.text.trim() === '')) {
     throw new ToolError('No text could be read from this PDF.');
   }

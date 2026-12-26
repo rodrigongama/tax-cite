@@ -252,6 +252,17 @@ describe('ContractReviewWorkflow', () => {
     await expect(reviews.get(started.id, null)).rejects.toThrow(
       NotFoundException,
     );
+    // Not listed, not decidable: another key cannot approve this draft either.
+    expect(await reviews.list(other)).toEqual([]);
+    await drain();
+    await expect(
+      reviews.decide(
+        started.id,
+        { reviewer: 'Outra pessoa', decisions: [] },
+        other,
+      ),
+    ).rejects.toThrow(NotFoundException);
+    expect((await reviews.get(started.id, FIRM)).stage).toBe('awaiting_review');
   });
 
   it('checks the source before starting', async () => {

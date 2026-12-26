@@ -1,6 +1,9 @@
+import { z } from 'zod';
+import { promptVersion } from '../llm/prompt-version.js';
 import { OMITTED } from '../retrieval/article-expansion.js';
 import type { ResolvedCitation } from '../retrieval/citation-lookup.js';
 import type { SearchHit } from '../retrieval/search-methods.js';
+import { modelAnswerSchema } from './answer-schema.js';
 
 /** Source ids as the model sees them: S1, S2, ... in retrieval order. */
 export const sourceId = (index: number) => `S${index + 1}`;
@@ -80,3 +83,10 @@ export function buildAnswerPrompt(
     `Pergunta: ${question}`,
   ].join('\n');
 }
+
+/** The answer prompt's version: its rules and the schema of the answer. */
+export const ANSWER_PROMPT = promptVersion(
+  'answer',
+  buildAnswerPrompt('{question}', [], []),
+  z.toJSONSchema(modelAnswerSchema),
+);
