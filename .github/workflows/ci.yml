@@ -77,14 +77,28 @@ jobs:
           cache: npm
       - if: steps.changes.outputs.run == 'true'
         run: npm ci && npm run build
+      - name: Check the secrets
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          node -e '
+            const fail = (m) => { console.log(`::error title=Secrets::${m}`); process.exitCode = 1; };
+            const url = process.env.DATABASE_URL ?? "";
+            if (!url) fail("CI_DATABASE_URL is empty or missing.");
+            else if (!/^postgres(ql)?:\/\//.test(url))
+              fail("CI_DATABASE_URL must start with postgresql:// (no quotes, no psql prefix).");
+            else {
+              try { new URL(url); } catch { fail("CI_DATABASE_URL is not a valid URL."); }
+            }
+            if (!process.env.OPENROUTER_API_KEY) fail("OPENROUTER_API_KEY is empty or missing.");
+          '
       - name: Retrieval (100 questions)
         if: steps.changes.outputs.run == 'true'
-        run: node dist/retrieval/retrieval-eval.cli.js
+        run: node dist/retrieval/retrieval-eval.cli.js 2>&1 | tee retrieval.log
       - name: Answers (the evals/ci.json subset) and injection
         if: steps.changes.outputs.run == 'true'
         run: |
-          node dist/answer/answer-eval.cli.js --ids "$(jq -r '.answer | join(",")' evals/ci.json)"
-          node dist/answer/answer-eval.cli.js --injection
+          node dist/answer/answer-eval.cli.js --ids "$(jq -r '.answer | join(",")' evals/ci.json)" 2>&1 | tee answer.log
+          node dist/answer/answer-eval.cli.js --injection 2>&1 | tee injection.log
       - name: Tool selection
         if: steps.changes.outputs.run == 'true'
         run: |
@@ -93,7 +107,7 @@ jobs:
             curl -sf http://localhost:3000/health > /dev/null && break
             sleep 2
           done
-          node dist/mcp/tool-eval.cli.js
+          node dist/mcp/tool-eval.cli.js 2>&1 | tee tools.log
       - name: Compare with evals/baseline.json
         id: check
         if: steps.changes.outputs.run == 'true'
@@ -105,6 +119,16 @@ jobs:
         run: |
           gh pr comment "${{ github.event.pull_request.number }}" --body-file eval-report.md --edit-last \
             || gh pr comment "${{ github.event.pull_request.number }}" --body-file eval-report.md
+      - name: Report the error
+        if: failure() && steps.changes.outputs.run == 'true'
+        run: |
+          # The first error line of each eval as an annotation (secrets are masked by Actions).
+          for f in *.log; do
+            [ -f "$f" ] || continue
+            line=$(grep -m1 -E 'Error|error:|ENOTFOUND|ECONN|failed' "$f" | cut -c1-300)
+            [ -n "$line" ] && echo "::error title=$f::$line"
+          done
+          true
       - name: Keep the logs
         if: always() && steps.changes.outputs.run == 'true'
         uses: actions/upload-artifact@v4
@@ -112,6 +136,6 @@ jobs:
           name: eval-logs
           path: |
             logs/
-            api.log
+            *.log
             eval-report.md
           retention-days: 14
