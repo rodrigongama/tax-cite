@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { CallRecord, LlmGateway } from '../llm/llm-gateway.js';
-import { ContractExtractor } from './contract-extractor.js';
+import {
+  DEFAULT_TIMEOUT_MS,
+  type CallRecord,
+  type LlmGateway,
+} from '../llm/llm-gateway.js';
+import {
+  ContractExtractor,
+  EXTRACTION_TIMEOUT_MS,
+} from './contract-extractor.js';
 import { emptyExtraction, type ContractExtraction } from './contract-schema.js';
 import type { PageText } from './pdf-text.js';
 
@@ -101,6 +108,11 @@ describe('ContractExtractor', () => {
     expect(result.warnings).toEqual([]);
     expect(result.usage.calls).toBe(2);
     expect(result.usage.cost).toBeCloseTo(0.003);
+    // A long contract takes longer than the gateway's default: both calls get more.
+    for (const call of generateStructured.mock.calls) {
+      expect(call[3]).toMatchObject({ timeoutMs: EXTRACTION_TIMEOUT_MS });
+    }
+    expect(EXTRACTION_TIMEOUT_MS).toBeGreaterThan(DEFAULT_TIMEOUT_MS);
   });
 
   it('keeps the first answer when the correction is no better, and warns', async () => {

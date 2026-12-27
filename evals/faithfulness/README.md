@@ -5,6 +5,7 @@
 ## Writing the labels
 
 1. `npm run eval:judge -- init` picks 30 answered cases from the newest answer-eval log (or the log given), spread over the question styles, and writes `labels.json` with each case's question, answer and the full text of its sources, every case `todo`. It refuses to overwrite a file that has done cases.
+   `npm run eval:judge -- add <older answer-eval log> [--size 10]` appends answers of an older run (their ids end in `~<date of the run>`), keeping the labels already written. The current answers are almost all faithful, so the judge's false accepts can only be tested with answers that are not: older runs, before the current prompt rules, have more of them.
 2. For each case, read the answer against the sources only, not against what you know of the law:
    - `faithful: true` when every claim is in a source's text, said or plainly implied;
    - `faithful: false` when at least one claim is not, and write each such claim in `unsupported`, as the answer says it;

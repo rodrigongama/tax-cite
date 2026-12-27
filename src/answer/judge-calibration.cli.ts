@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { latestAnswerLog, loadFaithfulnessCases } from './faithfulness.js';
 import {
   TRUST,
@@ -17,6 +17,8 @@ import {
 //       writes evals/faithfulness/labels.json with a sample of answers, all todo
 //   (the person reads each answer and its sources and writes faithful by hand)
 //   FAITHFULNESS_CASES=evals/faithfulness/labels.json npm run eval:faithfulness -- --filter-providers sonnet -o logs/judge-labels.json
+//   npm run eval:judge -- add logs/answer-eval-<older run>.json [--size 10]
+//       appends answers of an older run to label, keeping the labels written
 //   npm run eval:judge -- score logs/judge-labels.json [--judge sonnet]
 //
 // No model call here: `init` copies answers from a log, `score` compares.
@@ -59,6 +61,30 @@ if (positional[0] === 'init') {
   console.log(
     `Wrote ${labels.cases.length} answers to label to ${labelsPath}.`,
   );
+} else if (positional[0] === 'add' && positional[1]) {
+  // More answers to label, from another log: older runs, before the current
+  // prompt rules, hold more claims without support, which the calibration
+  // needs to test the judge's false accepts. Labels already written stay.
+  const labels = loadLabels(labelsPath);
+  const log = positional[1];
+  const size = Number(flag('size') ?? 10);
+  const run = basename(log).match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? 'older';
+  const taken = new Set(labels.cases.map((c) => c.id));
+  const added = sampleForLabels(loadFaithfulnessCases(log), size)
+    .map((c) => ({ ...c.vars, id: `${c.vars.id}~${run}` }))
+    .filter((c) => !taken.has(c.id))
+    .map((c) => ({
+      ...c,
+      status: 'todo' as const,
+      faithful: null,
+      unsupported: [],
+      notes: `From ${log.replace(`${process.cwd()}/`, '')}.`,
+    }));
+  labels.cases.push(...added);
+  writeFileSync(labelsPath, `${JSON.stringify(labels, null, 2)}\n`);
+  console.log(
+    `Added ${added.length} answers to label (now ${labels.cases.length}).`,
+  );
 } else if (positional[0] === 'score' && positional[1]) {
   const labels = loadLabels(labelsPath);
   const problems = labelProblems(labels);
@@ -74,7 +100,7 @@ Trusted (agreement ≥ ${pct(TRUST.minAgreement)}, at most ${TRUST.maxFalseAccep
   if (!c.trusted) process.exitCode = 1;
 } else {
   console.error(
-    'Usage: npm run eval:judge -- init [answer-eval log] [--size 30] | score <promptfoo output> [--judge label]',
+    'Usage: npm run eval:judge -- init [answer-eval log] [--size 30] | add <older answer-eval log> [--size 10] | score <promptfoo output> [--judge label]',
   );
   process.exitCode = 2;
 }

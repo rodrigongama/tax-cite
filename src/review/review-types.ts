@@ -15,7 +15,8 @@ export const REVIEW_LIMITS = {
   maxCalls: 40,
   /** How long the draft waits for a person before the review expires. */
   reviewWindow: '14d',
-  readTimeout: '5m',
+  /** Reading: OCR, then an extraction call and its repair, 150 s each at most. */
+  readTimeout: '8m',
   planTimeout: '2m',
   answerTimeout: '2m',
   /** How long a finished review (and its history) is kept. */
@@ -40,6 +41,12 @@ export interface PointSeed {
   basis: string;
   /** Asked when the planner does not give a better question. */
   defaultQuestion: string;
+  /**
+   * Set when code decides the question, and the planner does not see the
+   * point: the question asked as written, or null for a point the three laws
+   * do not govern (the withholding of a named tax other than IBS and CBS).
+   */
+  fixedQuestion?: string | null;
 }
 
 export type PointStatus =

@@ -38,6 +38,8 @@ export type CallRecord = {
   /** Prompt length only. The text is never recorded because it may hold sensitive data. */
   promptChars: number;
   inputTokens?: number;
+  /** Of the input tokens, those the provider read from its prompt cache. */
+  cachedInputTokens?: number;
   outputTokens?: number;
   reasoningTokens?: number;
   cost?: number;
@@ -103,6 +105,8 @@ export type StructuredOptions = CallOptions & {
   routing?: Record<string, JSONValue>;
   /** Cancels the call, for instance when the client that asked for it went away. */
   signal?: AbortSignal;
+  /** Time limit of each attempt of this call, in ms. Default: the gateway's. */
+  timeoutMs?: number;
 };
 
 /** What `streamStructured` yields. */
@@ -698,7 +702,7 @@ export class LlmGateway {
 
   /** The call's time limit, plus the caller's own signal when there is one. */
   private abortSignal(options: StructuredOptions): AbortSignal {
-    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const timeout = AbortSignal.timeout(options.timeoutMs ?? this.timeoutMs);
     return options.signal
       ? AbortSignal.any([timeout, options.signal])
       : timeout;
@@ -731,6 +735,9 @@ export class LlmGateway {
     if (!usage) return {};
     return {
       inputTokens: usage.inputTokens,
+      ...(usage.inputTokenDetails?.cacheReadTokens
+        ? { cachedInputTokens: usage.inputTokenDetails.cacheReadTokens }
+        : {}),
       outputTokens: usage.outputTokens,
       reasoningTokens: usage.outputTokenDetails?.reasoningTokens ?? 0,
       cost: this.cost(

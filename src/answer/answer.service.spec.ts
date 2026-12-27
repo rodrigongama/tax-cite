@@ -1,8 +1,11 @@
+import { createCache } from 'cache-manager';
+import { Keyv } from 'keyv';
 import { describe, expect, it } from 'vitest';
 import type { LlmGateway } from '../llm/llm-gateway.js';
 import type { ResolvedCitation } from '../retrieval/citation-lookup.js';
 import type { RetrievalService } from '../retrieval/retrieval.service.js';
 import type { SearchHit } from '../retrieval/search-methods.js';
+import { AnswerCache } from './answer-cache.js';
 import { buildAnswerPrompt } from './answer-prompt.js';
 import type { ModelAnswer } from './answer-schema.js';
 import {
@@ -521,5 +524,130 @@ describe('buildAnswerPrompt', () => {
     expect(
       prompt.trim().endsWith('O art. 999 do CTN e o prazo de decadência?'),
     ).toBe(true);
+  });
+});
+
+describe('cache of public answers', () => {
+  const answered: ModelAnswer = {
+    status: 'answered',
+    answer: 'O prazo é de cinco anos [S1].',
+    sources: ['S1'],
+    provisions: [],
+    refusalReason: null,
+  };
+
+  function cachedService() {
+    let calls = 0;
+    const retrieval = {
+      retrieve: async () => ({ hits: [decadencia], citations: [] }),
+    } as unknown as RetrievalService;
+    const gateway = {
+      generateStructured: async () => {
+        calls++;
+        return { data: answered, attempts: 1, record: { ms: 5, cost: 0.001 } };
+      },
+      streamStructured: async function* () {
+        calls++;
+        yield { type: 'partial', partial: { answer: answered.answer } };
+        yield {
+          type: 'done',
+          result: {
+            data: answered,
+            attempts: 1,
+            record: { ms: 5, cost: 0.001 },
+          },
+        };
+      },
+      span: (_name: string, fn: () => unknown) => fn(),
+    } as unknown as LlmGateway;
+    const cache = new AnswerCache(createCache({ stores: [new Keyv()] }));
+    const svc = new AnswerService(
+      retrieval,
+      gateway,
+      'test-model',
+      'chunk',
+      cache,
+    );
+    return { svc, calls: () => calls };
+  }
+
+  it('answers the same public question again without the model', async () => {
+    const { svc, calls } = cachedService();
+    const first = await svc.answer('Qual o prazo de decadência?', {
+      cache: true,
+    });
+    const again = await svc.answer('  qual o prazo   de decadência? ', {
+      cache: true,
+    });
+    expect(calls()).toBe(1);
+    expect(first.cached).toBeUndefined();
+    expect(again).toMatchObject({
+      status: 'answered',
+      text: first.text,
+      cached: true,
+    });
+    expect(again.usage).toEqual({ retrievalMs: 0, cost: 0 });
+  });
+
+  it('never stores or reads a question asked without the cache', async () => {
+    const { svc, calls } = cachedService();
+    await svc.answer('Qual o prazo de decadência?');
+    await svc.answer('Qual o prazo de decadência?', { cache: true });
+    await svc.answer('Qual o prazo de decadência?');
+    expect(calls()).toBe(3);
+  });
+
+  it('streams a cached answer as the same events', async () => {
+    const { svc, calls } = cachedService();
+    const events: AnswerStreamEvent[] = [];
+    for await (const e of svc.answerStream('Qual o prazo?', undefined, {
+      cache: true,
+    })) {
+      events.push(e);
+    }
+    const replay: AnswerStreamEvent[] = [];
+    for await (const e of svc.answerStream('Qual o prazo?', undefined, {
+      cache: true,
+    })) {
+      replay.push(e);
+    }
+    expect(calls()).toBe(1);
+    expect(replay.map((e) => e.type)).toEqual(['sources', 'delta', 'result']);
+    const result = replay.at(-1) as Extract<
+      AnswerStreamEvent,
+      { type: 'result' }
+    >;
+    expect(result.result).toMatchObject({
+      cached: true,
+      text: answered.answer,
+    });
+  });
+});
+
+describe('AnswerCache keys', () => {
+  const cache = new AnswerCache(createCache({ stores: [new Keyv()] }));
+
+  it('changes with the model and the context, not with spacing or case', () => {
+    const key = cache.key('Qual o prazo?', 'm1', 'article');
+    expect(cache.key(' QUAL o  prazo? ', 'm1', 'article')).toBe(key);
+    expect(cache.key('Qual o prazo?', 'm2', 'article')).not.toBe(key);
+    expect(cache.key('Qual o prazo?', 'm1', 'chunk')).not.toBe(key);
+  });
+
+  it('keeps only what the model answered or refused', async () => {
+    await cache.set('k1', {
+      status: 'clarify',
+      text: '?',
+      sources: [],
+      citations: [],
+    });
+    expect(await cache.get('k1')).toBeUndefined();
+    await cache.set('k2', {
+      status: 'refused',
+      text: 'não',
+      sources: [],
+      citations: [],
+    });
+    expect(await cache.get('k2')).toMatchObject({ status: 'refused' });
   });
 });

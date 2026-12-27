@@ -335,8 +335,12 @@ describe('ContractReviewWorkflow', () => {
     await drain();
     const draft = (await reviews.get(started.id, FIRM)).draft!;
     expect(draft.plannerFailed).toBe(true);
-    expect(draft.points.every((p) => p.question)).toBe(true);
-    expect(draft.points.every((p) => p.status === 'answered')).toBe(true);
+    // The ISS point has no question by code; every other one gets the default.
+    const asked = draft.points.filter((p) => p.tax !== 'ISS');
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((p) => p.question && p.status === 'answered')).toBe(
+      true,
+    );
   });
 
   it('stops asking at the limit and says which points were skipped', async () => {
