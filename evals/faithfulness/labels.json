@@ -1,0 +1,485 @@
+{
+  "description": "Answers to label by hand (evals/faithfulness/README.md): faithful is true when every claim about the law is in the sources the answer cites. Write the label after reading the sources, never from the judge.",
+  "log": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T17-38-24-374Z.json",
+  "cases": [
+    {
+      "id": "q001",
+      "style": "leiga",
+      "question": "Moro em Campinas e comprei uma geladeira pelo site de uma loja que fica em Recife, com entrega na minha casa. Para efeito de IBS e CBS, a venda conta como feita em qual cidade?",
+      "answer": "A venda é considerada ocorrida em Campinas, pois a geladeira é um bem móvel material e o local da operação é o local da entrega ou disponibilização do bem ao destinatário, conforme o art. 11, I, da LC 214/2025 [S1]. Como a compra foi feita de forma não presencial (pela internet), o § 1º, I, do mesmo artigo determina que o local da entrega é o destino final indicado pelo adquirente, ou seja, a sua casa em Campinas [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 11",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO II - DO IBS E DA CBS SOBRE OPERAÇÕES com bens e serviços | SEÇÃO IV - Do Local da Operação\nArt. 11. Considera-se local da operação com:\nI - bem móvel material, o local da entrega ou disponibilização do bem ao destinatário;\nII - bem imóvel, bem móvel imaterial, inclusive direito, relacionado a bem imóvel, serviço prestado fisicamente sobre bem imóvel e serviço de administração e intermediação de bem imóvel, o local onde o imóvel estiver situado;\nIII - serviço prestado fisicamente sobre a pessoa física ou fruído presencialmente por pessoa física, o local da prestação do serviço;\nIV - serviço de planejamento, organização e administração de feiras, exposições, congressos, espetáculos, exibições e congêneres, o local do evento a que se refere o serviço;\nV - serviço prestado fisicamente sobre bem móvel material e serviços portuários, o local da prestação do serviço;\nVI - serviço de transporte de passageiros, o local de início do transporte;\nVII - serviço de transporte de carga, o local da entrega ou disponibilização do bem ao destinatário constante no documento fiscal;\nVIII - serviço de exploração de via, mediante cobrança de valor a qualquer título, incluindo tarifas, pedágios e quaisquer outras formas de cobrança, o território de cada Município e Estado, ou do Distrito Federal, proporcionalmente à correspondente extensão da via explorada;\nIX - serviço de telefonia fixa e demais serviços de comunicação prestados por meio de cabos, fios, fibras e meios similares, o local de instalação do terminal; e\nX - bem ou serviço não abrangido pelos demais incisos deste artigo:\na) se a operação for onerosa:\n1. o local do domicílio principal do adquirente residente ou domiciliado no País; ou\n2. o local do domicílio principal do destinatário residente ou domiciliado no País, caso o adquirente não seja residente ou domiciliado no País.\nb) se a operação for não onerosa, o local do domicílio principal do destinatário residente ou domiciliado no País.\n§ 1º Para fins do disposto no inciso I do caput deste artigo:\nI - em operação realizada de forma não presencial, assim entendida aquela em que a entrega ou disponibilização não ocorra na presença do adquirente ou destinatário no estabelecimento do fornecedor, considera-se local da entrega ou disponibilização do bem ao destinatário o destino final indicado pelo adquirente:\na) ao fornecedor, caso o serviço de transporte seja de responsabilidade do fornecedor; ou\nb) ao terceiro responsável pelo transporte, caso o serviço de transporte seja de responsabilidade do adquirente;\nII - considera-se ocorrida a operação no local do domicílio principal do destinatário, na aquisição de veículo automotor terrestre, aquático ou aéreo;\nIII - considera-se ocorrida a operação no local onde se encontra o bem móvel material:\na) na aquisição de bem nas hipóteses de:\n1. licitação promovida pelo poder público de bem apreendido ou abandonado; ou\n2. leilão judicial; e\nb) na constatação de irregularidade pela falta de documentação fiscal ou pelo acobertamento por documentação inidônea.\n§ 2º Para fins do disposto no inciso II do caput deste artigo, caso o bem imóvel esteja situado em mais de um Município, considera-se local do imóvel o Município onde está situada a maior parte da sua área.\n§ 3º Para fins desta Lei Complementar, considera-se local do domicílio principal do adquirente ou, conforme o caso, do destinatário:\nI - o local constante do cadastro com identificação única de que trata o art. 59 desta Lei Complementar, que deverá considerar:\na) para as pessoas físicas, o local da sua habitação permanente ou, na hipótese de inexistência ou de mais de uma habitação permanente, o local onde as suas relações econômicas forem mais relevantes; e\nb) para as pessoas jurídicas e entidades sem personalidade jurídica, conforme aplicável, o local de cada estabelecimento para o qual seja fornecido o bem ou serviço;\nII - na hipótese de adquirente ou destinatário não regularmente cadastrado, o que resultar da combinação de ao menos 2 (dois) critérios não conflitantes entre si, à escolha do fornecedor, entre os seguintes:\na) endereço declarado ao fornecedor;\nb) endereço obtido mediante coleta de outras informações comercialmente relevantes no curso da execução da operação;\nc) endereço do adquirente constante do cadastro do arranjo de pagamento utilizado para o pagamento da operação; e\nd) endereço de Protocolo de Internet (IP) do dispositivo utilizado para contratação da operação ou obtido por emprego de método de geolocalização;\nIII - caso não seja possível cumprir o disposto no inciso II deste parágrafo, será considerado o endereço declarado ao fornecedor.\n§ 4º Nas aquisições realizadas de forma centralizada por contribuinte sujeito ao regime regular do IBS e da CBS que possui mais de um estabelecimento e que não estejam sujeitas a vedação à apropriação de créditos:\nI - os serviços de que trata o inciso IX do caput deste artigo e a locação de bem móvel material serão considerados fornecidos no domicílio principal do adquirente; e\nII - para fins do disposto no inciso X do caput deste artigo e no inciso I deste parágrafo, considera-se como domicílio principal do adquirente o local do seu estabelecimento matriz.\n§ 5º Aplica-se aos serviços de que trata o inciso III do caput deste artigo que forem prestados à distância, ainda que parcialmente, o disposto no inciso X do caput deste artigo.\n§ 6º Caso a autoridade tributária constate que as informações prestadas pelo adquirente nos termos do § 3º deste artigo estejam incorretas e resultem em pagamento a menor do IBS e da CBS, a diferença será exigida do adquirente, com acréscimos legais.\n§ 7º Nas operações com abastecimento de água, gás canalizado e energia elétrica, considera-se como local da operação:\nI - o local da entrega ou disponibilização, nas operações destinadas a consumo;\nII - o local do estabelecimento principal do adquirente, definido nos termos do § 4º deste artigo, nas operações que não envolvam efetivo consumo:\na) no fornecimento de serviços de transmissão de energia elétrica; e\nb) nas demais operações, inclusive nas hipóteses de geração, distribuição ou comercialização de energia elétrica.\n§ 9º Nas aquisições de energia elétrica realizadas de forma multilateral, considera-se local da operação o do estabelecimento do agente ou de seus representados que figurem na posição devedora da liquidação financeira apurada pela Câmara de Comercialização de Energia Elétrica.\n§ 10 Nas operações de transporte dutoviário de gás natural, o local da operação será o do estabelecimento principal do:\nI - fornecedor na contratação de capacidade de entrada de gás natural do duto, nos termos da legislação aplicável; e\nII - adquirente, na contratação de capacidade de saída do gás natural do duto.\n§ 11 Aplica-se o disposto no inciso X do caput deste artigo às operações de cessão de espaço para prestação de serviços publicitários."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q013",
+      "style": "leiga",
+      "question": "Minha família recebe a devolução de impostos para baixa renda e comprei um botijão de gás de 13 kg. Quanto da CBS e do IBS dessa compra volta para mim?",
+      "answer": "Para a compra de botijão de gás de até 13 kg, a devolução é de 100% da CBS e de 20% do IBS, conforme o art. 118, I, da LC 214/2025 [S1]. Isso vale para famílias de baixa renda, que são as beneficiárias do cashback [S4].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 118",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO III - DA DEVOLUÇÃO PERSONALIZADA DO IBS E DA CBS (CASHBACK) E DA CESTA BÁSICA NACIONAL DE ALIMENTOS | CAPÍTULO I - DA DEVOLUÇÃO PERSONALIZADA DO IBS E DA CBS (CASHBACK)\nArt. 118. O percentual a ser aplicado nos termos do art. 117 desta Lei Complementar será de:\nI - 100% (cem por cento) para a CBS e 20% (vinte por cento) para o IBS na aquisição de botijão de até 13 kg (treze quilogramas) de gás liquefeito de petróleo, nas operações de fornecimento domiciliar de energia elétrica, abastecimento de água, esgotamento sanitário e gás canalizado e nas operações de fornecimento de telecomunicações; e\nII - 20% (vinte por cento) para a CBS e para o IBS, nos demais casos.\n§ 1º A União, os Estados, o Distrito Federal e os Municípios poderão, por lei específica, fixar percentuais de devolução da sua parcela da CBS ou do IBS superiores aos previstos nos incisos I e II do caput, os quais poderão ser diferenciados:\nI - em função da renda familiar dos destinatários, observado o disposto no art. 113 desta Lei Complementar;\nII - entre os casos previstos nos incisos I e II do caput.\n§ 2º Na ausência da fixação de percentuais próprios, as devoluções previstas neste Capítulo serão calculadas mediante aplicação dos percentuais de que tratam os incisos I e II do caput.\n§ 3º O disposto no § 1º deste artigo não se aplica ao percentual de devolução da CBS de que trata o inciso I do caput."
+        },
+        {
+          "id": "S4",
+          "citation": "LC 214/2025, art. 112",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO III - DA DEVOLUÇÃO PERSONALIZADA DO IBS E DA CBS (CASHBACK) E DA CESTA BÁSICA NACIONAL DE ALIMENTOS | CAPÍTULO I - DA DEVOLUÇÃO PERSONALIZADA DO IBS E DA CBS (CASHBACK)\nArt. 112. Serão devolvidos, nos termos e limites previstos neste Capítulo, para pessoas físicas que forem integrantes de famílias de baixa renda:\nI - a CBS, pela União; e\nII - o IBS, pelos Estados, pelo Distrito Federal e pelos Municípios."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q032",
+      "style": "leiga",
+      "question": "Comprei uma casa de um particular e descobri que ele não pagava o IPTU. Na escritura não consta prova de quitação. Essa dívida passa para mim?",
+      "answer": "Sim. De acordo com o art. 130 do CTN, os créditos tributários relativos a impostos cujo fato gerador seja a propriedade, o domínio útil ou a posse de bens imóveis (como o IPTU) sub-rogam-se na pessoa dos respectivos adquirentes, salvo quando conste do título a prova de sua quitação [S1]. Como a escritura não contém prova de quitação, a dívida de IPTU é transferida para você, o novo adquirente. A exceção prevista no parágrafo único (arrematação em hasta pública, onde a sub-rogação ocorre sobre o preço) não se aplica à compra de um particular.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 130",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO II - Obrigação Tributária | CAPÍTULO V - Responsabilidade Tributária | SEÇÃO II - Responsabilidade dos Sucessores\nArt. 130. Os créditos tributários relativos a impostos cujo fato gerador seja a propriedade, o domínio útil ou a posse de bens imóveis, e bem assim os relativos a taxas pela prestação de serviços referentes a tais bens, ou a contribuições de melhoria, sub-rogam-se na pessoa dos respectivos adquirentes, salvo quando conste do título a prova de sua quitação.\nParágrafo único. No caso de arrematação em hasta pública, a sub-rogação ocorre sôbre o respectivo preço."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q056",
+      "style": "leiga",
+      "question": "Sou pessoa física e no ano passado aluguei cinco apartamentos, mas recebi pouco de aluguel no total. Só pelo número de imóveis já viro contribuinte de IBS e CBS?",
+      "answer": "Não. Para a locação, o art. 251, § 1º, I, da LC 214/2025 exige que a pessoa física seja considerada contribuinte do regime regular somente se, no ano-calendário anterior, a receita total com locação exceda R$ 240.000 (alínea “a”) E tenha por objeto mais de 3 imóveis distintos (alínea “b”). Como você recebeu pouco aluguel (não excedeu R$ 240.000), apenas o número de 5 imóveis não é suficiente para enquadrá-lo como contribuinte [S1]. As condições são cumulativas e a de receita não foi satisfeita.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 251",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO V - DOS REGIMES ESPECÍFICOS DO IBS E DA CBS | CAPÍTULO V - DOS BENS IMÓVEIS | SEÇÃO I - Disposições Gerais\nArt. 251. As operações com bens imóveis realizadas por contribuintes que apurarem o IBS e a CBS no regime regular ficam sujeitas ao regime específico previsto neste Capítulo.\n§ 1º As pessoas físicas que realizarem operações com bens imóveis serão consideradas contribuintes do regime regular do IBS e da CBS e sujeitas ao regime de que trata este Capítulo, nos casos de:\nI - locação, cessão onerosa e arrendamento de bem imóvel, desde que, no ano-calendário anterior:\na) a receita total com essas operações exceda R$ 240.000 (duzentos e quarenta mil reais); e\nb) tenham por objeto mais de 3 (três) bens imóveis distintos;\nII - alienação ou cessão de direitos de bem imóvel, desde que tenham por objeto mais de 3 (três) imóveis distintos no ano-calendário anterior;\nIII - alienação ou cessão de direitos, no ano-calendário anterior, de mais de 1 (um) bem imóvel construído pelo próprio alienante nos 5 (cinco) anos anteriores à data da alienação.\n§ 2º Também será considerada contribuinte do regime regular do IBS e da CBS no próprio ano calendário, a pessoa física de que trata o caput do § 1º deste artigo, em relação às seguintes operações:\nI - a alienação ou cessão de direitos de imóveis que exceda os limites previsto nos incisos II e III do § 1º deste artigo; e\nII - a locação, cessão onerosa ou arrendamento de bem imóvel em valor que exceda em 20% (vinte por cento) o limite previsto na alínea “a” do inciso I do § 1º deste artigo.\n§ 3º Para fins do disposto no inciso II do § 1º deste artigo os imóveis relativos às operações devem estar no patrimônio do contribuinte há menos de 5 (cinco) anos contados da data de sua aquisição.\n§ 4º No caso de bem imóvel recebido por meação, doação ou herança, o prazo de que trata o § 3º deste artigo será contado desde a aquisição pelo cônjuge meeiro, de cujus ou pelo doador.\n§ 5º O valor previsto na alínea “a” do inciso I do § 1º será atualizado mensalmente a partir da data de publicação desta Lei Complementar pelo IPCA ou por outro índice que vier a substituí-lo.\n§ 6º O regulamento definirá o que são bens imóveis distintos, para fins no disposto nos incisos I e II do § 1º do caput.\n§ 7º Aplica-se, no que couber, as disposições do Título I deste Livro quanto às demais regras não previstas neste Capítulo."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q064",
+      "style": "leiga",
+      "question": "Meu filho de 10 anos tem um imóvel no nome dele e o imposto não foi pago. Se não der para cobrar dele, o fisco pode cobrar de mim, que sou o pai?",
+      "answer": "Sim. Nos termos do art. 134, I, do CTN, os pais respondem solidariamente pelos tributos devidos por seus filhos menores, nos casos de impossibilidade de exigência do cumprimento da obrigação principal pelo contribuinte [S1]. Assim, se o fisco não conseguir cobrar o imposto do seu filho (menor, proprietário do imóvel), ele poderá cobrá-lo de você, na qualidade de pai, desde que configurada essa impossibilidade [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 134",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO II - Obrigação Tributária | CAPÍTULO V - Responsabilidade Tributária | SEÇÃO III - Responsabilidade de Terceiros\nArt. 134. Nos casos de impossibilidade de exigência do cumprimento da obrigação principal pelo contribuinte, respondem solidàriamente com êste nos atos em que intervierem ou pelas omissões de que forem responsáveis:\nI - os pais, pelos tributos devidos por seus filhos menores;\nII - os tutores e curadores, pelos tributos devidos por seus tutelados ou curatelados;\nIII - os administradores de bens de terceiros, pelos tributos devidos por êstes;\nIV - o inventariante, pelos tributos devidos pelo espólio;\nV - o síndico e o comissário, pelos tributos devidos pela massa falida ou pelo concordatário;\nVI - os tabeliães, escrivães e demais serventuários de ofício, pelos tributos devidos sôbre os atos praticados por êles, ou perante êles, em razão do seu ofício;\nVII - os sócios, no caso de liquidação de sociedade de pessoas.\nParágrafo único. O disposto neste artigo só se aplica, em matéria de penalidades, às de caráter moratório."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q078",
+      "style": "leiga",
+      "question": "Meu pai quer me passar os bens dele aos poucos, em várias doações. O imposto é calculado em cada doação separadamente ou elas são somadas?",
+      "answer": "As doações sucessivas entre o mesmo doador e donatário não são tributadas separadamente de forma estanque: a lei manda considerar todas as transmissões realizadas no prazo definido na legislação estadual ou distrital, recalculando o ITCMD a cada nova doação com a adição à base de cálculo dos valores anteriormente transmitidos [S1]. O valor a recolher é o imposto devido sobre o total acumulado, deduzidos os valores já recolhidos, observada a progressividade da alíquota com base no valor total das doações no período [S1]. Assim, há uma soma progressiva, com abatimento do que já foi pago, e não um cálculo isolado de cada doação [S1][S2].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 227/2026, art. 155",
+          "content": "LC 227/2026 | LIVRO II - DO IMPOSTO SOBRE A TRANSMISSÃO CAUSA MORTIS E DOAÇÃO DE QUAISQUER BENS OU DIREITOS (ITCMD) | TÍTULO I - DISPOSIÇÕES GERAIS | CAPÍTULO V - DA BASE DE CÁLCULO\nArt. 155. Na hipótese de sucessivas doações entre o mesmo doador e o mesmo donatário:\nI - serão consideradas todas as transmissões realizadas a esse título, no prazo definido na legislação tributária estadual ou distrital;\nII - o valor do ITCMD devido será recalculado a cada nova doação, mediante a adição à base de cálculo dos valores dos bens anteriormente transmitidos; e\nIII - o valor a recolher será o valor do ITCMD devido, nos termos do inciso II deste artigo, deduzidos os valores de ITCMD anteriormente recolhidos, observada a progressividade da alíquota prevista na legislação estadual ou distrital com base no valor total das doações no período."
+        },
+        {
+          "id": "S2",
+          "citation": "LC 227/2026, art. 156",
+          "content": "LC 227/2026 | LIVRO II - DO IMPOSTO SOBRE A TRANSMISSÃO CAUSA MORTIS E DOAÇÃO DE QUAISQUER BENS OU DIREITOS (ITCMD) | TÍTULO I - DISPOSIÇÕES GERAIS | CAPÍTULO VI - DA ALÍQUOTA\nArt. 156. As alíquotas do ITCMD:\nI - serão progressivas em razão do valor do quinhão, do legado ou da doação; e\nII - observarão a alíquota máxima fixada pelo Senado Federal.\n§ 1º A alíquota do imposto, relativamente à transmissão:\nI - causa mortis, é a vigente no momento da abertura da sucessão;\nII - por doação, é a vigente no momento da doação.\n§ 2º Para a aplicação das alíquotas, deverá ser considerado o enquadramento do valor da base de cálculo na faixa inicial e, naquilo que a exceder, na faixa subsequente, e assim sucessivamente."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q002",
+      "style": "juridica",
+      "question": "Em que prazo se extingue o direito de a Fazenda Pública constituir o crédito tributário e quais são os marcos de início da contagem previstos no CTN?",
+      "answer": "O direito de a Fazenda Pública constituir o crédito tributário extingue-se em 5 (cinco) anos, conforme o art. 173 do CTN [S1]. A contagem do prazo inicia-se: (I) no primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado; e (II) na data em que se tornar definitiva a decisão que houver anulado, por vício formal, o lançamento anteriormente efetuado [S1].\n\nAdicionalmente, o parágrafo único do mesmo artigo estabelece que o direito extingue-se definitivamente com o decurso do prazo contado da data em que tenha sido iniciada a constituição do crédito pela notificação ao sujeito passivo de qualquer medida preparatória indispensável ao lançamento [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 173",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO III - Crédito Tributário | CAPÍTULO IV - Extinção do Crédito Tributário | SEÇÃO IV - Demais Modalidades de Extinção\nArt. 173. O direito de a Fazenda Pública constituir o crédito tributário extingue-se após 5 (cinco) anos, contados:\nI - do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado;\nII - da data em que se tornar definitiva a decisão que houver anulado, por vício formal, o lançamento anteriormente efetuado.\nParágrafo único. O direito a que se refere êste artigo extingue-se definitivamente com o decurso do prazo nêle previsto, contado da data em que tenha sido iniciada a constituição do crédito tributário pela notificação, ao sujeito passivo, de qualquer medida preparatória indispensável ao lançamento."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q015",
+      "style": "juridica",
+      "question": "No processo administrativo tributário do IBS, qual é o prazo para impugnar o lançamento de ofício e de quando ele é contado?",
+      "answer": "O prazo para impugnar o lançamento de ofício no processo administrativo tributário do IBS é de 20 (vinte) dias [S1]. Esse prazo é contado da intimação do lançamento de ofício [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 227/2026, art. 67",
+          "content": "LC 227/2026 | LIVRO I - DA ADMINISTRAÇÃO E DA GESTÃO DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) | TÍTULO II - DO PROCESSO ADMINISTRATIVO TRIBUTÁRIO DO IBS | CAPÍTULO II - DO CONTENCIOSO ADMINISTRATIVO TRIBUTÁRIO | SEÇÃO I - Disposições Gerais\nArt. 67. O contencioso administrativo tributário instaura-se pelo ato de impugnação em face do crédito tributário formalizado por meio de lançamento de ofício.\n§ 1º O prazo para impugnação é de 20 (vinte) dias, contado da intimação do lançamento de ofício.\n§ 2º As provas deverão ser apresentadas juntamente com a impugnação, sob pena de preclusão, ressalvados os casos devidamente demonstrados:\nI - de impossibilidade de sua apresentação oportuna por justa causa, força maior, fato ou direito superveniente; ou\nII - que se destinem a contrapor alegações posteriormente trazidas aos autos.\n§ 3º Nos casos dos incisos I e II do § 2º deste artigo, a prova apresentada após a impugnação será apreciada diretamente pela instância perante a qual se encontrar o processo.\n§ 4º A parte contrária será intimada a se manifestar sobre os documentos juntados após a impugnação.\n§ 5º Na impugnação, caso o sujeito passivo reconheça parcialmente o crédito tributário lançado, o montante incontroverso será encaminhado à cobrança administrativa.\n§ 6º Juntamente com as provas a que se refere o § 2º deste artigo poderão ser requeridas diligências ou perícias, com indicação expressa dos pontos que se pretenda esclarecer, sob pena de preclusão.\n§ 7º No caso de perícia, o sujeito passivo deverá indicar o nome, o endereço e a qualificação profissional de seu assistente técnico."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q030",
+      "style": "juridica",
+      "question": "Qual é a base de cálculo do ITCMD na transmissão de bem financiado que não esteja acobertado por seguro prestamista?",
+      "answer": "Para bens financiados ou adquiridos via consórcio que não estejam acobertados por seguro prestamista, a base de cálculo do ITCMD é o valor de mercado do bem, subtraído o valor presente do saldo devedor do financiamento ou consórcio [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 227/2026, art. 153",
+          "content": "LC 227/2026 | LIVRO II - DO IMPOSTO SOBRE A TRANSMISSÃO CAUSA MORTIS E DOAÇÃO DE QUAISQUER BENS OU DIREITOS (ITCMD) | TÍTULO I - DISPOSIÇÕES GERAIS | CAPÍTULO V - DA BASE DE CÁLCULO\nArt. 153. Na transmissão de bens móveis ou imóveis financiados ou adquiridos na modalidade de consórcios, considera-se como base de cálculo:\nI - o valor do bem acobertado por seguro prestamista; ou\nII - o valor de mercado do bem, subtraído o valor presente do saldo devedor do financiamento ou consórcio, nas hipóteses distintas da prevista no inciso I do caput deste artigo."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q047",
+      "style": "juridica",
+      "question": "Constatado o extravio de bem importado após a conclusão da descarga, quando já estava sob custódia no recinto alfandegado, quem responde pelo IBS e pela CBS em substituição ao contribuinte?",
+      "answer": "O depositário responde pelo IBS e pela CBS em substituição ao contribuinte, nos termos do art. 73, II, da LC 214/2025 [S1]. A responsabilidade será excluída nas hipóteses de caso fortuito ou de força maior, conforme o parágrafo único do mesmo artigo [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 73",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO IV - DO IBS E DA CBS SOBRE IMPORTAÇÕES | SEÇÃO III - Da Importação de Bens Materiais | SUBSEÇÃO VI - Da Sujeição Passiva\nArt. 73. É responsável pelo IBS e pela CBS na importação de bens materiais, em substituição ao contribuinte:\nI - o transportador, em relação aos bens procedentes do exterior, ou sob controle aduaneiro, que transportar, quando constatado o extravio até a conclusão da descarga dos bens no local ou recinto alfandegado;\nII - o depositário, em relação aos bens procedentes do exterior que se encontrarem sob controle aduaneiro e sob sua custódia, quando constatado o extravio após a conclusão da descarga no local ou recinto alfandegado;\nIII - o beneficiário de regime aduaneiro especial que não tiver promovido a entrada dos bens estrangeiros no território nacional; e\nIV - o beneficiário que der causa ao descumprimento de aplicação de regime aduaneiro suspensivo destinado à industrialização para exportação, no caso de admissão de mercadoria no regime por outro beneficiário, mediante sua anuência, com vistas à execução de etapa da cadeia industrial do produto a ser exportado.\nParágrafo único. Nos casos dos incisos I e II do caput deste artigo, a responsabilidade será excluída nas hipóteses de caso fortuito ou de força maior."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q061",
+      "style": "juridica",
+      "question": "O Imposto Seletivo pago em uma operação gera crédito para as operações posteriores?",
+      "answer": "Não. O Imposto Seletivo incide uma única vez sobre o bem ou serviço, e a lei veda expressamente a geração de créditos para operações posteriores [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 410",
+          "content": "LC 214/2025 | LIVRO II - DO IMPOSTO SELETIVO | TÍTULO I - DISPOSIÇÕES PRELIMINARES\nArt. 410. O Imposto Seletivo incidirá uma única vez sobre o bem ou serviço, sendo vedado qualquer tipo de aproveitamento de crédito do imposto com operações anteriores ou geração de créditos para operações posteriores."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q086",
+      "style": "juridica",
+      "question": "O fornecimento de brindes está sujeito à incidência do IBS e da CBS?",
+      "answer": "Sim. O fornecimento de brindes está sujeito à incidência do IBS e da CBS, pois o art. 5º, II, da LC 214/2025 prevê expressamente que esses tributos incidem sobre o fornecimento de brindes e bonificações [S1]. As fontes não indicam nenhuma exceção ou imunidade específica para os brindes.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 5º",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO II - DO IBS E DA CBS SOBRE OPERAÇÕES com bens e serviços | SEÇÃO I - Das Hipóteses de Incidência\nArt. 5º O IBS e a CBS também incidem sobre as seguintes operações:\nI - fornecimento não oneroso ou a valor inferior ao de mercado de bens e serviços:\na) adquiridos pelo contribuinte, que tenham permitido a apropriação de créditos de IBS e de CBS, para:\n1. o próprio contribuinte, caso este seja pessoa física;\n2. as pessoas físicas que sejam sócias, acionistas, administradoras e membros de conselhos de administração e fiscal e comitês de assessoramento do conselho de administração do contribuinte previstos em lei;\n3. os empregados do contribuinte; e\n4. os cônjuges, companheiros ou parentes, consanguíneos ou afins, até o terceiro grau, das pessoas físicas referidas nos itens 1 a 3 desta alínea;\nb) produzidos ou prestados pelo contribuinte para:\n1. as pessoas físicas de que tratam os itens 2 e 3 da alínea “a” deste inciso; e\n2. os cônjuges, companheiros ou parentes, consanguíneos ou afins, até o terceiro grau, das pessoas físicas referidas no item 1 desta alínea; e\nc) nas demais hipóteses previstas nesta Lei Complementar;\nII - fornecimento de brindes e bonificações;\nIII - transmissão, pelo contribuinte, para sócio ou acionista que não seja contribuinte no regime regular, por devolução de capital, dividendos in natura ou de outra forma, de bens cuja aquisição tenham permitido a apropriação de créditos pelo contribuinte, inclusive na produção; e\nIV - demais fornecimentos não onerosos ou a valor inferior ao de mercado de bens e serviços por contribuinte a parte relacionada.\n§ 1º O disposto no inciso II do caput deste artigo:\nI - não se aplica às bonificações que constem do respectivo documento fiscal e que não dependam de evento posterior; e\nII - aplica-se ao bem dado em bonificação sujeito a alíquota específica por unidade de medida, inclusive na hipótese do inciso I deste parágrafo.\n§ 2º Para fins do disposto nesta Lei Complementar, considera-se que as partes são relacionadas quando no mínimo uma delas estiver sujeita à influência, exercida direta ou indiretamente por outra parte, que possa levar ao estabelecimento de termos e de condições em suas transações que divirjam daqueles que seriam estabelecidos entre partes não relacionadas em transações comparáveis.\n§ 3º São consideradas partes relacionadas, sem prejuízo de outras hipóteses que se enquadrem no disposto no § 2º deste artigo:\nI - o controlador e as suas controladas;\nII - as coligadas;\nIII - as entidades incluídas nas demonstrações financeiras consolidadas ou que seriam incluídas caso o controlador final do grupo multinacional de que façam parte preparasse tais demonstrações se o seu capital fosse negociado nos mercados de valores mobiliários de sua jurisdição de residência;\nIV - as entidades, quando uma delas possuir o direito de receber, direta ou indiretamente, no mínimo 25% (vinte e cinco por cento) dos lucros da outra ou de seus ativos em caso de liquidação;\nV - as entidades que estiverem, direta ou indiretamente, sob controle comum ou em que o mesmo sócio, acionista ou titular detiver 20% (vinte por cento) ou mais do capital social de cada uma;\nVI - as entidades em que os mesmos sócios ou acionistas, ou os seus cônjuges, companheiros, parentes, consanguíneos ou afins, até o terceiro grau, detiverem no mínimo 20% (vinte por cento) do capital social de cada uma; e\nVII - a entidade e a pessoa física que for cônjuge, companheiro ou parente, consanguíneo ou afim, até o terceiro grau, de conselheiro, de diretor ou de controlador daquela entidade.\n§ 4º Para fins da definição de partes relacionadas, o termo entidade compreende as pessoas físicas e jurídicas e as entidades sem personalidade jurídica.\n§ 5º Para fins do disposto no § 3º deste artigo, fica caracterizada a relação de controle quando uma entidade:\nI - detiver, de forma direta ou indireta, isoladamente ou em conjunto com outras entidades, inclusive em função da existência de acordos de votos, direitos que lhe assegurem preponderância nas deliberações sociais ou o poder de eleger ou destituir a maioria dos administradores de outra entidade;\nII - participar, direta ou indiretamente, de mais de 50% (cinquenta por cento) do capital social de outra entidade; ou\nIII - detiver ou exercer o poder de administrar ou gerenciar, de forma direta ou indireta, as atividades de outra entidade.\n§ 6º Para fins do disposto no inciso II do § 3º deste artigo, considera-se coligada a entidade que detenha influência significativa sobre outra entidade, conforme previsto nos §§ 1º, 4º e 5º do art. 243 da Lei nº 6.404, de 15 de dezembro de 1976.\n§ 7º O regulamento poderá flexibilizar a exigência de verificação do valor de mercado de que trata o inciso IV do caput deste artigo nas operações entre partes relacionadas, desde que essas operações não estejam sujeitas a vedação à apropriação de créditos, no âmbito de programas de conformidade fiscal.\n§ 8º Não se aplica o disposto nas alíneas “a” e “b” do inciso I do caput deste artigo ao fornecimento às pessoas físicas neles referidas de bens e serviços utilizados preponderantemente na atividade econômica do contribuinte, conforme os critérios previstos nos incisos IV e V do § 3º do art. 57 desta Lei Complementar.\n§ 9º O fornecimento não oneroso ou a valor inferior ao de mercado dos bens e serviços nas hipóteses de que tratam as alíneas “a” e “b” do inciso I do caput deste artigo será tributado em montante equivalente ao IBS e à CBS incidentes sobre o valor de mercado do bem ou serviço.\n§ 10 O regulamento disporá sobre critérios simplificados e opcionais para a tributação do fornecimento dos bens e serviços nas hipóteses de que tratam as alíneas “a” e “b” do inciso I do caput deste artigo para utilização temporária pelas pessoas físicas neles referidas."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q003",
+      "style": "termo_exato",
+      "question": "O que é \"nanoempreendedor\" para fins de IBS e CBS?",
+      "answer": "Nanoempreendedor, para fins de IBS e CBS, é a pessoa física que tenha auferido receita bruta inferior a 50% (cinquenta por cento) do limite estabelecido para adesão ao regime do MEI previsto no § 1º do art. 18-A da Lei Complementar nº 123/2006, observados ainda os §§ 4º e 4º-B do referido artigo, e que não tenha aderido a esse regime [S1]. Para o prestador de serviço de transporte privado individual de passageiros ou de entrega de bens, inclusive com intermediação por plataformas digitais, considera-se como receita bruta apenas 25% (vinte e cinco por cento) do valor bruto mensal recebido [S1]. Os nanoempreendedores não são contribuintes do IBS e da CBS, mas podem optar pelo regime regular [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 26",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO II - DO IBS E DA CBS SOBRE OPERAÇÕES com bens e serviços | SEÇÃO VII - Da Sujeição Passiva\nArt. 26. Não são contribuintes do IBS e da CBS, ressalvado o disposto no inciso II do § 1º do art. 156-A da Constituição Federal:\nI - condomínio edilício;\nII - consórcio de que trata o art. 278 da Lei nº 6.404, de 15 de dezembro de 1976;\nIII - sociedade em conta de participação;\nIV - nanoempreendedor, assim entendido a pessoa física que tenha auferido receita bruta inferior a 50% (cinquenta por cento) do limite estabelecido para adesão ao regime do MEI previsto no § 1º do art. 18-A observado ainda o disposto nos §§ 4º e 4º-B do referido artigo da Lei Complementar nº 123, de 14 de dezembro de 2006, e não tenha aderido a esse regime; e\nV - fundos de investimento, observado o disposto nos §§ 5º-A a 8º-A deste artigo;\nVI - produtor rural de que trata o art. 164 desta Lei Complementar;\nVII - transportador autônomo de carga de que trata o art. 169 desta Lei Complementar;\nVIII - entidade ou unidade de natureza econômico-contábil, sem fins lucrativos que presta serviços de planos de assistência à saúde sob a modalidade de autogestão;\nIX - entidades de previdência complementar fechada, constituídas de acordo com a Lei Complementar nº 109, de 29 de maio de 2001; e\nX - fundos patrimoniais instituídos nos termos da Lei nº 13.800, de 4 de janeiro de 2019.\n§ 1º Poderão optar pelo regime regular do IBS e da CBS, observado o disposto no § 6º do art. 41 desta Lei Complementar:\nI - as entidades sem personalidade jurídica de que tratam os incisos I a III do caput deste artigo;\nII - a pessoa física de que trata o inciso IV do caput deste artigo; e\nIV - o produtor rural de que trata o inciso VI do caput deste artigo, na forma do art. 165 desta Lei Complementar; e\nV - o transportador autônomo de carga de que trata o inciso VII do caput deste artigo.\n§ 2º Em relação ao condomínio edilício de que trata o inciso I do caput deste artigo:\nI - caso exerça a opção pelo regime regular, nos termos do § 1º deste artigo, o IBS e a CBS incidirão sobre todas as taxas e demais valores cobrados pelo condomínio dos seus condôminos e de terceiros; e\nII - caso não exerça a opção pelo regime regular e desde que as taxas e demais valores condominiais cobrados de seus condôminos representem menos de 80% (oitenta por cento) da receita total do condomínio:\na) ficará sujeito à incidência do IBS e da CBS sobre as operações com bens e com serviços que realizar de acordo com o disposto no inciso I do caput do art. 21 desta Lei Complementar; e\nb) apropriará créditos na proporção da receita decorrente das operações tributadas na forma da alínea “a” deste inciso, em relação à receita total do condomínio.\n§ 3º Caso o consórcio de que trata o inciso II do caput não exerça a opção pelo regime regular de que trata o § 1º deste artigo, os consorciados ficarão obrigados ao pagamento do IBS e da CBS quanto às operações realizadas pelo consórcio, proporcionalmente às suas participações.\n§ 4º Caso a sociedade em conta de participação de que trata o inciso III do caput não exerça a opção pelo regime regular de que trata o § 1º deste artigo, o sócio ostensivo ficará obrigado ao pagamento do IBS e da CBS quanto às operações realizadas pela sociedade, vedada a exclusão de valores devidos a sócios participantes.\n§ 5º-A Para fins do disposto no inciso V do caput deste artigo, não são contribuintes do IBS e da CBS:\nI - os Fundos de Investimento Imobiliário (FII) e os Fundos de Investimento nas Cadeias Produtivas do Agronegócio (Fiagro), de que trata a Lei nº 8.668, de 25 de junho de 1993, que realizem operações com bens imóveis, inclusive operações com direitos reais sobre bens imóveis, e que, cumulativamente:\na) tenham suas cotas admitidas à negociação exclusivamente em bolsas de valores ou mercado de balcão organizado e possuam, no mínimo, 100 (cem) cotistas;\nb) não possuam:\n1. cotista pessoa física titular de cotas que representem 20% (vinte por cento) ou mais da totalidade das cotas emitidas pelos FII ou pelos Fiagro, ou ainda cujas cotas lhe derem direito ao recebimento de rendimento superior a 20% (vinte por cento) do total de rendimentos;\n2. conjunto de cotistas pessoas físicas ligadas, assim entendidos os parentes até segundo grau, titulares de cotas que representem 40% (quarenta por cento) ou mais da totalidade das cotas emitidas pelos FII ou pelos Fiagro, ou ainda cujas cotas lhes deem direito ao recebimento de rendimento superior a 40% (quarenta por cento) do total de rendimentos auferidos pelo fundo;\n3. cotistas pessoas jurídicas que, isoladamente ou em conjunto com cotistas que sejam seu sócio controlador ou suas controladas e coligadas, detenham mais de 50% (cinquenta por cento) das cotas do fundo, exceto quando o cotista for entidade fechada de previdência;\nII - os FII e os Fiagro que realizem operações com bens imóveis, inclusive operações com direitos reais sobre bens imóveis, e que não atendam às condições estabelecidas no inciso I deste parágrafo, cujas cotas sejam detidas, direta ou indiretamente, em mais de 95% (noventa e cinco por cento), por:\na) FII ou Fiagro que atenda ao disposto no inciso I deste parágrafo;\nb) fundo de investimento constituído no País exclusivamente para acolher recursos de planos de benefícios de previdência complementar e de planos de seguros de pessoas, regulados e fiscalizados pelos órgãos governamentais competentes;\nc) entidades de previdência e fundos de pensão no País, regulados e fiscalizados pelos órgãos governamentais competentes; ou\nd) fundo de investimento que, embora não constituído como FII ou Fiagro, atenda aos requisitos previstos nas alíneas “a” e “b” do inciso I deste parágrafo; e\nIII - os demais fundos de investimento cujo patrimônio seja constituído exclusivamente por aplicações em participações societárias, certificados, direitos, títulos, valores mobiliários e demais ativos financeiros permitidos pela Comissão de Valores Mobiliários, observado o disposto no § 6º-A e no § 8º-A deste artigo.\n§ 5º-B Não descaracteriza o cumprimento das exigências de que tratam os incisos do § 5º-A deste artigo a posse temporária pelo fundo de investimento de bens obtidos em decorrência de procedimentos judiciais ou extrajudiciais relativos à recuperação de ativos integrantes de sua carteira.\n§ 6º-A São contribuintes do IBS e da CBS no regime regular:\nI - os FII e os Fiagro que realizem operações com bens imóveis, inclusive operações com direitos reais sobre bens imóveis, que:\na) não atendam às condições estabelecidas no inciso I ou no inciso II do § 5º-A deste artigo; ou\nb) estejam sujeitos à tributação aplicável às pessoas jurídicas, nos termos da legislação vigente; e\nII - os Fundos de Investimento em Direitos Creditórios (FIDC) e os demais fundos de investimentos que liquidem antecipadamente recebíveis, não caracterizados como entidade de investimento, nos termos previstos no art. 193, § 5º, ou no art. 219, § 6º, ambos desta Lei Complementar.\n§ 7º-A Os FII e os Fiagro de que tratam os incisos I e II do § 5º-A deste artigo poderão optar a qualquer momento, de forma irretratável, pelo regime regular do IBS e da CBS.\n§ 8º-A Caso, após a data da publicação desta Lei Complementar, venha a ser permitida, conforme regulamentação a ser expedida pelos órgãos governamentais que compõem o Sistema Financeiro Nacional, a realização de novas operações com bens ou com serviços sujeitas à incidência do IBS e da CBS por fundo de investimento, esse fundo será considerado contribuinte no regime regular.\n§ 9º As entidades e as unidades de natureza econômico-contábil referidas nos incisos VIII e IX do caput deste artigo serão contribuintes do IBS e da CBS caso descumpram os requisitos previstos no art. 14 do Código Tributário Nacional.\n§ 9º-A Na hipótese em que os fundos de investimento sejam contribuintes do IBS e da CBS no regime regular, quando o cotista estiver sujeito à tributação pelo regime específico de serviços financeiros, nos termos do Capítulo II do Título V deste Livro, a parcela dos rendimentos percebidos pelo cotista correspondente às operações tributadas no fundo não integrará a base de cálculo do regime específico de serviços financeiros.\n§ 10 Para fins de enquadramento como nanoempreendedor nos termos do inciso IV do caput deste artigo, será considerada como receita bruta da pessoa física prestadora de serviço de transporte privado individual de passageiros ou de entrega de bens, inclusive na hipótese em que houver intermediação por plataformas digitais, 25% (vinte e cinco por cento) do valor bruto mensal recebido.\n§ 11 O regulamento poderá estabelecer obrigações acessórias simplificadas para as pessoas e entes sem personalidade jurídica e as unidades de natureza econômico-contábil de que trata este artigo."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q020",
+      "style": "termo_exato",
+      "question": "O recebimento de juros sobre capital próprio (JCP) sofre incidência de IBS e CBS?",
+      "answer": "Não. O recebimento de juros sobre capital próprio (JCP) está expressamente excluído da incidência do IBS e da CBS, conforme o art. 6º, VI, da LC 214/2025 [S1]. A ressalva prevista no dispositivo (art. 5º, III) trata de hipótese diversa (transmissão de bens a sócio/acionista), não se aplicando ao mero recebimento de JCP.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 6º",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO II - DO IBS E DA CBS SOBRE OPERAÇÕES com bens e serviços | SEÇÃO I - Das Hipóteses de Incidência\nArt. 6º O IBS e a CBS não incidem sobre:\nI - fornecimento de serviços por pessoas físicas em decorrência de:\na) relação de emprego com o contribuinte; ou\nb) sua atuação como administradores ou membros de conselhos de administração e fiscal e comitês de assessoramento do conselho de administração do contribuinte previstos em lei;\nII - transferência de bens entre estabelecimentos pertencentes ao mesmo contribuinte, observada a obrigatoriedade de emissão de documento fiscal eletrônico, nos termos do inciso II do § 2º do art. 60 desta Lei Complementar;\nIII - baixa, liquidação e transmissão, incluindo alienação, de participação societária, ressalvado o disposto no inciso III do caput do art. 5º desta Lei Complementar;\nIV - transmissão de bens em decorrência de fusão, cisão e incorporação e de integralização e devolução de capital, ressalvado o disposto no inciso III do caput do art. 5º desta Lei Complementar;\nV - rendimentos financeiros, exceto quando incluídos na base de cálculo no regime específico de serviços financeiros de que trata o Capítulo II do Título V deste Livro e da regra de apuração da base de cálculo prevista no inciso II do § 1º do art. 12 desta Lei Complementar;\nVI - recebimento de dividendos e de juros sobre capital próprio, de juros ou remuneração ao capital pagos pelas cooperativas e os resultados de avaliação de participações societárias, ressalvado o disposto no inciso III do caput do art. 5º desta Lei Complementar;\nVII - demais operações com títulos ou valores mobiliários, com exceção do disposto para essas operações no regime específico de serviços financeiros de que trata a Seção III do Capítulo II do Título V deste Livro, nos termos previstos nesse regime e das demais situações previstas expressamente nesta Lei Complementar;\nVIII - doações sem contraprestação em benefício do doador;\nIX - transferências de recursos públicos e demais bens públicos para organizações da sociedade civil constituídas como pessoas jurídicas sem fins lucrativos no País, por meio de termos de fomento, termos de colaboração, acordos de cooperação, termos de parceria, termos de execução descentralizada, contratos de gestão, contratos de repasse, subvenções, convênios e demais instrumentos celebrados pela administração pública direta, por autarquias e por fundações públicas;\nX - destinação de recursos por sociedade cooperativa para os fundos previstos no art. 28 da Lei nº 5.764, de 16 de dezembro de 1971, e reversão dos recursos dessas reservas; e\nXI - o repasse da cooperativa para os seus associados dos valores decorrentes das operações previstas no caput do art. 271 desta Lei Complementar e a distribuição em dinheiro das sobras por sociedade cooperativa aos associados, apuradas em demonstração do resultado do exercício, ressalvado o disposto no inciso III do caput do art. 5º desta Lei Complementar.\nXII - as contribuições associativas estatutárias, de natureza não contraprestacional e destinadas à manutenção das associações civis sem fins econômicos que atendam aos requisitos previstos no art. 14 da Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional).\n§ 1º O IBS e a CBS incidem sobre o conjunto de atos ou negócios jurídicos envolvendo as hipóteses previstas nos incisos III a VII do caput deste artigo que constituam, na essência, operação onerosa com bem ou com serviço.\n§ 2º Caso as doações de que trata o inciso VIII do caput deste artigo tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, inclusive na produção:\nI - a doação será tributada com base no valor de mercado do bem ou serviço doado; ou\nII - por opção do contribuinte, os créditos serão anulados."
+        }
+      ],
+      "status": "done",
+      "faithful": false,
+      "unsupported": [
+        "A ressalva prevista no dispositivo (art. 5º, III) trata de hipótese diversa (transmissão de bens a sócio/acionista), não se aplicando ao mero recebimento de JCP."
+      ],
+      "notes": "The only source is art. 6; it names art. 5, III as a ressalva but its text is not among the sources, so what that item covers is not backed by them. The main claim (JCP not taxed, art. 6, VI) is."
+    },
+    {
+      "id": "q034",
+      "style": "termo_exato",
+      "question": "A certidão que aponta débito com exigibilidade suspensa (certidão positiva com efeitos de negativa) vale como certidão negativa?",
+      "answer": "Sim. Nos termos do art. 206 do CTN, a certidão de que conste a existência de créditos cuja exigibilidade esteja suspensa tem os mesmos efeitos da certidão negativa prevista no art. 205 [S1]. Portanto, essa certidão positiva com efeitos de negativa vale como prova de quitação, equiparando-se à certidão negativa para os fins legais.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 206",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO IV - Administração Tributária | CAPÍTULO III - Certidões Negativas\nArt. 206. Tem os mesmos efeitos previstos no artigo anterior a certidão de que conste a existência de créditos não vencidos, em curso de cobrança executiva em que tenha sido efetivada a penhora, ou cuja exigibilidade esteja suspensa."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q054",
+      "style": "termo_exato",
+      "question": "O protesto extrajudicial da certidão de dívida ativa interrompe a prescrição tributária?",
+      "answer": "Sim. O protesto extrajudicial da certidão de dívida ativa interrompe a prescrição tributária, conforme previsto expressamente no CTN, art. 174, § 1º, II [S1]. A prescrição interrompida recomeça a correr da data do ato que a interrompeu [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 174",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO III - Crédito Tributário | CAPÍTULO IV - Extinção do Crédito Tributário | SEÇÃO IV - Demais Modalidades de Extinção\nArt. 174. A ação para a cobrança do crédito tributário prescreve em cinco anos, contados da data da sua constituição definitiva.\n§ 1º A prescrição se interrompe:\nI - pelo despacho do juiz que ordenar a citação em execução fiscal;\nII - pelo protesto extrajudicial da certidão de dívida ativa ou pelo protesto judicial;\nIII - por qualquer ato judicial que constitua em mora o devedor;\nIV - por qualquer ato inequívoco ainda que extrajudicial, que importe em reconhecimento do débito pelo devedor.\nV - pela instauração do procedimento de mediação, nos termos da legislação específica;\nVI - pela instituição da arbitragem especial tributária e aduaneira, retroagindo à data do requerimento de submissão da controvérsia à arbitragem;\nVII - pela sentença de extinção da execução fiscal nos casos de não localização do executado ou de bens passíveis de constrição, desde que a prescrição intercorrente ainda não se tenha iniciado;\nVIII - pela informação do crédito na falência ou liquidação extrajudicial do sujeito passivo, e ficará o prazo suspenso até o encerramento do processo, nos termos da legislação específica;\nIX - pelo ato inicial da execução fiscal extrajudicial, nos termos da legislação específica.\n§ 3º A prescrição interrompida recomeça a correr da data do ato que a interrompeu, ou do último ato do processo judicial ou extrajudicial para a interromper."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q069",
+      "style": "termo_exato",
+      "question": "\"Fantasy sport\" está sujeito ao Imposto Seletivo?",
+      "answer": "Sim. O 'fantasy sport' está sujeito ao Imposto Seletivo, pois o art. 409, §1º, VII, da LC 214/2025 [S1] o inclui expressamente entre os serviços considerados prejudiciais à saúde ou ao meio ambiente para fins de incidência do imposto.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 409",
+          "content": "LC 214/2025 | LIVRO II - DO IMPOSTO SELETIVO | TÍTULO I - DISPOSIÇÕES PRELIMINARES\nArt. 409. Fica instituído o Imposto Seletivo, de que trata o inciso VIII do art. 153 da Constituição Federal, incidente sobre a produção, extração, comercialização ou importação de bens e serviços prejudiciais à saúde ou ao meio ambiente.\n§ 1º Para fins de incidência do Imposto Seletivo, consideram-se prejudiciais à saúde ou ao meio ambiente os bens classificados nos códigos da NCM/SH e o carvão mineral, e os serviços listados no Anexo XVII, referentes a:\nI - veículos;\nII - embarcações e aeronaves;\nIII - produtos fumígenos;\nIV - bebidas alcoólicas;\nV - bebidas açucaradas;\nVI - bens minerais;\nVII - concursos de prognósticos e fantasy sport.\n§ 2º Os bens a que se referem os incisos III e IV do § 1º estão sujeitos ao Imposto Seletivo quando acondicionados em embalagem primária, assim entendida aquela em contato direto com o produto e destinada ao consumidor final."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q087",
+      "style": "termo_exato",
+      "question": "O contribuinte que tiver em estoque, no fim de 31 de dezembro de 2032, mercadoria sujeita à substituição tributária do ICMS pode se creditar do imposto retido?",
+      "answer": "Sim. Nos termos do art. 142 da LC 227/2026 [S1], o contribuinte que possuir em estoque, ao final do dia 31 de dezembro de 2032, mercadoria sujeita ao regime de substituição tributária do ICMS poderá creditar-se do valor do imposto retido. O montante será apurado conforme o art. 143 [S2], considerando o valor retido, recolhido ou informado no documento fiscal, com regras específicas para mercadorias sem correspondência de recebimento e para mercadorias em trânsito.\n\nA compensação ocorrerá na forma do art. 144 [S4], mediante inventário, apuração e envio ao Estado/DF e ao CGIBS, em 12 parcelas mensais. Contudo, o contribuinte optante pelo Simples Nacional está excluído dessa compensação e deverá inventariar as mercadorias e solicitar restituição ao Estado ou DF, conforme o art. 145 [S3]. Portanto, o direito ao crédito existe, ressalvada a situação do optante pelo Simples Nacional.",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 227/2026, art. 142",
+          "content": "LC 227/2026 | LIVRO I - DA ADMINISTRAÇÃO E DA GESTÃO DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) | TÍTULO IV - DISPOSIÇÕES RELATIVAS À TRANSIÇÃO DO ICMS | CAPÍTULO II - DO APROVEITAMENTO DO ICMS INCIDENTE POR SUBSTITUIÇÃO TRIBUTÁRIA RELATIVO ÀS MERCADORIAS EM ESTOQUE EM 31 DE DEZEMBRO DE 2032\nArt. 142. O contribuinte que possuir em estoque, ao final do dia 31 de dezembro de 2032, mercadoria sujeita ao regime de substituição tributária, relativamente ao ICMS, poderá creditar-se do valor do imposto retido, nos termos deste Capítulo."
+        },
+        {
+          "id": "S2",
+          "citation": "LC 227/2026, art. 143",
+          "content": "LC 227/2026 | LIVRO I - DA ADMINISTRAÇÃO E DA GESTÃO DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) | TÍTULO IV - DISPOSIÇÕES RELATIVAS À TRANSIÇÃO DO ICMS | CAPÍTULO II - DO APROVEITAMENTO DO ICMS INCIDENTE POR SUBSTITUIÇÃO TRIBUTÁRIA RELATIVO ÀS MERCADORIAS EM ESTOQUE EM 31 DE DEZEMBRO DE 2032\nArt. 143. O valor a que se refere o art. 142 desta Lei Complementar corresponderá ao montante do ICMS:\nI - retido por substituição tributária, no caso em que o contribuinte tenha adquirido a mercadoria diretamente daquele que efetuou a retenção;\nII - recolhido a título de substituição tributária, no caso em que o próprio contribuinte tenha apurado o imposto devido por ocasião da entrada da mercadoria; ou\nIII - incidido sobre as operações com a mercadoria, informado nos campos próprios do documento fiscal, no caso em que o contribuinte tenha adquirido a mercadoria de contribuinte substituído ou de contribuinte que tenha apurado o imposto devido a título de substituição tributária por ocasião da entrada da mercadoria.\n§ 1º Se não for possível estabelecer correspondência entre a mercadoria em estoque e seu recebimento, a apuração do montante a que se refere o caput deste artigo será efetuada com base no valor retido do ICMS, correspondente à média das entradas dos últimos 3 (três) meses, até o limite da quantidade informada no inventário realizado em 31 de dezembro de 2032.\n§ 2º Para os efeitos do disposto neste artigo, também se considera em estoque a mercadoria cuja saída do estabelecimento remetente tenha ocorrido até o dia 31 de dezembro de 2032 e cuja entrada no estabelecimento destinatário ocorra após essa data, desde que o ICMS tenha sido retido ou recolhido por substituição tributária."
+        },
+        {
+          "id": "S3",
+          "citation": "LC 227/2026, art. 145",
+          "content": "LC 227/2026 | LIVRO I - DA ADMINISTRAÇÃO E DA GESTÃO DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) | TÍTULO IV - DISPOSIÇÕES RELATIVAS À TRANSIÇÃO DO ICMS | CAPÍTULO II - DO APROVEITAMENTO DO ICMS INCIDENTE POR SUBSTITUIÇÃO TRIBUTÁRIA RELATIVO ÀS MERCADORIAS EM ESTOQUE EM 31 DE DEZEMBRO DE 2032\nArt. 145. A compensação prevista no art. 144 desta Lei Complementar não se aplica ao contribuinte optante pelo regime de apuração e recolhimento previsto na Lei Complementar nº 123, de 14 de dezembro de 2006.\nParágrafo único. O contribuinte de que trata o caput deste artigo deverá:\nI - inventariar as mercadorias a que se refere o art. 142 desta Lei Complementar existentes em estoque ao final do dia 31 de dezembro de 2032; e\nII - encaminhar o inventário a que se refere o inciso I deste parágrafo único ao Estado ou ao Distrito Federal e solicitar a restituição nos termos da legislação de cada ente federativo."
+        },
+        {
+          "id": "S4",
+          "citation": "LC 227/2026, art. 144",
+          "content": "LC 227/2026 | LIVRO I - DA ADMINISTRAÇÃO E DA GESTÃO DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) | TÍTULO IV - DISPOSIÇÕES RELATIVAS À TRANSIÇÃO DO ICMS | CAPÍTULO II - DO APROVEITAMENTO DO ICMS INCIDENTE POR SUBSTITUIÇÃO TRIBUTÁRIA RELATIVO ÀS MERCADORIAS EM ESTOQUE EM 31 DE DEZEMBRO DE 2032\nArt. 144. Observados a forma e os prazos estabelecidos no regulamento único do IBS:\nI - o contribuinte deverá:\na) inventariar as mercadorias a que se refere o art. 142 desta Lei Complementar existentes em estoque ao final do dia 31 de dezembro de 2032, em cada um dos seus estabelecimentos;\nb) apurar, nos termos do art. 143 desta Lei Complementar, o valor do ICMS incidente, por substituição tributária, sobre o estoque inventariado;\nc) encaminhar o inventário e o demonstrativo da apuração a que se refere a alínea “b” deste inciso ao Estado ou ao Distrito Federal em que esteja situado o respectivo estabelecimento e ao CGIBS;\nII - o Estado e o Distrito Federal informarão ao CGIBS, em até 60 (sessenta) dias contados do recebimento do demonstrativo previsto na alínea “c” do inciso I deste caput, o valor que será utilizado para compensação em 12 (doze) parcelas mensais, iguais e sucessivas com o montante de IBS devido pelo contribuinte nos meses subsequentes; e\nIII - caso não seja prestada a informação a que se refere o inciso II deste artigo no prazo nele assinalado, o CGIBS utilizará o valor constante do demonstrativo previsto na alínea “c” do inciso I do caput deste artigo para efeito da referida compensação.\nParágrafo único. A compensação efetuada na forma dos incisos II e III do caput deste artigo não implica o reconhecimento da legitimidade nem a homologação dos valores informados pelo contribuinte."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q004",
+      "style": "citacao",
+      "question": "O art. 150, § 4º, do CTN fixa cinco anos, contados do fato gerador, para a homologação do lançamento, salvo dolo, fraude ou simulação. Se houver fraude, qual regra de contagem passa a valer?",
+      "answer": "No caso de fraude, o prazo de homologação previsto no art. 150, § 4º, do CTN não é contado da ocorrência do fato gerador, mas sim na forma do art. 173, I, do CTN: do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado [S1][S3].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 150",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO III - Crédito Tributário | CAPÍTULO II - Constituição do Crédito Tributário | SEÇÃO II - Modalidades de Lançamento\nArt. 150. O lançamento por homologação, que ocorre quanto aos tributos cuja legislação atribua ao sujeito passivo o dever de antecipar o pagamento sem prévio exame da autoridade administrativa, opera-se pelo ato em que a referida autoridade, tomando conhecimento da atividade assim exercida pelo obrigado, expressamente a homologa.\n§ 1º O pagamento antecipado pelo obrigado nos têrmos dêste artigo extingue o crédito, sob condição resolutória da ulterior homologação do lançamento.\n§ 2º Não influem sôbre a obrigação tributária quaisquer atos anteriores à homologação, praticados pelo sujeito passivo ou por terceiro, visando à extinção total ou parcial do crédito.\n§ 3º Os atos a que se refere o parágrafo anterior serão, porém, considerados na apuração do saldo porventura devido e, sendo o caso, na imposição de penalidade, ou sua graduação.\n§ 4º Se a lei não fixar prazo a homologação, será êle de cinco anos, a contar da ocorrência do fato gerador; expirado êsse prazo sem que a Fazenda Pública se tenha pronunciado, considera-se homologado o lançamento e definitivamente extinto o crédito, salvo se comprovada a ocorrência de dolo, fraude ou simulação.\n§ 5º No caso de dolo, fraude ou simulação, o prazo previsto no § 4º deste artigo é contado na forma do inciso I do caput do art. 173 desta Lei.\n§ 6º No caso de pagamento parcial do tributo sujeito a lançamento por homologação, o prazo decadencial é contado da ocorrência do fato gerador."
+        },
+        {
+          "id": "S3",
+          "citation": "CTN, art. 173",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO III - Crédito Tributário | CAPÍTULO IV - Extinção do Crédito Tributário | SEÇÃO IV - Demais Modalidades de Extinção\nArt. 173. O direito de a Fazenda Pública constituir o crédito tributário extingue-se após 5 (cinco) anos, contados:\nI - do primeiro dia do exercício seguinte àquele em que o lançamento poderia ter sido efetuado;\nII - da data em que se tornar definitiva a decisão que houver anulado, por vício formal, o lançamento anteriormente efetuado.\nParágrafo único. O direito a que se refere êste artigo extingue-se definitivamente com o decurso do prazo nêle previsto, contado da data em que tenha sido iniciada a constituição do crédito tributário pela notificação, ao sujeito passivo, de qualquer medida preparatória indispensável ao lançamento."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q023",
+      "style": "citacao",
+      "question": "O art. 24, II, da LC 214/2025 torna o transportador solidariamente responsável em certos casos. Nesse mesmo rol, quem responde pelo IBS e pela CBS devidos na operação realizada em leilão?",
+      "answer": "No mesmo rol do art. 24 da LC 214/2025, o leiloeiro é o responsável solidário pelo IBS e pela CBS devidos na operação realizada em leilão [S1]. Isso está previsto expressamente no inciso III do referido artigo [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 24",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO I - DAS NORMAS GERAIS DO IBS E DA CBS | CAPÍTULO II - DO IBS E DA CBS SOBRE OPERAÇÕES com bens e serviços | SEÇÃO VII - Da Sujeição Passiva\nArt. 24. Sem prejuízo das demais hipóteses previstas na Lei nº 5.172, de 25 de outubro de 1966 (Código Tributário Nacional) e na legislação civil, são solidariamente responsáveis pelo pagamento do IBS e da CBS:\nI - a pessoa ou entidade sem personalidade jurídica que, a qualquer título, adquire, importa, recebe, dá entrada ou saída ou mantém em depósito bem, ou toma serviço, não acobertado por documento fiscal idôneo;\nII - o transportador, inclusive empresa de serviço postal ou entrega expressa:\na) em relação a bem transportado desacobertado de documento fiscal idôneo;\nb) quando efetuar a entrega de bem em local distinto daquele indicado no documento fiscal;\nIII - o leiloeiro, pelo IBS e pela CBS devidos na operação realizada em leilão;\nIV - os desenvolvedores ou fornecedores de programas ou aplicativos utilizados para registro de operações com bens ou com serviços que contenham funções ou comandos inseridos com a finalidade de descumprir a legislação tributária;\nV - qualquer pessoa física, pessoa jurídica ou entidade sem personalidade jurídica que concorra por seus atos e omissões para o descumprimento de obrigações tributárias, por meio de:\na) ocultação da ocorrência ou do valor da operação; ou\nb) abuso da personalidade jurídica, caracterizado pelo desvio de finalidade ou pela confusão patrimonial; e\nVI - o entreposto aduaneiro, o recinto alfandegado ou estabelecimento a ele equiparado, o depositário ou o despachante, em relação ao bem:\na) destinado para o exterior sem documentação fiscal correspondente;\nb) recebido para exportação e não exportado;\nc) destinado a pessoa ou entidade sem personalidade jurídica diversa daquela que o tiver importado ou arrematado; ou\nd) importado e entregue sem a devida autorização das administrações tributárias competentes.\n§ 1º A imunidade de que trata o § 1º do art. 9º desta Lei Complementar não exime a empresa pública prestadora de serviço postal da responsabilidade solidária nas hipóteses previstas no inciso II do caput deste artigo.\n§ 2º A responsabilidade a que se refere a alínea “a” do inciso V do caput deste artigo restringe-se ao valor ocultado da operação.\n§ 3º Não enseja responsabilidade solidária a mera existência de grupo econômico quando inexistente qualquer ação ou omissão que se enquadre no disposto no inciso V do caput deste artigo.\n§ 4º Os rerrefinadores ou coletores autorizados pela Agência Nacional do Petróleo, Gás Natural e Biocombustíveis (ANP) são solidariamente responsáveis pelo pagamento do IBS e da CBS incidentes na aquisição de óleo lubrificante usado ou contaminado de contribuinte sujeito ao regime regular.\n§ 5º Na hipótese do § 4º, a emissão do documento fiscal eletrônico relativo à operação será efetuada pelos rerrefinadores ou coletores, na forma estabelecida em regulamento, que poderá prever, inclusive, que a emissão ocorra de forma periódica, englobando as operações realizadas no período."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q035",
+      "style": "citacao",
+      "question": "O art. 194-A trata do efeito de decisões definitivas do STF e do STJ sobre o fisco. Em que condição elas vinculam a administração tributária?",
+      "answer": "Conforme o art. 194-A do CTN, as decisões definitivas do STF e do STJ vinculam a administração tributária somente quando transitarem em julgado e tiverem efeito vinculante no âmbito judicial [S1]. Após o trânsito em julgado, a Fazenda Pública tem o prazo máximo de 90 dias úteis para dar publicidade ao fato, por parecer jurídico fundamentado, mas essa publicidade não é a condição para a vinculação, e sim um dever decorrente dela [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 194-A",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO IV - Administração Tributária | CAPÍTULO I - Fiscalização\nArt. 194-A. O trânsito em julgado da decisão definitiva do Supremo Tribunal Federal e do Superior Tribunal de Justiça com efeito vinculante no âmbito judicial vinculará também a administração tributária.\n§ 1º No prazo máximo de 90 (noventa) dias úteis, contado do trânsito em julgado da decisão, a Fazenda Pública, por parecer jurídico devidamente fundamentado, dará publicidade ao fato, inclusive quanto:\nI - à aplicação da orientação adotada pelo Supremo Tribunal Federal ou Superior Tribunal de Justiça em relação aos seus créditos tributários e aduaneiros;\nII - aos temas em que a Fazenda Pública, tanto na esfera administrativa quanto na judicial, deixará de impugnar pleitos do sujeito passivo;\nIII - aos temas em que Fazenda Pública, nas esferas administrativa e judicial, desistirá de impugnações ou recursos já formulados.\n§ 2º A fim de observar precedentes formados em tribunais superiores em sentido favorável ao sujeito passivo, os órgãos de representação judicial das Fazendas Públicas poderão estabelecer outras hipóteses de impedimento à inscrição do crédito por eles realizada na respectiva dívida ativa.\n§ 3º Sem prejuízo do disposto no § 2º deste artigo, os órgãos de administração tributária e os órgãos de representação judicial das Fazendas Públicas desenvolverão instrumentos de gestão para orientação periódica de seus membros e servidores acerca de precedentes, judiciais e administrativos, e da legislação tributária e aduaneira, tais como o aprimoramento e a ampliação dos sistemas internos de controle de informações, em especial com relação aos dados que refletem o contencioso tributário e aduaneiro e a efetividade das medidas adotadas para a arrecadação."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q044",
+      "style": "citacao",
+      "question": "O art. 323-A da LC 214/2025 assegura o direito de consulta. Se o contribuinte discordar da solução de consulta, cabe recurso ou pedido de reconsideração?",
+      "answer": "Não. O art. 323-F da LC 214/2025 estabelece expressamente que não cabe recurso nem pedido de reconsideração da solução de consulta ou do despacho que declarar sua ineficácia [S2]. A solução de consulta é definitiva e deverá ser proferida no prazo definido em regulamento [S2].",
+      "sources": [
+        {
+          "id": "S2",
+          "citation": "LC 214/2025, art. 323-F",
+          "content": "LC 214/2025 | LIVRO I - DO IMPOSTO SOBRE BENS E SERVIÇOS (IBS) E DA CONTRIBUIÇÃO SOCIAL SOBRE BENS E SERVIÇOS (CBS) | TÍTULO VII - DA ADMINISTRAÇÃO DO IBS E DA CBS | CAPÍTULO II - DA HARMONIZAÇÃO DO IBS E DA CBS\nArt. 323-F. Não cabe recurso nem pedido de reconsideração da solução de consulta ou do despacho que declarar sua ineficácia.\nParágrafo único. A solução de consulta será definitiva e deverá ser proferida no prazo definido em regulamento, contado da data da sua protocolização."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q060",
+      "style": "citacao",
+      "question": "O art. 166 trata da restituição de tributo cujo encargo financeiro pode ser repassado a outra pessoa. O que precisa ser provado por quem pede a devolução?",
+      "answer": "Quem pede a devolução de tributo que comporte transferência do encargo financeiro deve provar que assumiu esse encargo. Se o encargo foi transferido a terceiro, é preciso provar que está expressamente autorizado por esse terceiro a receber a restituição [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 166",
+          "content": "CTN | LIVRO SEGUNDO - NORMAS GERAIS DE DIREITO TRIBUTÁRIO | TÍTULO III - Crédito Tributário | CAPÍTULO IV - Extinção do Crédito Tributário | SEÇÃO III - Pagamento Indevido\nArt. 166. A restituição de tributos que comportem, por sua natureza, transferência do respectivo encargo financeiro sòmente será feita a quem prove haver assumido o referido encargo, ou, no caso de tê-lo transferido a terceiro, estar por êste expressamente autorizado a recebê-la."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "q077",
+      "style": "citacao",
+      "question": "O art. 412, I, da LC 214/2025 fixa o fato gerador do Imposto Seletivo no primeiro fornecimento do bem. E quando o bem é vendido em leilão público?",
+      "answer": "De acordo com o art. 412, II, da LC 214/2025, quando o bem é vendido em leilão público, considera-se ocorrido o fato gerador do Imposto Seletivo no momento da arrematação em leilão público [S1]. Essa hipótese é específica e não se confunde com a regra geral do inciso I (primeiro fornecimento).\n\nAdemais, o art. 424, III, da mesma lei complementar estabelece que, nessa situação, o contribuinte do imposto é o arrematante [S3].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 412",
+          "content": "LC 214/2025 | LIVRO II - DO IMPOSTO SELETIVO | TÍTULO II - Das normas gerais dO IMPOSTO SELETIVO | CAPÍTULO I - DO MOMENTO DE OCORRÊNCIA DO FATO GERADOR\nArt. 412. Considera-se ocorrido o fato gerador do Imposto Seletivo no momento:\nI - do primeiro fornecimento a qualquer título do bem, inclusive decorrente dos negócios jurídicos mencionados nos incisos I a VIII do § 2º do art. 4º desta Lei Complementar;\nII - da arrematação em leilão público;\nIII - da transferência não onerosa de bem produzido;\nIV - da incorporação do bem ao ativo imobilizado pelo fabricante;\nV - da extração de bem mineral;\nVI - do consumo do bem pelo fabricante;\nVII - do fornecimento ou do pagamento do serviço, o que ocorrer primeiro; ou\nVIII - da importação de bens e serviços."
+        },
+        {
+          "id": "S3",
+          "citation": "LC 214/2025, art. 424",
+          "content": "LC 214/2025 | LIVRO II - DO IMPOSTO SELETIVO | TÍTULO II - Das normas gerais dO IMPOSTO SELETIVO | CAPÍTULO V - DA SUJEIÇÃO PASSIVA\nArt. 424. O contribuinte do Imposto Seletivo é:\nI - o fabricante, no primeiro fornecimento, na incorporação do bem ao ativo imobilizado, na tradição do bem em transação não onerosa ou no consumo do bem;\nII - o importador na entrada do bem de procedência estrangeira no território nacional;\nIII - o arrematante na arrematação;\nIV - o produtor-extrativista que realiza a extração; ou\nV - o fornecedor do serviço, ainda que residente ou domiciliado no exterior, na hipótese de que trata o inciso VII do § 1º do art. 409 desta Lei Complementar."
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "n12",
+      "style": "revogado",
+      "question": "O que diz o art. 217 da LC 214?",
+      "answer": "O art. 217 da LC 214/2025 está revogado e não possui redação em vigor; foi revogado pela Lei Complementar nº 227, de 2026 [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "LC 214/2025, art. 217",
+          "content": "Situação: revogado, sem redação em vigor. Nota da fonte: (Revogado pela Lei Complementar nº 227, de 2026)"
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    },
+    {
+      "id": "n13",
+      "style": "revogado",
+      "question": "O que diz o art. 52 do CTN?",
+      "answer": "O art. 52 do CTN está revogado, sem redação em vigor, conforme [S1]. A revogação foi feita pelo Decreto-lei nº 406, de 1968 [S1].",
+      "sources": [
+        {
+          "id": "S1",
+          "citation": "CTN, art. 52",
+          "content": "Situação: revogado, sem redação em vigor. Nota da fonte: (Revogados pelo Decreto-lei nº 406, de 1968"
+        }
+      ],
+      "status": "done",
+      "faithful": true,
+      "unsupported": [],
+      "notes": ""
+    }
+  ]
+}
