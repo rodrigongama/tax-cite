@@ -30,7 +30,8 @@ export class AnswerController {
     const question = this.validQuestion(body);
     try {
       return {
-        ...(await this.answers.answer(question)),
+        // A caller without a key asks about public law: its answer may be cached.
+        ...(await this.answers.answer(question, { cache: client === null })),
         reviewNote: REVIEW_NOTE,
       };
     } catch (error) {
@@ -74,6 +75,7 @@ export class AnswerController {
       for await (const event of this.answers.answerStream(
         question,
         abort.signal,
+        { cache: client === null },
       )) {
         send(
           event.type === 'result'

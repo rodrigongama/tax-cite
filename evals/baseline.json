@@ -1,20 +1,20 @@
 {
-  "createdAt": "2026-12-26T17:45:20.290Z",
-  "commit": "43feaa8",
+  "createdAt": "2026-12-26T22:32:42.480Z",
+  "commit": "ba04fdf",
   "prompts": [
     "extraction@918c2a98",
-    "review-plan@e9c812a6",
+    "review-plan@6cb202bd",
     "answer@5fe26953",
     "tool-selection@ffc5ee13"
   ],
   "sources": {
     "retrieval": "logs/retrieval-eval-2026-12-26T17-34-46-045Z.json",
     "answer": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T17-38-24-374Z.json",
-    "answer-ci": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T17-38-24-374Z.json",
+    "answer-ci": "logs/answer-eval-deepseek-v4-flash-article-2026-12-26T22-32-07-092Z.json",
     "injection": "logs/injection-eval-deepseek-v4-flash-article-2026-12-26T17-38-40-312Z.json",
     "tools": "logs/tools-eval/2026-12-26T17-39-18-131Z/results.json",
     "extraction": "logs/extraction/baseline/eval.json",
-    "review": "logs/review-eval/2026-12-26T16-45-08-595Z/summary.json"
+    "review": "logs/review-eval/2026-12-26T21-48-14-013Z/summary.json"
   },
   "metrics": {
     "retrieval.recall@5": 0.93,
@@ -41,10 +41,11 @@
     "extraction.invented": 6,
     "extraction.medianCost": 0.00165978,
     "review.pointRecall": 0.9772727272727273,
-    "review.pointPrecision": 0.9555555555555556,
-    "review.rightAnswers": 0.8461538461538461,
+    "review.pointPrecision": 0.9485294117647058,
+    "review.rightAnswers": 0.9658119658119658,
     "review.rightRefusals": 1,
     "review.answeredWithoutBasis": 0,
-    "review.medianCost": 0.00433212
+    "review.medianCost": 0.00407601,
+    "review.trajectoryProblems": 0
   }
 }

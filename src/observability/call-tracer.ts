@@ -63,6 +63,9 @@ export function generationAttributes(
       input: record.inputTokens ?? 0,
       output: record.outputTokens ?? 0,
       reasoning: record.reasoningTokens ?? 0,
+      ...(record.cachedInputTokens
+        ? { input_cached: record.cachedInputTokens }
+        : {}),
     },
     ...(record.cost !== undefined
       ? { costDetails: { total: record.cost } }

@@ -129,6 +129,82 @@ describe('LlmGateway', () => {
     expect(records[0]).toMatchObject({ status: 'error', model: 'hanging' });
   });
 
+  it('records the input tokens read from the provider cache', async () => {
+    const cached = new MockLanguageModelV4({
+      doGenerate: {
+        content: [{ type: 'text', text: 'answer' }],
+        finishReason: { unified: 'stop', raw: 'stop' },
+        usage: {
+          inputTokens: {
+            total: 100,
+            noCache: 40,
+            cacheRead: 60,
+            cacheWrite: 0,
+          },
+          outputTokens: { total: 5, text: 5, reasoning: 0 },
+        },
+        warnings: [],
+      },
+    });
+    const gateway = new LlmGateway(
+      { cached, fake: fakeModel() },
+      { recordCall },
+    );
+
+    await gateway.generate('cached', 'hi');
+    await gateway.generate('fake', 'hi');
+
+    expect(records[0]).toMatchObject({
+      inputTokens: 100,
+      cachedInputTokens: 60,
+    });
+    expect(records[1]).not.toHaveProperty('cachedInputTokens');
+  });
+
+  it('gives one call a time limit of its own', async () => {
+    const slow = (ms: number) =>
+      new MockLanguageModelV4({
+        doGenerate: async (options) => {
+          // Answers after `ms`, unless the call is aborted first.
+          await new Promise((resolve, reject) => {
+            const timer = setTimeout(resolve, ms);
+            options.abortSignal?.addEventListener('abort', () => {
+              clearTimeout(timer);
+              reject(options.abortSignal?.reason);
+            });
+          });
+          return {
+            content: [{ type: 'text', text: '{"name":"Ana","age":null}' }],
+            finishReason: { unified: 'stop', raw: 'stop' },
+            usage: {
+              inputTokens: {
+                total: 1,
+                noCache: 1,
+                cacheRead: 0,
+                cacheWrite: 0,
+              },
+              outputTokens: { total: 1, text: 1, reasoning: 0 },
+            },
+            warnings: [],
+          };
+        },
+      });
+    const schema = z.object({ name: z.string(), age: z.number().nullable() });
+    const gateway = new LlmGateway(
+      { slow: slow(80) },
+      { recordCall, timeoutMs: 20 },
+    );
+
+    await expect(
+      gateway.generateStructured('slow', 'who?', schema, { maxAttempts: 1 }),
+    ).rejects.toThrow();
+    const result = await gateway.generateStructured('slow', 'who?', schema, {
+      maxAttempts: 1,
+      timeoutMs: 1000,
+    });
+    expect(result.data).toEqual({ name: 'Ana', age: null });
+  });
+
   it('rejects an unknown model and lists the available ones', async () => {
     const gateway = new LlmGateway({ fake: fakeModel() }, { recordCall });
     await expect(gateway.generate('missing', 'hi')).rejects.toThrow(

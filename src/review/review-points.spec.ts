@@ -114,37 +114,40 @@ describe('applyPlan', () => {
     taxClauses: [{ topic: 'tax_reform', clause: '9' }],
   });
 
-  it('takes the planner questions, null included, and keeps defaults for the rest', () => {
+  it('takes the planner questions and keeps defaults for the rest', () => {
     const { points } = applyPlan(seeds, {
       points: [
-        { id: 'withholding-iss', question: null },
+        { id: 'tax_reform', question: 'O que muda com o IBS e a CBS?' },
         { id: 'made-up', question: 'Outra?' },
       ],
       extra: [],
     });
     expect(points.map((p) => [p.id, p.question])).toEqual([
       ['withholding-iss', null],
-      ['tax_reform', seeds[1].defaultQuestion],
+      ['tax_reform', 'O que muda com o IBS e a CBS?'],
     ]);
   });
 
-  it('accepts an empty question only for ISS, INSS and IRRF withholding', () => {
+  it('asks nothing on the withholding of taxes other laws govern, whatever the planner says', () => {
     const more = seedPoints({
       ...base,
       withholdings: [
         { tax: 'IRRF', rate: null },
         { tax: 'PIS', rate: null },
+        { tax: 'CBS', rate: null },
       ],
       taxClauses: [{ topic: 'tax_regularity', clause: '11' }],
     });
+    expect(buildPlanPrompt(base, more)).not.toContain('withholding-pis');
     const { points } = applyPlan(more, {
       points: more.map((p) => ({ id: p.id, question: null })),
       extra: [],
     });
     expect(points.map((p) => [p.id, p.question])).toEqual([
       ['withholding-irrf', null],
-      ['withholding-pis', more[1].defaultQuestion],
-      ['tax_regularity', more[2].defaultQuestion],
+      ['withholding-pis', null],
+      ['withholding-cbs', more[2].defaultQuestion],
+      ['tax_regularity', more[3].defaultQuestion],
     ]);
   });
 
@@ -163,7 +166,10 @@ describe('applyPlan', () => {
   });
 
   it('uses the default questions without a plan', () => {
-    expect(applyPlan(seeds, null).points.every((p) => p.question)).toBe(true);
+    expect(applyPlan(seeds, null).points.map((p) => p.question)).toEqual([
+      null,
+      seeds[1].defaultQuestion,
+    ]);
   });
 
   it('keeps at most the point limit', () => {
@@ -475,5 +481,65 @@ describe('planner guards', () => {
       'Quais são as obrigações de documento fiscal?',
       'O serviço tem alíquota reduzida de IBS e CBS?',
     ]);
+  });
+});
+
+describe('generic withholding point', () => {
+  const extraction: ContractExtraction = {
+    ...base,
+    subject: 'Serviços de limpeza',
+    taxClauses: [
+      { clause: '8.3', topic: 'withholding' },
+      { clause: '9.1', topic: 'invoice' },
+    ],
+  };
+
+  it('keeps its question out of the planner', () => {
+    const seeds = seedPoints(extraction);
+    const generic = seeds.find((s) => s.id === 'withholding')!;
+    expect(generic.fixedQuestion).toContain('fonte pagadora');
+    const prompt = buildPlanPrompt(extraction, seeds);
+    expect(prompt).not.toContain('"id":"withholding"');
+    expect(prompt).toContain('"id":"invoice"');
+  });
+
+  it('asks the regularity question as written, too', () => {
+    const seeds = seedPoints({
+      ...base,
+      taxClauses: [{ clause: '11', topic: 'tax_regularity' }],
+    });
+    const { points } = applyPlan(seeds, {
+      points: [
+        {
+          id: 'tax_regularity',
+          question: 'O que é regularidade fiscal para o IBS e a CBS?',
+        },
+      ],
+      extra: [],
+    });
+    expect(points[0].question).toContain('segundo o CTN');
+  });
+
+  it('asks the fixed question whatever the planner returns', () => {
+    const seeds = seedPoints(extraction);
+    const { points } = applyPlan(seeds, {
+      points: [
+        {
+          id: 'withholding',
+          question: 'Em que casos o contratante retém o IBS e a CBS?',
+        },
+        {
+          id: 'invoice',
+          question: 'Quais documentos fiscais o IBS e a CBS exigem?',
+        },
+      ],
+      extra: [],
+    });
+    expect(points.find((p) => p.id === 'withholding')!.question).toContain(
+      'fonte pagadora',
+    );
+    expect(points.find((p) => p.id === 'invoice')!.question).toBe(
+      'Quais documentos fiscais o IBS e a CBS exigem?',
+    );
   });
 });

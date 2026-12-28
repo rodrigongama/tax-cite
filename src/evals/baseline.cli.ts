@@ -57,17 +57,21 @@ const ciIds = (
   }
 ).answer;
 
+/** The files in `dir` whose name matches, newest first. */
+function newestFirst(dir: string, match: (name: string) => boolean): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter(match)
+    .map((name) => join(dir, name))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+}
+
 /** The newest file in `dir` whose name matches, or undefined. */
 function newest(
   dir: string,
   match: (name: string) => boolean,
 ): string | undefined {
-  if (!existsSync(dir)) return undefined;
-  return readdirSync(dir)
-    .filter(match)
-    .map((name) => join(dir, name))
-    .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs)
-    .pop();
+  return newestFirst(dir, match)[0];
 }
 
 const read = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
@@ -85,13 +89,17 @@ function measure(
     }
     case 'answer':
     case 'answer-ci': {
-      const f = newest(logs, (n) =>
+      type AnswerLog = Parameters<typeof answerMetrics>[0];
+      // The full metrics need a full run, so a subset run (the CI questions)
+      // is skipped for them, not taken as the newest.
+      const f = newestFirst(logs, (n) =>
         n.startsWith(`answer-eval-${model}-article-`),
+      ).find(
+        (path) =>
+          name === 'answer-ci' || read<AnswerLog>(path).runs.length >= 100,
       );
       if (!f) return undefined;
-      const log = read<Parameters<typeof answerMetrics>[0]>(f);
-      // The full metrics need a full run; a subset run gives only the CI ones.
-      if (name === 'answer' && log.runs.length < 100) return undefined;
+      const log = read<AnswerLog>(f);
       return {
         source: f,
         metrics:

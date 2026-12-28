@@ -5,6 +5,7 @@ import { extractCitations } from '../retrieval/citations.js';
 import { articleKey } from '../retrieval/provision-keys.js';
 import { RetrievalService } from '../retrieval/retrieval.service.js';
 import type { SearchHit } from '../retrieval/search-methods.js';
+import { AnswerCache } from './answer-cache.js';
 import {
   ANSWER_PROMPT,
   buildAnswerPrompt,
@@ -97,6 +98,17 @@ export interface AnswerResult {
   /** Declared provisions that could not be read or are outside the sources used (dropped). */
   invalidProvisions?: string[];
   usage?: AnswerUsage;
+  /** Served from the cache of public answers: no model call this time. */
+  cached?: true;
+}
+
+/** How a caller asks for an answer. */
+export interface AnswerOptions {
+  /**
+   * Read and write the cache of public answers. Only for a question with no
+   * client data (a caller without a key); evals leave it off to measure.
+   */
+  cache?: boolean;
 }
 
 /** What `answerStream` yields, in this order (the first two are skipped when the model is not called). */
@@ -144,10 +156,30 @@ export class AnswerService {
     @Optional()
     @Inject(ANSWER_CONTEXT)
     readonly context: AnswerContext = DEFAULT_ANSWER_CONTEXT,
+    @Optional() private readonly cache?: AnswerCache,
   ) {}
 
-  answer(question: string): Promise<AnswerResult> {
-    return this.gateway.span('answer', () => this.answerNow(question));
+  answer(question: string, options: AnswerOptions = {}): Promise<AnswerResult> {
+    return this.gateway.span('answer', async () => {
+      const key = this.cacheKey(question, options);
+      const hit = key && (await this.fromCache(key));
+      if (hit) return hit;
+      const result = await this.answerNow(question);
+      if (key) await this.cache!.set(key, result);
+      return result;
+    });
+  }
+
+  private cacheKey(question: string, options: AnswerOptions) {
+    return options.cache && this.cache
+      ? this.cache.key(question, this.model, this.context)
+      : undefined;
+  }
+
+  /** A cached answer, marked as such and with nothing spent this time. */
+  private async fromCache(key: string): Promise<AnswerResult | undefined> {
+    const hit = await this.cache!.get(key);
+    return hit && { ...hit, cached: true, usage: { retrievalMs: 0, cost: 0 } };
   }
 
   private async answerNow(question: string): Promise<AnswerResult> {
@@ -181,6 +213,28 @@ export class AnswerService {
    * can drop invalid sources or turn the answer into a refusal.
    */
   async *answerStream(
+    question: string,
+    signal?: AbortSignal,
+    options: AnswerOptions = {},
+  ): AsyncGenerator<AnswerStreamEvent> {
+    const key = this.cacheKey(question, options);
+    const hit = key && (await this.fromCache(key));
+    if (hit) {
+      // The same events a fresh answer sends, at once.
+      yield { type: 'sources', sources: hit.sources };
+      yield { type: 'delta', text: hit.text };
+      yield { type: 'result', result: hit };
+      return;
+    }
+    for await (const event of this.streamNow(question, signal)) {
+      if (event.type === 'result' && key) {
+        await this.cache!.set(key, event.result);
+      }
+      yield event;
+    }
+  }
+
+  private async *streamNow(
     question: string,
     signal?: AbortSignal,
   ): AsyncGenerator<AnswerStreamEvent> {

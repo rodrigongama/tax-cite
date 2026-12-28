@@ -31,6 +31,13 @@ export const EXTRACTION_MODEL = Symbol('EXTRACTION_MODEL');
  */
 export const DEFAULT_MAX_PART_CHARS = 150_000;
 
+/**
+ * Time limit of each extraction call. A whole contract of 104,000 characters
+ * (c02) took over 60 s, the gateway's default, as the model reasons for most
+ * of its output; 150 s leaves room for a part of up to DEFAULT_MAX_PART_CHARS.
+ */
+export const EXTRACTION_TIMEOUT_MS = 150_000;
+
 export interface PartReport {
   pages: [number, number];
   /** Calls the gateway needed for a schema-valid object (it retries on invalid JSON). */
@@ -156,7 +163,7 @@ export class ContractExtractor {
       this.model,
       prompt,
       contractExtractionSchema,
-      { prompt: EXTRACTION_PROMPT },
+      { prompt: EXTRACTION_PROMPT, timeoutMs: EXTRACTION_TIMEOUT_MS },
     );
     count(first.record, first.attempts);
     const problems = check(first.data);
@@ -176,7 +183,7 @@ export class ContractExtractor {
       this.model,
       `${prompt}\n\n${buildRepairPrompt(JSON.stringify(first.data), problems)}`,
       contractExtractionSchema,
-      { prompt: EXTRACTION_REPAIR_PROMPT },
+      { prompt: EXTRACTION_REPAIR_PROMPT, timeoutMs: EXTRACTION_TIMEOUT_MS },
     );
     count(second.record, second.attempts);
     report.repaired = true;

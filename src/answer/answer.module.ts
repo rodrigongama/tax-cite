@@ -1,6 +1,14 @@
+import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
+import { CacheableMemory } from 'cacheable';
+import { Keyv } from 'keyv';
 import { LlmModule } from '../llm/llm.module.js';
 import { RetrievalModule } from '../retrieval/retrieval.module.js';
+import {
+  ANSWER_CACHE_SIZE,
+  ANSWER_CACHE_TTL_MS,
+  AnswerCache,
+} from './answer-cache.js';
 import { AnswerController } from './answer.controller.js';
 import {
   ANSWER_CONTEXT,
@@ -13,7 +21,21 @@ import {
 } from './answer.service.js';
 
 @Module({
-  imports: [RetrievalModule, LlmModule],
+  imports: [
+    RetrievalModule,
+    LlmModule,
+    // Answers to public questions, in memory, least recently used out first.
+    CacheModule.register({
+      stores: [
+        new Keyv({
+          store: new CacheableMemory({
+            ttl: ANSWER_CACHE_TTL_MS,
+            lruSize: ANSWER_CACHE_SIZE,
+          }),
+        }),
+      ],
+    }),
+  ],
   controllers: [AnswerController],
   providers: [
     {
@@ -32,6 +54,7 @@ import {
         return value as AnswerContext;
       },
     },
+    AnswerCache,
     AnswerService,
   ],
   exports: [AnswerService],
